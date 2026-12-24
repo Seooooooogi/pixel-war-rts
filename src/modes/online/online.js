@@ -33,10 +33,10 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
   let moving = null;    // a battlefield on its way, out or in
   const chosen = () => $('mode').querySelector('[value=online]').checked, number = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
   const live = () => !!(duel && !duel.done && battle.online), clear = () => { duel = null; moving = null; };
-  // Allies and Axis (faction.js, from step17): the one who made the room picks, the other gets the other; without that file all of this does nothing
+  // the factions (faction.js, from step17): each picks his own; when both pick the same, the one who joined gets its usual enemy; without that file all of this does nothing
   const camps = typeof FACTIONS === 'object', camp = () => camps && typeof sidePicked === 'function' ? sidePicked() : null;
   function followCamp(theirs) { // on the page that joined
-    if (!camps || !Object.hasOwn(FACTIONS, theirs) || camp() === otherSide(theirs)) return;
+    if (!camps || !Object.hasOwn(FACTIONS, theirs) || camp() !== theirs) return;
     const input = document.querySelector(`#sidepick [value=${otherSide(theirs)}]`);
     if (input) { input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); }
   }
@@ -80,7 +80,7 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
   function greet() {
     const s = skyPick;
     net.greeted = performance.now();
-    net.wire?.say({ k: 'l', id: net.id, host: net.host, v: stamp, boss: bossPicked(), camp: net.host ? camp() : null, pick: net.host ? [mapKey(), s.night, s.fall, duelKind(), levelNow(), landWish()] : null, has: mapPost.find(net.peer?.pick?.[0]) ? net.peer.pick[0] : null, up: net.up, again: net.again, quit: net.quit, need: net.need, live: live() || moving ? net.n : 0, over: battle.online && battle.over ? net.n : 0, match: net.match });
+    net.wire?.say({ k: 'l', id: net.id, host: net.host, v: stamp, boss: bossPicked(), camp: camp(), pick: net.host ? [mapKey(), s.night, s.fall, duelKind(), levelNow(), landWish()] : null, has: mapPost.find(net.peer?.pick?.[0]) ? net.peer.pick[0] : null, up: net.up, again: net.again, quit: net.quit, need: net.need, live: live() || moving ? net.n : 0, over: battle.online && battle.over ? net.n : 0, match: net.match });
   }
   function hearPeer(m) {
     if (m.k === 'l') return hearRoom(m);
@@ -113,7 +113,7 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
     if (net.host && net.wants && ready()) newMatch();
     show();
   }
-  const validMatch = m => m && Number.isInteger(m.n) && m.n > 0 && goodGround(m.kind, m.map) && Number.isInteger(m.seed) && (m.side === 0 || m.side === 1) && Array.isArray(m.boss) && Object.hasOwn(SKY, m.fall) && (!DUEL_KINDS[m.kind].coop || [0, 1, 2].includes(m.level));
+  const validMatch = m => m && Number.isInteger(m.n) && m.n > 0 && goodGround(m.kind, m.map) && Number.isInteger(m.seed) && (m.side === 0 || m.side === 1) && (!camps || Array.isArray(m.camps) && m.camps.every(k => Object.hasOwn(FACTIONS, k)) && m.camps[0] !== m.camps[1]) && Array.isArray(m.boss) && Object.hasOwn(SKY, m.fall) && (!DUEL_KINDS[m.kind].coop || [0, 1, 2].includes(m.level));
   const here = () => !!net?.peer && performance.now() - net.peer.at < GONE;
   const sending = () => mapPost.isKey(mapKey()) && net.peer?.has !== mapKey(); // the friend does not have the drawn map yet
   const ready = () => here() && net.peer.v === stamp && !sending() && !net.peer.need && net.peer.again === net.n; // the friend has seen the last result, or there was none
@@ -123,8 +123,8 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
     if (!goodGround(duelKind(), mapKey())) return; // the battlefield is still being drawn
     net.wants = false;
     const last = net.match, side = DUEL_KINDS[duelKind()].coop ? 0 : landSide() ?? (last ? 1 - last.side : Math.random() < .5 ? 0 : 1), own = bossPicked(), foe = BOSSES[net.peer.boss] ? net.peer.boss : null;
-    const flag = camp();
-    prepare(net.match = { n: net.n + 1, camp: flag && (side ? otherSide(flag) : flag), // of side 0
+    const flag = camp(), friend = net.peer.camp, two = flag && [flag, Object.hasOwn(FACTIONS, friend) && friend !== flag ? friend : otherSide(flag)];
+    prepare(net.match = { n: net.n + 1, camps: two && (side ? [two[1], two[0]] : two), // of side 0 and side 1
       kind: duelKind(), level: levelNow(), map: mapKey(), night: skyPick.night, fall: skyPick.fall, seed: +number(), side, boss: side ? [foe, own] : [own, foe] });
     greet();
   }
@@ -142,7 +142,7 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
     onMap(match.map, () => {
       if (net !== mine || net.n !== match.n) return;
       stage(match, () => {
-        diceAt = match.seed | 0; if (camps) beginSides(match.camp); DUEL_KINDS[match.kind].begin(match);
+        diceAt = match.seed | 0; if (camps) beginSides(...match.camps); DUEL_KINDS[match.kind].begin(match);
         Object.assign(battle, { online: match.n, styleTold: true }, DUEL_KINDS[match.kind].coop ? {} : { aim: [1, 1], pay: [1, 1], style: ['plain', 'plain'] });
         air(); support(); airdrop(); fort(); flames(); // made when first asked for, and the two screens ask at different times
       });

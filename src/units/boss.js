@@ -1,5 +1,5 @@
 // Commanders: each takes the field himself with a guard squad of his own and brings one call nobody else has, beside the four every side has.
-// Six lead the Allies, six the Axis; the calls of the last three of each are in bossmore.js. battle.boss = [name in BOSSES or null, the same for the enemy]; battle.away = [when his squad comes back, or null].
+// Six lead the Allies, six the Axis; the calls of the last three of each are in bossmore.js, and the six of the Soviets with theirs in sovietboss.js. battle.boss = [name in BOSSES or null, the same for the enemy]; battle.away = [when his squad comes back, or null].
 // A side without a commander (null, or no battle.boss at all: old saves, the lesson, the story, the enemy of a mission) has the four calls and no guard squad.
 // The guards take what is meant for the commander: he is the last to fall. When all are gone he comes back after GUARD.back seconds with new men, and until then his call is out of reach.
 // Rules, the computer's use and the picture are here; choosing one is in bosspick.js, the factions are in faction.js.
@@ -101,7 +101,7 @@ function standIn(o) { // from kill(): a guard throws himself in front of his com
   return mate;
 }
 const rushing = s => (s.rushed || 0) > battle.time, mending = s => (s.mended || 0) > battle.time, standing = s => (s.stood || 0) > battle.time;
-const orderPace = s => rushing(s) ? SUPPORT.rush.speed : standing(s) ? SUPPORT.stand.speed : surging(s) ? SUPPORT.surge.speed : 1, orderFire = s => surging(s) ? SUPPORT.surge.fire : 1, orderAim = s => rushing(s) ? SUPPORT.rush.aim : 1; // what an order from the commander changes
+const orderPace = s => rushing(s) ? SUPPORT.rush.speed : standing(s) ? SUPPORT.stand.speed : surging(s) ? SUPPORT.surge.speed : 1, orderFire = s => surging(s) ? SUPPORT.surge.fire : 1, orderAim = s => rushing(s) ? SUPPORT.rush.aim : sprang(s) || cloaked(s) ? SUPPORT.cloak.aim : 1; // what an order from the commander changes
 const orderNerve = s => (rushing(s) ? SUPPORT.rush.nerve : 1) * (standing(s) ? SUPPORT.stand.nerve : 1) * (marked(s) ? SUPPORT.focus.nerve : 1) * (isGuard(s) && skilled(s.team, 'calm') ? GROWTH.calm : 1), orderHurt = s => (standing(s) && s.state !== 'retreat' ? SUPPORT.stand.hurt : 1) * (marked(s) ? SUPPORT.focus.hurt : 1) * (surging(s) ? SUPPORT.surge.hurt : 1);
 
 /* ---------- the calls ---------- */
@@ -189,7 +189,7 @@ function robotBoss(t, own, foes, due) { // due(kind, seconds): is it time to thi
   if (due('repair', 1.5)) robotRepair(t, own);
   if (due('creep', 2.2)) robotCreep(t, own, foes);
   for (const kind of JUMPS) if (due(kind, 3, true)) robotJump(t, own, foes, kind); // paratroop.js
-  for (const kind in MORE) if (MORE[kind].robot && due(kind, MORE[kind].every)) MORE[kind].robot(t, own, foes); // bossmore.js
+  for (const kind in MORE) if (MORE[kind].robot && due(kind, MORE[kind].every, MORE[kind].poor)) MORE[kind].robot(t, own, foes); // bossmore.js, sovietboss.js
 }
 function robotRush(t, own, foes) { // two squads or more in a fight close by: to win it, or to get out of being held down
   const near = foes.filter(o => !o.ghost);
@@ -291,7 +291,7 @@ function drawBossCall(a, left, top) { // true when this file has drawn it
   return jumping(a) && drawJump(a, left, top); // paratroop.js
 }
 function drawBossMarks(s, x, y) { // left of a squad's badge: two arrows up while it storms, a shield while it stands firm, a cross while it is being repaired
-  drawMoreMarks(s, x, y); // bossmore.js
+  drawMoreMarks(s, x, y); drawSovietMarks(s, x, y); // bossmore.js, sovietboss.js
   if (rushing(s)) { const lift = STILL ? 0 : (clock * 5 | 0) % 2; flat(x - 9, y - 1, 7, 10, INK); for (const j of [0, 4]) for (const [i, k] of [[2, 0], [1, 1], [3, 1], [0, 2], [4, 2], [2, 1]]) flat(x - 8 + i, y + 1 + j + k - lift, 1, 1, YELLOW); }
   if (standing(s)) { flat(x - 11, y, 9, 10, INK); flat(x - 10, y + 1, 7, 4, WHITE); flat(x - 9, y + 5, 5, 2, WHITE); flat(x - 8, y + 7, 3, 1, WHITE); flat(x - 7, y + 8, 1, 1, WHITE); }
   if (mending(s)) { flat(x - 11, y, 9, 9, INK); flat(x - 8, y + 1, 3, 7, WHITE); flat(x - 10, y + 3, 7, 3, WHITE); }

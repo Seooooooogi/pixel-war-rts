@@ -44,7 +44,7 @@ const jumping = a => a.kind === 'drop' || a.kind === 'para';
 const mayJump = t => battle.jumps ? !!battle.jumps[t] : !battle.mission && !battle.saga && !battle.lesson;
 const plainCalls = t => mayJump(t) && !(bossOf(t) && [bossOf(t).call, learnedCall(t)].includes('drop')) ? PLAIN_CALLS : PLAIN_CALLS.filter(k => k !== 'para'); // whoever has the better one does not need the other. From callsOf() in boss.js
 const jumpKind = t => JUMPS.find(k => callsOf(t).includes(k));
-const jumpers = t => (battle.support?.list || []).reduce((n, a) => n + (jumping(a) && a.team === t && a.left > 0 ? a.marks.length : 0), 0); // men in the air count for the cap
+const jumpers = t => (battle.support?.list || []).reduce((n, a) => n + (jumping(a) && a.team === t && a.left > 0 ? a.marks.length : reserved(a, t)), 0); // men in the air count for the cap
 const paraSquads = t => squads.filter(s => s.team === t && s.type === 'para' && s.men.length).length + (battle.support?.list || []).filter(a => jumping(a) && a.team === t && a.left > 0).length;
 
 /* ---------- one drop ---------- */
@@ -143,7 +143,7 @@ function robotJump(t, own, foes, kind) { // onto a flag nobody seems to hold, be
   if (best && whyNoCall(t, kind)) { if (battle.time > save[t] + 20 && stock[t].manpower > 100) save[t] = battle.time + 60; return; } // hold back the next squad for a moment, see bossSaving()
   if (best && callSupport(t, kind, best[0], best[1])) { save[t] = 0; support().list[support().list.length - 1].plan = best[2]; laterOn(t, kind, 50); }
 }
-const bossSaving = t => { const kind = jumpKind(t); return !!kind && (battle.support?.save?.[t] || 0) > battle.time && stock[t].manpower < callTerms(t, kind).manpower; };
+const bossSaving = t => { const kind = bossOf(t)?.call === 'reserve' ? 'reserve' : jumpKind(t); return !!kind && (battle.support?.save?.[t] || 0) > battle.time && stock[t].manpower < callTerms(t, kind).manpower; };
 const CATCH = { from: 27, stand: 8, most: 2, every: 1 }; // the defence: from how far squads come, how far from the middle they stop to shoot, how many go
 function robotCatch(s) { // true while a squad is on its way to meet paratroopers, or waits for them with its weapons up
   for (const a of battle.support?.list || []) {

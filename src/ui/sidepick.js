@@ -6,8 +6,9 @@ let sidePicked, paintSides; // the player's faction for a new battle: faction.js
   const KEY = 'pixelwar-side', box = $('sidepick'), radio = side => box.querySelector(`[value=${side}]`), now = () => box.querySelector(':checked').value;
   const modeNow = () => $('mode').querySelector(':checked').value;
   try { const v = localStorage.getItem(KEY); if (FACTIONS[v]) radio(v).checked = true; } catch { /* private window: the Allies */ }
-  sidePicked = () => modeNow() === 'story' ? SAGAS[sagaTale()].side : modeNow() === 'watch' ? 'allies' : now(); // the company of a story has its own; while watching the Allies hold the first place
-  const explain = () => { box.querySelector('.note').textContent = `${FACTIONS[now()].about}. 적은 ${FACTIONS[otherSide(now())].name}입니다`; };
+  sidePicked = () => modeNow() === 'story' ? SAGAS[sagaTale()].side : modeNow() === 'watch' ? campPicked() : now(); // the company of a story has its own; foepick.js knows who is watched
+  const explain = () => { box.querySelector('.note').textContent = `${FACTIONS[now()].about}.${['free', 'online', 'conquest'].includes(modeNow()) ? '' : ` 적은 ${FACTIONS[otherSide(now())].name}입니다`}`; };
+  $('mode').addEventListener('change', explain);
   for (const side of Object.keys(FACTIONS)) radio(side).closest('label').querySelector('small').textContent = FACTIONS[side].line;
   explain();
   box.addEventListener('change', () => { try { localStorage.setItem(KEY, now()); } catch { /* not kept */ } explain(); });
@@ -20,5 +21,5 @@ let sidePicked, paintSides; // the player's faction for a new battle: faction.js
     painted = true;
     for (const side of Object.keys(FACTIONS)) unitPortrait(radio(side).closest('label').querySelector('canvas'), faceOf('tank', side));
   };
-  $('sidehelp').innerHTML = `<dt>두 진영</dt><dd>${Object.values(FACTIONS).map(f => `<b>${f.name}</b>: ${f.about}`).join('. ')}</dd>` + BUYS.map(([type]) => `<dt>${UNITS[type].name}</dt><dd>${Object.values(FACTIONS).map(f => `<b>${f.name} ${f.units[type].unit.name}</b>: ${f.units[type].line}`).join('<br>')}</dd>`).join('');
+  $('sidehelp').innerHTML = `<dt>세 진영</dt><dd>${Object.values(FACTIONS).map(f => `<b>${f.name}</b>: ${f.about}`).join('. ')}</dd>` + BUYS.map(([type]) => `<dt>${UNITS[type].name}</dt><dd>${Object.values(FACTIONS).map(f => `<b>${f.name} ${f.units[type].unit.name}</b>: ${f.units[type].line}`).join('<br>')}</dd>`).join('');
 }

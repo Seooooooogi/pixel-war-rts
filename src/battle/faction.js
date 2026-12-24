@@ -1,6 +1,6 @@
-// The two factions. The Allies move and set up faster, cost less and are quick to refill; the Axis reach further and hit harder, but are fewer, dearer and slower to set up.
+// The factions; the third, the Soviets, is in soviet.js. The Allies move and set up faster, cost less and are quick to refill; the Axis reach further and hit harder, but are fewer, dearer and slower to set up.
 // A unit type is the same word for both ('rifle', 'tank'); this table holds only what a faction does differently, and everything else comes from UNITS, WEAPONS, CARS and TANK.
-// battle.side = [faction of side 0, faction of side 1] is all there is to it. The two are always opposite. Saves keep it by themselves.
+// battle.side = [faction of side 0, faction of side 1] is all there is to it: any two different ones. Saves keep it by themselves.
 // Other files read through unitOf, termsOf, armsOf, hullOf and medicOf, never through the tables.
 'use strict';
 // unit: in place of the same words in UNITS (extra: manpower on top, because maps change the price of vehicles; hp: of each man). arms: in place of those in WEAPONS. hull: in place of those in TANK or CARS.
@@ -43,18 +43,21 @@ const FACTIONS = {
     },
   },
 };
-const otherSide = side => side === 'axis' ? 'allies' : 'axis';
+const otherSide = side => side === 'axis' ? 'allies' : 'axis'; // whom a faction usually fights; whom it fights now is sideOf(1 - t)
 const sideOf = t => battle.side?.[t] || (t ? 'axis' : 'allies');
-const flagOf = t => sideOf(t) === 'axis' ? 1 : 0;    // the second of each pair of pictures: soldiers in TEAMS, vehicles in TANK_PAINT
+const FLAG_OF = { allies: 0, axis: 1 };               // the place of its pictures: vehicles in the lists of bakeTanks(), ships in NAVY_PAINT
+const flagOf = t => FLAG_OF[sideOf(t)];
+const wreckCoat = k => k.type === 'heavy' ? 2 + k.flag : k.flag > 1 ? 3 : 2; // the same for a wreck
 const factionOf = t => FACTIONS[sideOf(t)];
 
 /* ---------- who starts on which side ---------- */
-let sideNext = null;                                  // set by beginSides() for the next battle only
-const beginSides = own => { sideNext = FACTIONS[own] ? own : null; }; // before newBattle()
+let sideNext = null, foeNext = null;                  // set by beginSides() for the next battle only
+const beginSides = (own, foe) => { sideNext = FACTIONS[own] ? own : null; foeNext = FACTIONS[foe] && foe !== own ? foe : null; }; // before newBattle(); without foe the usual enemy
 function drawSides() { // newBattle() asks here, because it raises the first squads
   const own = sideNext || (typeof sidePicked === 'function' ? sidePicked() : 'allies');
-  sideNext = null;
-  return [own, otherSide(own)];
+  const foe = foeNext || !sideNext && typeof foePicked === 'function' && foePicked(own) || otherSide(own); // sidepick.js
+  sideNext = foeNext = null;
+  return [own, foe];
 }
 
 /* ---------- what a side has ---------- */

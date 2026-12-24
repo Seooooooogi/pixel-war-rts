@@ -119,6 +119,7 @@ const SMOKE = [rgb(236, 226, 206), rgb(196, 184, 170), rgb(140, 128, 126), rgb(9
 function drawBlasts(left, top) {
   for (const b of shells) {
     if (b.w === WEAPONS.frag) continue; // drawFrags
+    if (b.w.salvo) { drawSalvo(b, left, top); continue; } // sovietlook.js
     const q = b.age / b.w.flight;
     if (b.team !== me && !shownAt(lerp(b.x0, b.x, q), lerp(b.y0, b.y, q))) continue;
     const p = project(lerp(b.x0, b.x, q), lerp(b.y0, b.y, q), 1 + Math.sin(q * 3.1416) * b.w.high), g = project(b.x, b.y, 0);
@@ -204,7 +205,7 @@ function draw() {
   }
   for (const k of wrecks) {
     if (!shownAt(k.x, k.y)) continue;
-    const p = project(k.x, k.y, 0), sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top, [hulls, guns] = tracked(k.type), n = (2 + (k.type === 'heavy' ? k.flag : 0)) * TANK_DIRS, h = hulls[(n + tankDir(k.hull)) * 2]; // a wreck
+    const p = project(k.x, k.y, 0), sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top, [hulls, guns] = tracked(k.type), n = wreckCoat(k) * TANK_DIRS, h = hulls[(n + tankDir(k.hull)) * 2]; // a wreck
     if (k.type in CARS) { const [low, gun] = carWreck(k); drawShadow(low, sx, sy, left, top); drawBody(low, sx, sy, p.d); drawBody(gun, sx, sy, p.d); continue; }
     drawShadow(h, sx, sy, left, top); drawBody(h, sx, sy, p.d); drawBody(guns[n + tankDir(k.turret)], sx, sy, p.d);
   }

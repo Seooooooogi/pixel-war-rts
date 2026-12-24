@@ -14,6 +14,7 @@ let watchChosen, beginWatch, pauseWatch, showWatch, endWatch;   // called from c
     <div id="speeds" role="group" aria-label="속도">${SPEEDS.map(n => `<button type="button" data-n="${n}" aria-pressed="${n === 1}" aria-label="${n}배 속도">${n}배</button>`).join('')}</div><button id="watchquit" type="button">관전 끝내기</button>`;
   const kinds = $('watch').querySelectorAll('tbody small');
   const rows = [...$('watch').querySelectorAll('tbody tr')].map(r => [...r.querySelectorAll('td')]);
+  const nameSides = () => { for (const t of [0, 1]) { SIDES[t] = FACTIONS[sideOf(t)].name; $('watch').querySelectorAll('tbody th')[t].childNodes[1].data = SIDES[t]; } }; // any two of the factions
   $('speeds').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -34,6 +35,7 @@ let watchChosen, beginWatch, pauseWatch, showWatch, endWatch;   // called from c
   };
   function dress() { // the page looks different while watching
     const now = !!battle.watch && !battle.demo; // demo.js: the battle behind the menu
+    if (now && SIDES.some((name, t) => name !== FACTIONS[sideOf(t)].name)) { nameSides(); on = false; }
     if (on === now) return;
     on = now;
     document.body.classList.toggle('watching', on);

@@ -73,7 +73,7 @@ function supply() { // a point pays only while a chain of owned points links it 
   for (const p of POINTS) p.supplied = false;
   for (const [t, from] of [[0, 0], [1, 10]]) {
     const next = [from]; POINTS[from].supplied = true;
-    while (next.length) for (const k of POINTS[next.pop()].links) if (POINTS[k].owner === t && !POINTS[k].supplied) { POINTS[k].supplied = true; next.push(k); }
+    while (next.length) for (const k of POINTS[next.pop()].links) if (POINTS[k].owner === t && !POINTS[k].supplied && !raided(POINTS[k])) { POINTS[k].supplied = true; next.push(k); }
   }
 }
 function stepMatch(dt) {

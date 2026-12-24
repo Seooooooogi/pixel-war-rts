@@ -184,7 +184,7 @@ const conquest = (() => {
   }, true);
   function begin() { // a new campaign, with what is chosen on the page
     const side = sidePicked(), boss = BOSSES[bossPicked()]?.side === side ? bossPicked() : bossesOf(side)[0];
-    beginSides(side); saved.now = newWar(side, drawSides()[1], boss); save(); // drawSides() knows who fights whom
+    beginSides(side, foePicked(side)); saved.now = newWar(side, drawSides()[1], boss); save(); // drawSides() knows who fights whom
   }
   const clear = () => { drop(); picked.clear(); before.clear(); newBattle(); fresh = true; }; // the battle behind it is over and done with, or controls.js would open its result again
   function toLand() { running = false; if (halted) setHalted(false); undo = null; if (!saved.now) begin(); clear(); open(); }

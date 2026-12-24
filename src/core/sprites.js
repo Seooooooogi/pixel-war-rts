@@ -6,7 +6,7 @@ const DIRS = 16, WALK = 8, TREE_FRAMES = 16;
 const POSE_IDLE = WALK, POSE_AIM = WALK + 1, POSE_KNEEL = WALK + 2, POSE_KNEEL_FIRE = WALK + 3;
 const POSE_CRAWL = WALK + 4, POSE_CRAWL2 = WALK + 5, POSE_PRONE = WALK + 6, POSE_MG = WALK + 7, POSE_MG_FIRE = WALK + 8, POSE_DEAD = WALK + 9, POSE_MORTAR = WALK + 10, POSE_AT = WALK + 11, POSE_WINDUP = WALK + 12, POSE_THROW = WALK + 13, POSE_PARRY = WALK + 14, POSE_STAB = WALK + 15, POSES = WALK + 16; // the last two: throwing a grenade
 const SCALE = 1;
-const TEAMS = [ // in pairs: the Allies in khaki, the Axis in field grey under a steel helmet that comes down over the neck (pot); see lookOf() in faction.js
+const TEAMS = [ // in pairs, but for the Soviets (sovietlook.js): the Allies in khaki, the Axis in field grey under a steel helmet that comes down over the neck (pot); see lookOf() in faction.js
   { coat: [206, 176, 98], legs: [152, 122, 78], helmet: [122, 142, 70], pack: [214, 190, 132], skin: [240, 190, 150], mark: [244, 196, 74] },
   { coat: [150, 168, 160], legs: [92, 104, 116], helmet: [82, 94, 102], pack: [150, 104, 74], skin: [240, 190, 150], mark: [206, 72, 58], pot: true },
   // assault squads: darker smocks and short submachine guns
@@ -82,6 +82,7 @@ function soldier(px, py, yaw, pose, team, add0) {
   if (!t.cap) add(P(shA + .02, 0, shZ + .56), P(shA + .02, 0, shZ + .58), .27, .27, t.helmet);
   if (t.pot) for (const b of [.2, -.2]) add(P(shA - .2, b * .8, shZ + .3), P(shA + .02, b * 1.25, shZ + .38), .17, .14, t.helmet); // over the neck and ears
   if (t.faust) { add(P(shA - .5, .34, shZ - .62), P(shA - .44, -.2, shZ + .3), .075, .075, t.faust); add(P(shA - .44, -.2, shZ + .3), P(shA - .42, -.36, shZ + .56), .21, .1, t.faust); } // a single shot slung on his back
+  if (t.roll && !t.aid) { add(P(shA + .06, .3, shZ), P(shA + .24, 0, shZ - .3), .12, .12, t.roll); add(P(shA + .24, 0, shZ - .3), P(shA - .04, -.36, hipZ + .16), .12, .12, t.roll); } // a rolled greatcoat over one shoulder
   if (t.plate) add(P(shA + .2, 0, shZ - .5), P(shA + .24, 0, shZ - .1), .2, .24, t.plate); // steel on his chest
   if (t.dead) { // both arms stretched out before him, one a little lower, and nothing in his hands
     for (const side of [-1, 1]) {
@@ -111,10 +112,11 @@ function soldier(px, py, yaw, pose, team, add0) {
     const mount = P(1, 0, .92);
     for (const [a, b] of [[1.55, .4], [1.55, -.4], [.55, .1]]) add(mount, P(a, b, .05), .06, .06, GUN);
     add(P(1, .34, .86), P(1, .34, .86), .17, .17, t.helmet); // ammunition box
+    if (t.maxim) { for (let b = -.4; b <= .41; b += .2) if (Math.abs(b) > .1) add(P(1.3, b, .72), P(1.26, b, 1.3), .1, .1, t.helmet); for (const b of [.44, -.44]) add(P(1.05, b, .3), P(1.05, b, .3), .28, .28, BOOT); } // a shield and two wheels
   }
   const knife = blade && (t.smg || t.aid || t.flame || t.launcher || t.scope || t.auto), pike = blade && !knife; // a short or heavy weapon stays in the left hand and the right one takes a knife
   const butt = pike ? stab ? P(shA + .25, .2, shZ - .3) : P(shA - .05, .4, shZ - .6) : tube ? P(shA - .1, .4, shZ - .5) : mg ? P(.45 + recoil, .08, 1.12) : aim ? P(shA + .14 + recoil, .2, eye - .06) : P(shA + .1, .34, shZ - .72);
-  const muzzle = pike ? stab ? P(shA + 1.75, -.02, shZ - .12) : P(shA + 1.05, -.2, shZ + .5) : pose === POSE_AT ? P(3.2, 0, 1) : tube ? P(1.42, 0, 1.4) : mg ? P(2.15 + recoil, 0, 1.1) : aim ? P(shA + (t.scope ? 2.05 : t.aid ? .8 : 1.62) + recoil, .12, eye + .02) : P(shA + .52, -.42, shZ + .22);
+  const muzzle = pike ? stab ? P(shA + 1.75, -.02, shZ - .12) : P(shA + 1.05, -.2, shZ + .5) : pose === POSE_AT ? P(3.2, 0, 1) : tube ? P(1.42, 0, 1.4) : mg ? P(2.15 + recoil, 0, 1.1) : aim ? P(shA + (t.long || (t.scope ? 2.05 : t.aid ? .8 : 1.62)) + recoil, .12, eye + .02) : P(shA + .52, -.42, shZ + .22);
   const at = q => [lerp(butt[0], muzzle[0], q), lerp(butt[1], muzzle[1], q), lerp(butt[2], muzzle[2], q)];
   if (t.scope && aim && !mg && !tube) add(P(shA + .42 + recoil, .17, eye + .1), P(shA + .82 + recoil, .15, eye + .11), .075, .075, STEEL);
   if (t.launcher && !mg && !tube) { // a rocket launcher: a wide tube over the shoulder, or slung across the chest on the march
@@ -123,6 +125,7 @@ function soldier(px, py, yaw, pose, team, add0) {
     if (aim) add(P(shA + .32 + recoil, .22, eye - .25), P(shA + .32 + recoil, .24, eye), .06, .06, GUN);
   } else if (t.auto && !mg && !tube) { // an automatic weapon: a heavy barrel, a magazine or belt box, and two legs when he aims
     add(butt, at(.5), .12, .11, GUN); add(at(.5), muzzle, .1, .085, STEEL); add(at(.45), [at(.45)[0], at(.45)[1], at(.45)[2] - .24], .11, .1, INKY);
+    if (t.pan) add([at(.42)[0], at(.42)[1], at(.42)[2] + .13], [at(.42)[0], at(.42)[1], at(.42)[2] + .17], .26, .26, STEEL); // a drum lying flat on top
     if (aim) for (const b of [.26, -.26]) add(at(.86), P(shA + 1.5, .12 + b, hipZ - .1), .05, .05, STEEL);
   } else if (t.aid) { if (pose === POSE_AIM || pose === POSE_KNEEL_FIRE) add(at(.55), muzzle, .07, .06, STEEL); } // only a pistol
   else if (t.flame && !mg && !tube) { add(butt, at(.5), .08, .08, GUN); add(at(.5), muzzle, .09, .11, t.flame); add(muzzle, muzzle, .14, .14, STEEL); add(butt, P(shA - .4, .2, shZ - .5), .06, .06, INKY); } // the lance and its hose
@@ -154,7 +157,7 @@ function lying(P, add, pose, t) { // face down with the rifle forward, crawling,
   if (dead) { add(P(1.5, -.55, .12), P(1.5, -.55, .16), .24, .2, t.helmet); add(P(.6, .3, z), P(1.1, .75, .1), .12, .09, t.coat); add(P(.6, -.3, z), P(.2, -.8, .1), .12, .09, t.coat); return P(1, 0, .2); }
   if (t.dead) { for (const side of [-1, 1]) { add(P(.6, side * .3, z), P(1.3 + side * s, side * .34, .2), .12, .1, t.coat); add(P(1.3 + side * s, side * .34, .2), P(1.5 + side * s, side * .32, .16), .11, .09, t.skin); } return P(1.4, 0, .3); }
   if (t.launcher) { add(P(.3, .32, .4), P(2.1 + s * .3, .2, .42), .15, .15, t.launcher); add(P(2.1 + s * .3, .2, .42), P(2.4 + s * .3, .2, .42), .2, .07, [196, 154, 74]); }
-  const muzzle = P((t.scope ? 2.5 : 2.1) + s * .3, .05, .34);
+  const muzzle = P((t.long ? 3.1 : t.scope ? 2.5 : 2.1) + s * .3, .05, .34);
   if (!dead && t.faust) { add(P(-.2, -.1, z + .34), P(.7, .1, z + .4), .075, .075, t.faust); add(P(.7, .1, z + .4), P(.95, .14, z + .42), .2, .1, t.faust); }
   if (!dead && t.auto) { add(P(.9 + s * .3, .2, .34), muzzle, .1, .085, STEEL); if (pose === POSE_PRONE) for (const b of [.22, -.18]) add(P(1.8, .08, .34), P(1.85, .08 + b, .05), .05, .05, STEEL); }
   if (!t.aid) add(P(.8 + s * .3, .22, .34), P(1.5 + s * .3, .12, .34), .08, .07, GUN); if (!t.aid) add(P(1.5 + s * .3, .12, .34), muzzle, .055, .05, STEEL);

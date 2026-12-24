@@ -44,6 +44,7 @@ function launch(m, o, w, scared) { // one rocket on its way; also for the squads
   if (wall) [x, y] = wall;
   const long = Math.hypot(x - m.x, y - m.y) / w.speed, r = { x, y, from: [m.x, m.y], left: long, team: m.team, by: m.squad, w, struck };
   rounds.push(r);
+  if (w.tracer) { tracerShot(m, x, y, long); return; } // soviet.js: a rifle, no rocket
   const [x0, y0] = feetOf(m), yaw = Math.atan2(y - y0, x - x0);
   trails.push({ round: r, x0: x0 + Math.cos(yaw) * .9, y0: y0 + Math.sin(yaw) * .9, x, y, yaw, inside: !!m.squad.inside, age: 0, long, seed: Math.random() * 99 | 0 });
   betray(m.squad); m.recoil = .25; hear('rocket', m.x, m.y);
@@ -57,8 +58,8 @@ function stepRockets(dt) {
   trails = trails.filter(t => t.age < t.long + 1.1 && t.age <= battle.time); // a new battle starts with a clean sky
 }
 function handOver(s) {
-  if (s.type === 'flamer' && s.men.length) s.men[0].look = FLAME_LOOK + flagOf(s.team);
-  if (s.type === 'rocket' && s.men.length) s.men[0].look = ROCKET_LOOK + flagOf(s.team); } // whoever stands first carries the launcher
+  if (s.type === 'flamer' && s.men.length) s.men[0].look = LOOKS[sideOf(s.team)].torch ?? FLAME_LOOK + flagOf(s.team);
+  if (s.type === 'rocket' && s.men.length) s.men[0].look = LOOKS[sideOf(s.team)].launcher ?? ROCKET_LOOK + flagOf(s.team); } // whoever stands first carries the launcher
 
 /* ---------- the picture ---------- */
 function drawRockets(left, top) {

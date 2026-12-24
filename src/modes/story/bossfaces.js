@@ -16,5 +16,11 @@
     neumann: { skin: PALE, coat: slate, collar: [44, 44, 52], hat: 'cap', hatColor: slate, band: [58, 66, 76], hair: [226, 224, 218], brow: [190, 186, 180], turn: -.26, old: true, glasses: true },
     richter: { skin: PALE, coat: grey, collar: [54, 60, 66], hat: 'headset', hair: [216, 218, 222], brow: [168, 168, 172], turn: .3, soft: true, stern: true },
     schneider: { skin: SKIN, coat: [58, 58, 66], collar: [168, 62, 54], hat: 'tanker', hatColor: [50, 50, 58], pad: [76, 76, 86], hair: [52, 44, 44], brow: [48, 40, 40], turn: -.28, wide: true, stubble: true, scarf: [168, 62, 54] },
+    volkov: { skin: TAN, coat: [116, 100, 60], collar: [122, 114, 116], hat: 'cap', hatColor: [122, 114, 116], band: [122, 114, 116], hair: [150, 146, 142], brow: [90, 82, 78], stache: [150, 146, 142], turn: .28, old: true, wide: true, scarf: [122, 114, 116] },
+    sokolova: { skin: PALE, coat: [128, 124, 74], collar: [92, 92, 52], hat: 'bun', hair: [222, 180, 92], brow: [170, 130, 66], turn: -.26, soft: true, smile: true },
+    orlov: { skin: SKIN, coat: [116, 100, 60], collar: [88, 76, 48], hat: 'headset', hair: [96, 68, 46], brow: [72, 50, 36], turn: .3, glasses: true, stern: true, stubble: true },
+    morozova: { skin: PALE, coat: [128, 110, 66], collar: [232, 214, 176], hat: 'tanker', hatColor: [104, 66, 52], pad: [226, 206, 168], hair: [48, 40, 40], brow: [48, 40, 40], turn: -.3, soft: true, smile: true, scarf: [232, 214, 176] },
+    berezin: { skin: TAN, coat: [58, 52, 62], collar: [116, 100, 60], hat: 'tanker', hatColor: [50, 46, 58], pad: [66, 62, 74], hair: [206, 172, 100], brow: [150, 116, 66], turn: .26, wide: true, stern: true },
+    litvinov: { skin: TAN, coat: [128, 110, 66], collar: [214, 182, 134], hat: 'cap', hatColor: [112, 72, 54], band: [112, 72, 54], hair: [124, 80, 52], brow: [92, 58, 40], beard: [124, 80, 52], turn: -.28, stern: true, smudge: true, scarf: [214, 182, 134] },
   });
 }

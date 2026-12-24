@@ -189,7 +189,7 @@ function carParts(m) { // what main.js puts on the ground for one of these: the 
   if (f.crew.length && riderOf(m.squad)) top.unshift(f.crew[k + d]);
   return [f.hull[(k + d) * 2 + (Math.floor(m.rolled * 5) & 1)], top];
 }
-function carWreck(k) { const f = carFrames[k.type], n = 2 * TANK_DIRS; return [f.hull[(n + tankDir(k.hull)) * 2], f.gun[n + tankDir(k.turret)]]; }
+function carWreck(k) { const f = carFrames[k.type], n = wreckCoat(k) * TANK_DIRS; return [f.hull[(n + tankDir(k.hull)) * 2], f.gun[n + tankDir(k.turret)]]; }
 function drawCarBadge(s, x, y) { // inside the 13 by 9 badge
   if (s.type === 'scout') { flat(x + 2, y + 4, 9, 2, INK); flat(x + 4, y + 2, 4, 2, INK); flat(x + 8, y + 2, 3, 1, INK); flat(x + 3, y + 6, 2, 2, INK); flat(x + 8, y + 6, 2, 2, INK); return; }
   flat(x + 1, y + 3, 7, 3, INK); flat(x + 8, y + 4, 4, 2, INK); flat(x + 1, y + 7, 6, 1, INK); flat(x + 9, y + 6, 2, 2, INK); flat(x + 6, y + 1, 4, 1, INK); flat(x + 6, y + 2, 1, 1, INK);

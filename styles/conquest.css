@@ -1,5 +1,5 @@
 /* The conquest campaign: its own layer (#war) over everything, and what the start and result pages show of it. Colours and edges are those of ui.css. */
-#panel section:has([value=conquest]:checked) :is(#maps,#stagelist,#brief,#sky){display:none!important}.warring #panel section:has([value=conquest]:checked) :is(#sidepick,#bosspick){display:none!important}
+#panel section:has([value=conquest]:checked) :is(#maps,#stagelist,#brief,#sky){display:none!important}.warring #panel section:has([value=conquest]:checked) :is(#sidepick,#bosspick,#foepick){display:none!important}
 #panel[data-page=setup] section:has([value=conquest]:checked){max-width:640px;display:block}
 #conquestbrief{margin-bottom:16px;padding:12px 14px;background:#fff3b0}#panel #conquestbrief p{margin:0}#panel #conquestbrief p+p{margin-top:4px}
 #warnews{margin:0 0 16px;padding:12px 14px;background:var(--paper2)}#panel #warnews p{margin:0}#panel #warnews p+p{margin-top:5px}.warover #panel #next.second{background:var(--paper2)!important}

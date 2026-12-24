@@ -248,7 +248,7 @@ function pickTarget(m) {
   for (const o of men) {
     if (o.team === m.team || (o.vehicle && (s.type === 'sniper' || isTank(o.squad) || bulletproof(o))) || !spotted(o.squad, m.team) || tangled(o)) continue; // small arms do nothing to a tank, and little to light vehicles
     const d = Math.hypot(o.x - m.x, o.y - m.y);
-    if (d > range) continue;
+    if (d > range || cloakHolds(s, d)) continue;
     if (s.type === 'mg' && !s.inside && Math.abs(turnBy(s.face, angleTo(m, o))) > w.arc) continue;
     const v = (s.type === 'sniper' ? worth(o, d, coverOf(o, m.x, m.y)) : -d - coverOf(o, m.x, m.y) * 2.5) + (o.squad === s.target ? 12 : 0) + (o === m.target ? 2 : 0) - (o.squad.state === 'retreat' ? 5 : 0) - (o.vehicle ? 9 : 0);
     if (v > score && clearShot(m, o)) { score = v; best = o; }
@@ -400,7 +400,7 @@ const dirOf = m => ((Math.round(m.yaw / 6.2832 * DIRS) % DIRS) + DIRS) % DIRS;
 /* ---------- one step ---------- */
 function step(dt) {
   battle.time += dt; stepFog(dt); stepWreck(dt); stepRockets(dt); stepStrikes(dt); stepSupport(dt); stepAirdrops(dt); stepTerrain(dt);
-  while (wrecks.length && battle.time - wrecks[0].at > 45) wrecks.shift();
+  while (wrecks.length && !wrecks[0].taken && battle.time - wrecks[0].at > wreckStay()) wrecks.shift();
   while (fallen.length && battle.time - fallen[0].at > 25) fallen.shift();
   for (const s of squads) if (s.men.length) stepSquad(s, dt);
   for (const m of men.slice()) if (m.hp > 0) m.vehicle ? stepTank(m, dt) : stepMan(m, dt);
