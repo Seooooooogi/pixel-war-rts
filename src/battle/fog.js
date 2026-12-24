@@ -21,17 +21,17 @@ function lookFrom(grid, x, y, range) { // rays outward until something tall stan
     for (let k = 0; k < rays; k++) { const a = k / rays * 6.28319; fan[k * 2] = Math.cos(a) * CELL; fan[k * 2 + 1] = Math.sin(a) * CELL; }
   }
   grid[cellAt(x, y)] = 1;
-  const hills = tops !== null && !onTop(x, y) ? tops : null; // from below nobody sees what lies behind a hill
+  const hills = tall, eye = hills === null ? 0 : hills[cellAt(x, y)], over = FRONT.high.eye * 10; // nobody sees what lies behind a hill higher than both, terrain-more.js
   for (let k = 0; k < rays; k++) {
     const dx = fan[k * 2], dy = fan[k * 2 + 1];
-    let px = x, py = y, thick = 0, over = false;
+    let px = x, py = y, thick = 0, top = 0;
     for (let n = 0; n < steps; n++) {
       px += dx; py += dy;
       if (px > -NAV0 || px < NAV0 || py > -NAV0 || py < NAV0) break;
       const c = Math.min(NAV - 1, (py - NAV0) / CELL | 0) * NAV + Math.min(NAV - 1, (px - NAV0) / CELL | 0);
-      grid[c] = 1;
-      if ((n && (nav[c] === 2 || shut[c])) || (veil[c] && ++thick > 3)) break;
-      if (hills !== null) { if (hills[c]) over = true; else if (over) break; } // walls, and a few steps into smoke
+      if (hills === null) grid[c] = 1;
+      else { const h = hills[c]; if (h > top) top = h; if (top <= eye + over || top <= h + over) grid[c] = 1; }
+      if ((n && (nav[c] === 2 || shut[c])) || (veil[c] && ++thick > 3)) break; // walls, and a few steps into smoke
     }
   }
 }

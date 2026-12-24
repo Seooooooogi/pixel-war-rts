@@ -115,10 +115,11 @@ const myMaps = (() => {
   });
 
   /* ---------- the drawing screen ---------- */
-  const TABS = [['hand', '고르기', 'hand'], ['soil', '땅', 'brush'], ['build', '건물', 'house'], ['cover', '엄폐', 'bags'], ['points', '거점', 'flag'], ['rules', '규칙', 'book'], ['erase', '지우개', 'erase']];
+  const TABS = [['hand', '고르기', 'hand'], ['soil', '땅', 'brush'], ['hill', '언덕', 'hill'], ['build', '건물', 'house'], ['cover', '엄폐', 'bags'], ['points', '거점', 'flag'], ['rules', '규칙', 'book'], ['erase', '지우개', 'erase']];
   const KINDS = { build: ['house', 'manor', 'church', 'ruin', 'tent'], cover: ['tree', 'rock', 'wall', 'bags', 'hedge', 'fence', 'crate', 'hay', 'wire', 'trench', 'crater'] };
   const BRUSHES = [['가늘게', .8], ['보통', 1.9], ['굵게', 3.4]];
   const HINTS = {
+    hill: ['높이를 고르고 끕니다. 비탈은 저절로 완만해집니다. 오른쪽 단추로 끌면 화면이 움직입니다', '높이를 고르고 끕니다. 비탈은 저절로 완만해집니다'],
     hand: ['물건이나 깃발을 끌어 옮깁니다. 빈 땅을 끌면 화면이 움직입니다', '물건이나 깃발을 끌어 옮깁니다. 두 손가락으로 화면을 움직이고 크기를 바꿉니다'], soil: ['칠할 땅을 고르고 끕니다. 오른쪽 단추로 끌면 화면이 움직입니다', '칠할 땅을 고르고 끕니다. 화면은 두 손가락으로 움직입니다'],
     one: ['누른 곳에 놓습니다. R로 돌립니다', '손가락을 대고 자리를 맞춘 뒤 떼면 놓입니다'], line: ['끌어서 길이를 정합니다', '끌어서 길이를 정합니다'], points: ['깃발을 끌어 옮깁니다. 점선은 보급이 이어지는 길입니다', '깃발을 끌어 옮깁니다. 점선은 보급이 이어지는 길입니다'], rules: ['이 지도에서만 통하는 규칙과 분위기를 고릅니다', '이 지도에서만 통하는 규칙과 분위기를 고릅니다'], erase: ['지울 물건을 누르거나 문지릅니다', '지울 물건을 누르거나 문지릅니다'],
   };
@@ -131,7 +132,7 @@ const myMaps = (() => {
     <div id="forgepick" hidden><b></b><button type="button" data-do="turn">돌리기</button><button type="button" data-do="drop">지우기</button></div>
     <div id="forgebox"><p id="forgesay" role="status"></p><div id="forgeset"></div><div id="forgetabs" role="group" aria-label="도구">${TABS.map(([k, name, icon]) => `<button type="button" data-tab="${k}" data-icon="${icon}">${name}</button>`).join('')}</div></div></div>`);
 
-  let plan = null, home = null, shown = null, tab = 'soil', soil = '~', brush = 1, kinds2 = { build: 'house', cover: 'tree' }, turn = 0, paired = true;
+  let plan = null, home = null, shown = null, tab = 'soil', soil = '~', rise2 = 'mid', brush = 1, kinds2 = { build: 'house', cover: 'tree' }, turn = 0, paired = true;
   let past = [], ahead = [], picked2 = null, act2 = null, over = null, late = 0, faults = [], fresh2 = false, told = 0;
   const touches = new Map(), keyOf = it => it.join(), forging = () => !!plan;
   const kindNow = () => kinds2[tab], text = () => JSON.stringify(plan), textual = s => forge.clean(JSON.parse(s));
@@ -150,7 +151,7 @@ const myMaps = (() => {
     newBattle(); battle.draft = true; squads = []; men = []; picked.clear(); drop();
     for (const o of POINTS) if (o.kind !== 'base') { o.owner = NONE; o.hold = 0; }
     // which things belong to which item is only known when they are built one at a time
-    things.length = 0; TREES.length = 0; shown = { cells: plan.cells, look: plan.look, items: new Map() };
+    things.length = 0; TREES.length = 0; shown = { cells: plan.cells, hills: plan.hills, look: plan.look, items: new Map() };
     for (const it of plan.items) build(it);
     compose(); later(0);
   }
@@ -160,7 +161,11 @@ const myMaps = (() => {
     for (let k = a; k < things.length; k++) pictureOf(things[k]);
     shown.items.set(keyOf(it), { it, things: things.slice(a), trees: TREES.slice(b) });
   }
-  const groundBox = (x0, y0, x1, y1, more) => screenBox([x0 - more, y0 - more, x1 + more, y1 + more], 0);
+  function groundBox(x0, y0, x1, y1, more) { // on hills: as much further up as the highest of them
+    const now = lifted; lifted = null; const b = screenBox([x0 - more, y0 - more, x1 + more, y1 + more], 0); lifted = now;
+    if (chart.lift) b[1] = Math.max(0, b[1] - Math.ceil(chart.most * COS * S));
+    return b;
+  }
   function reground([x0, y0, x1, y1]) {
     useTarget(field);
     for (let iy = y0; iy < y1; iy++) for (let ix = x0; ix < x1; ix++) {
@@ -171,10 +176,28 @@ const myMaps = (() => {
       map.floor[i] = c; groundZ[i] = (g.x + g.y) / R2 * COS - (chart.sunk ? chart.sunk() * 2 : 0);
     }
   }
+  function reshape(boxes, soilBoxes) { // the hills have changed: what stands there is built anew at its new height
+    if (plan.hills === shown.hills) return false;
+    const N = FORGE.side, a = forgeHill.read(shown.hills), b = forgeHill.read(plan.hills), at = v => (v - N / 2) * FORGE.wide, tops = Math.max(...a, ...b) * FORGE.hill.step;
+    const halves = [[N, N, -1, -1], [N, N, -1, -1]]; // a stroke and its twin lie far apart: a box for each half of the field
+    for (let k = 0; k < N * N; k++) if (a[k] !== b[k]) { const i = k % N, j = k / N | 0, q = halves[i - j > 0 ? 1 : 0]; q[0] = Math.min(q[0], i); q[1] = Math.min(q[1], j); q[2] = Math.max(q[2], i); q[3] = Math.max(q[3], j); }
+    let rs = halves.filter(q => q[2] >= 0).map(q => [at(q[0]) - 2, at(q[1]) - 2, at(q[2] + 1) + 2, at(q[3] + 1) + 2]);
+    if (rs.length > 1 && gap(...rs) < 0) rs = [rs[0].map((v, k) => k < 2 ? Math.min(v, rs[1][k]) : Math.max(v, rs[1][k]))];
+    for (const [key, old] of shown.items) {
+      const o = forge.rectOf(old.it); o[2] += old.things.reduce((a, t) => Math.max(a, t.height), 5) * SHADOW_X; // its shadow lies on the slope, too
+      if (rs.every(r => gap(o, r) >= 2)) continue;
+      shown.items.delete(key);
+      for (const t of old.things) { boxes.push(t.box); things.splice(things.indexOf(t), 1); }
+      for (const t of old.trees) TREES.splice(TREES.indexOf(t), 1);
+    }
+    shown.hills = plan.hills; chart.refresh(); layOut(chart); layGround();
+    for (const r of rs) { const box = groundBox(...r, 0); box[1] = Math.max(0, box[1] - Math.ceil(tops * COS * S)); soilBoxes.push(box); }
+    return true;
+  }
   function sync() { // makes the battlefield show the plan, touching only what is different
     if (plan.look !== shown.look) return reload();
-    chart.refresh(); layOut(chart);
-    const N = FORGE.side, soilBoxes = [], boxes = [], want = new Map(plan.items.map(it => [keyOf(it), it]));
+    const N = FORGE.side, soilBoxes = [], boxes = [], moved = reshape(boxes, soilBoxes), want = new Map(plan.items.map(it => [keyOf(it), it]));
+    if (!moved) { chart.refresh(); layOut(chart); }
     if (plan.cells !== shown.cells) {
       let i0 = N, j0 = N, i1 = -1, j1 = -1;
       for (let k = 0; k < N * N; k++) if (plan.cells[k] !== shown.cells[k]) { const i = k % N, j = k / N | 0; i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j); }
@@ -224,7 +247,7 @@ const myMaps = (() => {
 
   /* ---------- changing the plan ---------- */
   function change(f) { // one step that can be undone
-    const before = text(); f();
+    const before = text(); f(); if (plan.hills) plan.hills = forgeHill.settle(plan);
     if (text() === before) return false;
     past.push(before); if (past.length > OLD) past.shift(); ahead = [];
     sync(); buttons(); return true;
@@ -279,6 +302,24 @@ const myMaps = (() => {
     const next = cells.join('');
     if (next !== plan.cells) { plan.cells = next; sync(); }
   }
+  function heap([x, y], [a, b]) { // from the last spot to this one: the cells under the brush get the chosen height
+    const N = FORGE.side, W = FORGE.wide, R = Math.max(1.1, BRUSHES[brush][1] * 1.3), steps = Math.max(1, Math.ceil(Math.hypot(x - a, y - b) / 1.2)), cells = new Set();
+    for (let k = 0; k <= steps; k++) for (const s of paired ? [1, -1] : [1]) {
+      const px = lerp(a, x, k / steps) * s, py = lerp(b, y, k / steps) * s;
+      for (let n = 0; n < N * N; n++) if (Math.hypot((n % N + .5 - N / 2) * W - px, ((n / N | 0) + .5 - N / 2) * W - py) < R) cells.add(n);
+    }
+    const next = forgeHill.raise(plan, cells, FORGE.hill.heights[rise2][1]);
+    if (next === plan.hills) return;
+    plan.hills = next;
+    const now = performance.now(); // the lines of equal height follow the finger, the picture as often as this machine manages
+    if (now - heaped > pace) { sync(); heaped = performance.now(); pace = heaped - now > 300 ? Infinity : (heaped - now) * 4; } // too slow for that: only when the finger lifts
+  }
+  let heaped = 0, pace = 0;
+  function heapSpot(e, table) { // where the new hilltop will be seen under the pointer; on ground that is higher already, that ground as it was when the stroke began, or the brush would run away from the finger
+    const [vx, vy] = toView(e), g = unproject(vx + camLeft(), vy + camTop()), top = FORGE.hill.heights[rise2][1] * FORGE.hill.step, h = Math.max(top, table ? hitGround(table, FORGE.hill.top * FORGE.hill.step + .05, g.x, g.y)[2] : 0);
+    return [clamp(g.x + h * forgeHill.CLIMB, -36, 36), clamp(g.y + h * forgeHill.CLIMB, -36, 36)];
+  }
+  const heightNow = () => chart.lift ? heightsOf(chart) : null;
   function drown() { // what now stands in water goes away
     const rest = plan.items.filter(it => { const r = forge.rectOf(it); return FORGE.things[it[0]].wet || !'~fb'.includes(chart.soil((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)); });
     if (rest.length < plan.items.length) { plan.items = rest; sync(); }
@@ -339,6 +380,7 @@ const myMaps = (() => {
     const { v, w } = spot(e), pan = { kind: 'pan', id: e.pointerId, last: [e.clientX, e.clientY], moved: false };
     if (e.button) { act2 = pan; return; }
     if (tab === 'soil') { act2 = { kind: 'soil', id: e.pointerId, before: text(), last: w }; daub(w, w); return; }
+    if (tab === 'hill') { const table = heightNow(), at = heapSpot(e, table); act2 = { kind: 'hill', id: e.pointerId, before: text(), last: at, table }; heaped = performance.now(); pace = Math.max(pace, 250); heap(at, at); over = { brush: at }; return; }
     if (tab === 'erase') { act2 = { kind: 'erase', id: e.pointerId, before: text() }; rub(v); return; }
     if (kindNow()) { act2 = { kind: 'put', id: e.pointerId, from: w }; over = { list: pairOf(itemAt(w, w)) }; return; }
     if (tab === 'rules') { act2 = pan; return; }
@@ -352,7 +394,7 @@ const myMaps = (() => {
   function moved2(e) {
     if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
     const a = act2;
-    if (!a) { if (e.pointerType !== 'touch' && kindNow()) { const { w } = spot(e); over = { list: pairOf(itemAt(w, w)) }; } else if (e.pointerType !== 'touch' && tab === 'soil') over = { brush: spot(e).w }; else over = null; return; }
+    if (!a) { if (e.pointerType !== 'touch' && kindNow()) { const { w } = spot(e); over = { list: pairOf(itemAt(w, w)) }; } else if (e.pointerType !== 'touch' && tab === 'soil') over = { brush: spot(e).w }; else if (e.pointerType !== 'touch' && tab === 'hill') over = { brush: heapSpot(e, heightNow()) }; else over = null; return; }
     if (a.kind === 'pinch') {
       if (touches.size < 2) return;
       const g = grip2(), way = stretched(g.wide / a.wide);
@@ -364,6 +406,7 @@ const myMaps = (() => {
     if (a.kind === 'pan') { cam.x -= (e.clientX - a.last[0]) / scale; cam.y -= (e.clientY - a.last[1]) / scale; if (Math.hypot(e.clientX - a.last[0], e.clientY - a.last[1]) > 1) a.moved = true; a.last = [e.clientX, e.clientY]; hold(); return; }
     const { v, w } = spot(e);
     if (a.kind === 'soil') { daub(w, a.last); a.last = w; over = { brush: w }; }
+    else if (a.kind === 'hill') { const at = heapSpot(e, a.table); if (Math.hypot(at[0] - a.last[0], at[1] - a.last[1]) > .7) { heap(at, a.last); a.last = at; } over = { brush: at }; }
     else if (a.kind === 'erase') rub(v);
     else if (a.kind === 'put') over = { list: pairOf(itemAt(w, a.from)) };
     else if (a.kind === 'point') { movePoint(a.k, snap(clamp(w[0] + a.off[0], -34, 34)), snap(clamp(w[1] + a.off[1], -34, 34))); }
@@ -380,6 +423,8 @@ const myMaps = (() => {
     if (a.kind === 'put') return place(was?.list[0] || itemAt(a.from, a.from));
     if (a.kind === 'item') { if (a.next) swap(a.it, a.next); return; }
     if (a.kind === 'soil') drown();
+    if (a.kind === 'hill') sync();
+    if (plan.hills && (a.kind === 'soil' || a.kind === 'point')) { plan.hills = forgeHill.settle(plan); sync(); }
     if (a.before !== text()) { past.push(a.before); if (past.length > OLD) past.shift(); ahead = []; if (a.kind === 'point') { sync(); choose2({ point: a.k }); } later(); buttons(); }
   }
   const early = (type, f) => addEventListener(type, e => { if (forging() && e.target === canvas) { e.stopImmediatePropagation(); e.preventDefault(); f(e); } }, { capture: true, passive: false });
@@ -392,7 +437,7 @@ const myMaps = (() => {
       return;
     }
     if (!forging()) return;
-    const n = /^Digit([1-7])$/.exec(e.code), mod = e.metaKey || e.ctrlKey;
+    const n = /^Digit([1-8])$/.exec(e.code), mod = e.metaKey || e.ctrlKey;
     if (mod && (e.code === 'KeyZ' || e.code === 'KeyY')) e.shiftKey || e.code === 'KeyY' ? step2(ahead, past) : step2(past, ahead);
     else if (mod || e.altKey) return;
     else if (KEYS[e.code]) return; // the view, see controls.js
@@ -418,8 +463,10 @@ const myMaps = (() => {
         for (let y = MAP_OY - 16; y < MAP_OY + 16; y++) for (let x = MAP_OX - 24; x < MAP_OX + 24; x++) { const g = unproject(x + .5, y + .5); put(y * MAP_W + x, p.ground(g.x, g.y, x, y, y * MAP_W + x), 0); }
         kinds = keptKinds;
       } else {
+        const now = lifted; lifted = null; // on level ground, whatever the battlefield looks like
         forge.put(it, plan.look);
         for (const t of things.splice(a)) { const p = pictureOf(t, 0); p.i.forEach((n, k) => put(n, p.c[k], p.d[k])); }
+        lifted = now;
         for (const t of TREES.splice(b)) { const f = treeKinds[t.kind].frames[0]; for (let k = 0; k < f.n; k++) put((MAP_OY + f.y[k]) * MAP_W + MAP_OX + f.x[k], f.c[k], 1e3 + f.d[k]); }
       }
       out.width = x1 - x0 + 1; out.height = y1 - y0 + 1; const g = out.getContext('2d'), img = g.createImageData(out.width, out.height), px = new Uint32Array(img.data.buffer);
@@ -434,6 +481,29 @@ const myMaps = (() => {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const g = unproject(MAP_OX + x - 18, MAP_OY + y - 10); px[y * w + x] = p.ground(g.x, g.y, x, y, y * w + x); }
     kinds = kept; c.getContext('2d').putImageData(img, 0, 0);
   }
+  function mound(c, height) { // a small sign: as many steps as the hill is high
+    const p = forge.chart(forge.fresh('', plan.look)), w = c.width = 40, h = c.height = 24, img = new ImageData(w, h), px = new Uint32Array(img.data.buffer), kept = kinds, steps = height / 6;
+    kinds = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const g = unproject(MAP_OX + x - 20, MAP_OY + y - 12), color = p.ground(g.x, g.y, x, y, y * w + x);
+      let shade = 1;
+      for (let n = 1; n <= steps; n++) { const R = 18 - n * 4 + (3 - steps) * 2, u = (x - 19.5) / R, v = y - 17 + n * 4, top = u * u + (v / R * 2) ** 2 < 1; if (top) shade = 1 + n * .12; else if (Math.abs(u) < 1 && v > 0 && v < Math.sqrt(1 - u * u) * R / 2 + 4) shade = u < -.2 ? .8 : u < .4 ? .6 : .45; }
+      px[y * w + x] = rgb((color & 255) * shade, (color >> 8 & 255) * shade, (color >> 16 & 255) * shade);
+    }
+    kinds = kept; c.getContext('2d').putImageData(img, 0, 0);
+  }
+  const RING_TONES = [rgb(168, 214, 240), rgb(250, 246, 226), rgb(255, 170, 84)];
+  let rings = [], ringsOf = null;
+  function contours(left, top) { // lines of equal height, while hills are being drawn: one for each step of the heights to choose from
+    const key = plan.hills + (plan.hills === shown.hills);
+    if (!plan.hills) return;
+    if (ringsOf !== key) {
+      ringsOf = key; rings = [];
+      const { lift } = forgeHill.shape(plan.hills), high = new Float32Array(NAV * NAV).map((_, c) => lift(NAV0 + (c % NAV + .5) * CELL, NAV0 + ((c / NAV | 0) + .5) * CELL)), level = c => (high[c] + .1) / 1.2 | 0, over = (x, y, c) => Math.max(0, high[c] - (lifted ? lifted(x, y) : 0)); // over: while a stroke goes on, the ground in the picture may lag behind
+      for (let j = 1; j < NAV; j++) for (let i = 1; i < NAV; i++) { const c = j * NAV + i, n = level(c), x = NAV0 + i * CELL, y = NAV0 + j * CELL; if (n !== level(c - 1)) rings.push([x, y + CELL / 2, Math.max(n, level(c - 1)), over(x, y + CELL / 2, c)]); if (n !== level(c - NAV)) rings.push([x + CELL / 2, y, Math.max(n, level(c - NAV)), over(x + CELL / 2, y, c)]); }
+    }
+    for (const [x, y, n, z] of rings) mark(x, y, RING_TONES[Math.min(n, 3) - 1], left, top, z);
+  }
   function tools() { // the row above the tabs
     const box = $('forgeset'), row = html => { box.innerHTML = html; }, key = `${tab}/${plan.look}`;
     for (const b of $('forgetabs').children) b.setAttribute('aria-pressed', b.dataset.tab === tab);
@@ -443,6 +513,9 @@ const myMaps = (() => {
       if (plan.look === 'winter' && soil === 'f') soil = '~';
       row(`<div class="chips">${Object.entries(FORGE.soil).filter(([k]) => !(plan.look === 'winter' && k === 'f')).map(([k, name]) => `<button type="button" data-soil="${k}" aria-pressed="${k === soil}"><canvas aria-hidden="true"></canvas>${plan.look === 'winter' && k === '~' ? '얼음' : name}</button>`).join('')}</div><div class="sizes" role="group" aria-label="붓 굵기">${BRUSHES.map(([name], k) => `<button type="button" data-brush="${k}" aria-pressed="${k === brush}">${name}</button>`).join('')}</div>`);
       box.querySelectorAll('[data-soil]').forEach(b => swatch(b.firstChild, b.dataset.soil));
+    } else if (tab === 'hill') {
+      row(`<div class="chips">${Object.entries(FORGE.hill.heights).map(([k, [name]]) => `<button type="button" data-rise="${k}" aria-pressed="${k === rise2}"><canvas aria-hidden="true"></canvas>${name}</button>`).join('')}</div><div class="sizes" role="group" aria-label="붓 굵기">${BRUSHES.map(([name], k) => `<button type="button" data-brush="${k}" aria-pressed="${k === brush}">${name}</button>`).join('')}</div>`);
+      box.querySelectorAll('[data-rise]').forEach(b => mound(b.firstChild, FORGE.hill.heights[b.dataset.rise][1]));
     } else if (KINDS[tab]) {
       row(`<div class="chips">${KINDS[tab].map(k => `<button type="button" data-kind="${k}" aria-pressed="${k === kindNow()}"><canvas aria-hidden="true"></canvas>${FORGE.things[k].name}</button>`).join('')}</div><button type="button" data-do="turn">돌리기</button>`);
       box.querySelectorAll('[data-kind]').forEach(b => face(b.firstChild, b.dataset.kind));
@@ -456,7 +529,7 @@ const myMaps = (() => {
   $('forgeset').addEventListener('click', e => {
     const b = e.target.closest('button'), d = b?.dataset;
     if (!b) return;
-    if (d.soil) soil = d.soil; else if (d.brush) brush = +d.brush; else if (d.kind) kinds2[tab] = d.kind;
+    if (d.soil) soil = d.soil; else if (d.rise) rise2 = d.rise; else if (d.brush) brush = +d.brush; else if (d.kind) kinds2[tab] = d.kind;
     else if (d.do) { turnPicked(); return hint(turn ? '세로로 놓습니다' : '가로로 놓습니다'); }
     else if (d.point) { choose2({ point: +d.point }); look(plan.points[d.point]); return; }
     else if (d.look) { change(() => { plan.look = d.look; }); return tools(); }
@@ -487,7 +560,7 @@ const myMaps = (() => {
   addEventListener('pagehide', () => { if (forging() && late) finish(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && forging() && late && !act2) finish(); });
 
   /* ---------- signs on the field ---------- */
-  const mark = (x, y, color, left, top) => { const p = project(x, y, 0), sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top; flat(sx, sy + 1, 2, 1, INK); flat(sx, sy, 2, 1, color); };
+  const mark = (x, y, color, left, top, z = 0) => { const p = project(x, y, z), sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top; flat(sx, sy + 1, 2, 1, INK); flat(sx, sy, 2, 1, color); };
   function frameOf2([x0, y0, x1, y1], color, left, top, more = .3) {
     const a = x0 - more, b = y0 - more, c = x1 + more, d = y1 + more;
     for (let x = a; x <= c; x += .3) { mark(x, b, color, left, top); mark(x, d, color, left, top); } for (let y = b; y <= d; y += .3) { mark(a, y, color, left, top); mark(c, y, color, left, top); }
@@ -498,12 +571,16 @@ const myMaps = (() => {
   const plainLesson = drawLesson;
   drawLesson = (left, top) => {
     if (!forging()) return plainLesson(left, top);
+    if (tab === 'hill') contours(left, top);
     if (tab === 'points') chart.points.forEach((p, k) => { for (const n of p.links) if (n > k) { const q = chart.points[n], m = Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / 1.1); for (let i = 3; i < m - 2; i++) mark(lerp(p.x, q.x, i / m), lerp(p.y, q.y, i / m), WHITE, left, top); } });
     for (const f of faults) if (f.level === 2) for (let a = 0; a < 6.283; a += .08) mark(f.at[0] + Math.cos(a) * 3, f.at[1] + Math.sin(a) * 3, RED, left, top);
     if (picked2?.item && !over) for (const it of pairOf(picked2.item)) outline(it, YELLOW, left, top);
     if (picked2?.point >= 0) { const [x, y] = plan.points[picked2.point]; for (let a = 0; a < 6.283; a += .06) mark(x + Math.cos(a) * 4.5, y + Math.sin(a) * 4.5, YELLOW, left, top); }
     if (over?.list) { const color = whyNot2(over.list, over.rest || plan.items) ? RED : YELLOW; for (const it of over.list) outline(it, color, left, top); }
-    if (over?.brush) for (const s of paired ? [1, -1] : [1]) { const R = Math.max(.9, BRUSHES[brush][1]); for (let a = 0; a < 6.283; a += .3 / R) mark(over.brush[0] * s + Math.cos(a) * R, over.brush[1] * s + Math.sin(a) * R, YELLOW, left, top); }
+    if (over?.brush && tab === 'hill') for (const s of paired ? [1, -1] : [1]) { // a ring where the top will be
+      const R = Math.max(1.1, BRUSHES[brush][1] * 1.3), top = FORGE.hill.heights[rise2][1] * FORGE.hill.step;
+      for (let a = 0; a < 6.283; a += .3 / R) { const x = over.brush[0] * s + Math.cos(a) * R, y = over.brush[1] * s + Math.sin(a) * R; mark(x, y, YELLOW, left, top, Math.max(0, top - (lifted ? lifted(x, y) : 0))); }
+    } else if (over?.brush) for (const s of paired ? [1, -1] : [1]) { const R = Math.max(.9, BRUSHES[brush][1]); for (let a = 0; a < 6.283; a += .3 / R) mark(over.brush[0] * s + Math.cos(a) * R, over.brush[1] * s + Math.sin(a) * R, YELLOW, left, top); }
   };
 
   enter();

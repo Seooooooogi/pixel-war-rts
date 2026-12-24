@@ -74,7 +74,7 @@ Object.assign(MORE, {
       const near = foes.filter(o => !o.ghost && !marked(o) && o.state !== 'retreat');
       let best = null, top = 1.1;
       for (const o of near) {
-        const guns = own.filter(s => !mood(s) && Math.hypot(s.x - o.x, s.y - o.y) < armsOf(s).range && (s.target === o || (armored(o) ? armsOf(s).pierce > 100 : s.men.some(m => m.target)))).length; // rifles do nothing to a tank
+        const guns = own.filter(s => !mood(s) && Math.hypot(s.x - o.x, s.y - o.y) < rangeOf(s) && (s.target === o || (armored(o) ? armsOf(s).pierce > 100 : s.men.some(m => m.target)))).length; // rifles do nothing to a tank
         if (guns < 2) continue;
         const v = near.reduce((n, s) => n + (Math.hypot(s.x - o.x, s.y - o.y) < SUPPORT.focus.radius ? strength(s) : 0), 0) * Math.min(1.3, guns / 2.5);
         if (v > top) { top = v; best = o; }

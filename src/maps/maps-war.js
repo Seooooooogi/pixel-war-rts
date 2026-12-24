@@ -172,4 +172,5 @@
     { ...dry, name: '끝없는 벌판', about: '숨을 곳이 전혀 없는 개활지. 멀리서부터 보이고 전차가 자주 나온다', ground: plainGround, place: () => {}, craters: [], trees: [0, 1, 2], turf: .2, grass: [[78, 96, 50], [106, 122, 58], [134, 142, 68], [162, 160, 84], [188, 182, 106]], leafTones: [[232, 222, 180], [214, 200, 140], [246, 240, 214]],
       sight: 1.3, fuel: 1.6, wheels: .62, spade: 1.8, bases: [[22, 22], [-22, -22]], front: [-Math.PI * .75, Math.PI * .25], out: [3, 3], points: points(plainFlags) },
   );
+  Object.assign(mapKit, { stump, belt }); // for maps-high.js
 }

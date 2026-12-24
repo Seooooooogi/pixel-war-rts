@@ -22,7 +22,7 @@ function fragSpot(s) { // the best man to throw, and where: into a group, or beh
       const crowd = q.men.filter(n => Math.hypot(n.x - o.x, n.y - o.y) < w.blast * .8).length;
       for (const m of s.men) {
         const d = Math.hypot(o.x - m.x, o.y - m.y);
-        if (m.moving || m.rival || d > w.reach || d < w.least) continue;
+        if (m.moving || m.rival || d > w.reach * highToss(m, o) || d < w.least) continue;
         const v = crowd + coverFrom(o.x, o.y, m.x, m.y) - d * .1 + (q === s.target ? 1 : 0) - (q.state === 'move' ? 1.5 : 0);
         if (v > score && clearShot(m, o)) { score = v; best = { m, x: o.x, y: o.y }; }
       }

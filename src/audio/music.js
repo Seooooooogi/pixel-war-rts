@@ -157,7 +157,15 @@ const music = (() => {
       c: { chords: 'Am Em F G Am C Dm E'.split(' '), tune: [[2, 84, 2], [4, 83, 4], [10, 81, 2], [12, 79, 4], [18, 76, 2], [20, 79, 4], [24, 81, 2], [26, 77, 2], [28, 80, 3.5]] },
     },
   };
-  const SONGS = [VILLAGE, TOWN, WINTER, DESERT, AUTUMN, HARBOUR, TRENCHES, PLAIN, RAILWAY, FORGE, PASS, LIBRARY, SHEDS, MARSH, OILFIELD, ICEFIELD]; // a map says which: song
+  const HILL = { // D minor, a tired march uphill: a tune that climbs step by step and is thrown back
+    beat: 60 / 76, order: ['a', 'b', 'c', 'a', 'c-', 'b', 'a', 'b-'], calm: marchCalm, tense: marchTense,
+    sections: {
+      a: { chords: 'Dm Gm Bb F Gm Dm As A'.split(' '), tune: [[0, 62, 2], [2, 65, 2], [4, 67, 3], [7, 69, 1], [8, 70, 2], [10, 74, 2], [12, 72, 4], [16, 70, 2], [18, 67, 2], [20, 65, 4], [24, 64, 2], [26, 62, 2], [28, 61, 3.5]] },
+      b: { chords: 'Bb C Dm Dm Gm Bb Gm A'.split(' '), tune: [[0, 74, 3], [3, 72, 1], [4, 76, 3], [7, 74, 1], [8, 77, 4], [12, 74, 4], [16, 70, 2], [18, 74, 2], [20, 74, 1.5], [22, 65, 2], [24, 67, 2], [26, 70, 2], [28, 69, 3.5]] },
+      c: { chords: 'Dm C Bb A Gm Dm Eb A'.split(' '), tune: [[4, 64, 2], [6, 67, 2], [12, 64, 4], [18, 62, 2], [20, 65, 3], [23, 64, 1], [24, 63, 2], [26, 67, 2], [28, 64, 3.5]] },
+    },
+  };
+  const SONGS = [VILLAGE, TOWN, WINTER, DESERT, AUTUMN, HARBOUR, TRENCHES, PLAIN, RAILWAY, FORGE, PASS, LIBRARY, SHEDS, MARSH, OILFIELD, ICEFIELD, HILL]; // a map says which: song
 
   /* ---------- the instruments ---------- */
   const breath = ms => new Promise(go => setTimeout(go, ms));

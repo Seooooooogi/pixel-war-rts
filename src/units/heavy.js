@@ -35,7 +35,7 @@ function stepHowitzer(m, dt) { // it stands still to fire, and needs a moment to
   m.turret += clamp(turnBy(m.turret, want), -hull.turret * dt, hull.turret * dt);
   if ((m.shot -= dt * paceOf(s)) > 0 || !o || !still || s.setup > 0 || Math.abs(turnBy(m.turret, angleTo(m, o))) > .08) return;
   const d = Math.hypot(o.x - m.x, o.y - m.y);
-  if (d > w.range || d < w.least) return;
+  if (d > w.range * highReach(m) || d < w.least) return;
   lob(m, o); betray(s);
   m.shot = w.every[0] + Math.random() * (w.every[1] - w.every[0]);
 }

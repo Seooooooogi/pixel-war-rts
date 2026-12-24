@@ -1,6 +1,6 @@
 // What the battlefields of maps-front.js do to a fight, beside terrain.js. Both sides live by the same rules.
 //   train   the rail bridge: every minute and a half a train comes through. It hides one bank from the other, and whoever stands on the track gets out of its way
-//   lift    the pass: from high ground one sees farther and hits better, and nobody sees or shoots across a hill from below
+//   lift    hills: whoever stands higher sees and shoots farther, hits better, throws farther and strikes harder; climbing is slow, and nobody sees or shoots through a hill
 //   reeds   the marsh: men in the reeds who have not fired for a while are not seen until somebody is close; wading is slow, and vehicles stay on the planks
 //   works   the tank works: whoever holds the assembly hall gets a finished tank now and then, for nothing
 //   oil     the depot: tanks of oil that a shell blows up, one setting off the next, and the ground burns for a while
@@ -9,7 +9,14 @@
 'use strict';
 const FRONT = {
   train: { first: 65, every: 88, warn: 8, speed: 8.5, long: 30, half: 1.15, room: 1.5, wide: 2.75, ahead: 8, far: 15, push: 6.5 }, // long: of the whole train; half: half its width; room, wide: how far from the track men and vehicles are safe; ahead, far: how early each is pushed off it
-  high: { sight: 1.3, down: 1.22, up: .82, perch: 11 },    // times the sight from above, the aim downhill and uphill; how near high ground a gun looks for it
+  high: { // the same on every map with hills. `level` is the difference in height that counts as one; every share below is for one level, and more height counts for more, up to `most` levels
+    level: 2.4, most: 1.6, eye: 1, // eye: how much higher than both ends a hill has to be to hide one from the other
+    sight: .3, reach: .08,         // farther sight and range, by the height of the ground one stands on
+    down: .22, up: .18,            // better aim downhill, worse aim uphill
+    toss: .25, blow: .15,          // how far a grenade goes, how sure a blow lands
+    climb: [.9, 1.15], slow: .5, fast: 1.12, // speed lost for the slope, on foot and on wheels or tracks; the slowest climb and the fastest way down
+    perch: 11, pull: .9, stay: .15, slot: .6, // the computer: how near high ground a gun looks for it, how much more a flag on a hill is worth, and how much more often it stays there; and how much men who pick their places like to stand higher
+  },
   reeds: { quiet: 4, found: 6, heavy: [0, 0, 0, 2] },      // seconds since the last shot, how near an enemy finds them, extra walking cost in the water
   works: { every: 150, door: 3.4, pull: .7 },              // seconds for one tank, where it stands, and how much more the computer wants the hall
   oil: { chain: 6, fuse: .45, burn: 24, patches: 6, near: 4, own: 5.6 }, // chain: tanks this near go up too; seconds until it goes up, how long the ground burns, on how many spots; the computer: how near an enemy, how far its own men
@@ -22,12 +29,12 @@ RECIPES.horn = [2, () => { const a = turning(), b = turning(), f = filter(); ret
 RECIPES.train = [2, () => { const f = filter(), g = filter(); return wave(.5, t => Math.tanh(f.push(hiss(), 190).low * (Math.exp(-t / .06) + .8 * Math.exp(-Math.abs(t - .22) / .05)) * 3) + g.push(hiss(), 1500, .8).band * Math.exp(-t / .12) * .3); }];
 todo.push('horn', 'train');
 
-let tops = null, reedy = null; // cells of high ground, cells with reeds; null on every other map
+let tall = null, reedy = null; // the height of each cell in tenths, cells with reeds; null on every other map
 function layGround() { // from bakeBattlefield(), before anything is drawn
   const grid = f => { const g = new Uint8Array(NAV * NAV); for (let c = 0; c < g.length; c++) g[c] = f(NAV0 + (c % NAV + .5) * CELL, NAV0 + ((c / NAV | 0) + .5) * CELL) ? 1 : 0; return g; };
   const t = chart.lift ? heightsOf(chart) : null;
   lifted = t && ((x, y) => heightIn(t, x, y));
-  tops = t && grid((x, y) => chart.lift(x, y) > chart.most * .6);
+  tall = t && new Uint8Array(NAV * NAV).map((_, c) => Math.round(chart.lift(NAV0 + (c % NAV + .5) * CELL, NAV0 + ((c / NAV | 0) + .5) * CELL) * 10));
   reedy = chart.reeds ? grid(chart.reeds) : null;
 }
 const plainMission = () => !!battle.mission?.plain;
@@ -80,29 +87,56 @@ function stepTrain(dt) {
 savePart('train', () => 0, layTrain);
 
 /* ---------- high ground ---------- */
-const onTop = (x, y) => tops !== null && tops[cellAt(x, y)] === 1;
-const highSight = m => onTop(m.x, m.y) ? FRONT.high.sight : 1;       // from lookAround()
+const levelAt = (x, y) => tall === null ? 0 : tall[cellAt(x, y)] / 10 / FRONT.high.level;  // 0 at the foot of the hills
+const rise = (a, b) => tall === null ? 0 : clamp(levelAt(a.x, a.y) - levelAt(b.x, b.y), -FRONT.high.most, FRONT.high.most); // by how many levels a stands above b
+const highSight = m => tall === null ? 1 : 1 + FRONT.high.sight * Math.min(FRONT.high.most, levelAt(m.x, m.y)); // from lookAround()
+const highReach = m => tall === null ? 1 : 1 + FRONT.high.reach * Math.min(FRONT.high.most, levelAt(m.x, m.y)); // of every gun, from rangeOf() and where targets are picked
 function highAim(m, o) { // from fire() and shoot()
-  if (tops === null) return 1;
-  const a = onTop(m.x, m.y), b = onTop(o.x, o.y);
-  return a === b ? 1 : a ? FRONT.high.down : FRONT.high.up;
+  if (tall === null) return 1;
+  const k = rise(m, o);
+  return 1 + k * (k > 0 ? FRONT.high.down : FRONT.high.up);
 }
-function overHill(a, b) { // from clearShot(): two men at the foot of a hill, and the hill between them
-  if (tops === null || onTop(a.x, a.y) || onTop(b.x, b.y)) return false;
-  const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / .5);
-  for (let k = 1; k < n; k++) if (tops[cellAt(lerp(a.x, b.x, k / n), lerp(a.y, b.y, k / n))]) return true;
+const highToss = (m, o) => 1 + FRONT.high.toss * rise(m, o); // from fragSpot()
+const highBlow = (m, o) => 1 + FRONT.high.blow * rise(m, o); // from landBlow()
+function slopePace(m, ux, uy) { // times the speed, for a step in that direction; from stepMan(), stepTank() and dash()
+  if (lifted === null) return 1;
+  const rule = FRONT.high, slope = (lifted(m.x + ux * .6, m.y + uy * .6) - lifted(m.x, m.y)) / .6;
+  return clamp(1 - slope * (slope > 0 ? rule.climb[m.vehicle ? 1 : 0] : .4), rule.slow, rule.fast);
+}
+function overHill(a, b) { // from clearShot(): the ground between two men is higher than both of them can look over
+  if (tall === null) return false;
+  const top = Math.max(tall[cellAt(a.x, a.y)], tall[cellAt(b.x, b.y)]) + FRONT.high.eye * 10, n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / .5);
+  for (let k = 1; k < n; k++) if (tall[cellAt(lerp(a.x, b.x, k / n), lerp(a.y, b.y, k / n))] > top) return true;
   return false;
 }
-function perch(s, p, x, y) { // from march(): guns that keep behind a flag climb a hill, if there is one from which they reach it
-  if (tops === null || armored(s) || !['mg', 'mortar', 'sniper', 'at'].includes(s.type)) return [x, y];
-  const home = chart.front[s.team], reach = Math.min(armsOf(s).range * .8, 14);
-  let best = null, least = FRONT.high.perch;
-  for (let b = -24; b <= 24; b += 1.5) for (let a = -24; a <= 24; a += 1.5) {
-    if (!onTop(a, b) || !onTop(a - 1, b - 1) || !onTop(a + 1, b + 1) || nav[cellAt(a, b)] || Math.hypot(a - p.x, b - p.y) > reach) continue;
-    const d = Math.hypot(a - x, b - y) + Math.max(0, (a - p.x) * Math.cos(home) + (b - p.y) * Math.sin(home)) * 1.5; // not beyond the flag
-    if (d < least) { least = d; best = [a, b]; }
+const upAgainst = (s, q) => tall === null ? 1 : highAim(s, q) / highAim(q, s); // the computer: what its strength is worth against a squad above or below it
+const uphill = (o, p, s) => tall === null ? 1 : upAgainst(o, p.owner === s.team ? p : s); // how much more an enemy near a flag counts when it stands above us: a hill is stormed together or not at all
+const holdHill = (p, s) => tall === null ? 0 : FRONT.high.stay * levelAt(p.x, p.y); // a hill once taken is not left again
+const perched = s => tall !== null && s.state === 'hold' && Math.hypot(s.x - s.dest[0], s.y - s.dest[1]) < 3; // from units(): it stands where march() sent it, though that may be some way from the flag
+function perch(s, p, x, y) { // from march(): guns that keep behind a flag climb a hill, if there is one from which they reach it; whoever guards a flag stands on the high side of it
+  if (tall === null || armored(s)) return [x, y];
+  const gun = ['mg', 'mortar', 'sniper', 'at'].includes(s.type), home = chart.front[s.team], here = levelAt(x, y), near = knownFoes(s.team).sort((o, q) => Math.hypot(o.x - p.x, o.y - p.y) - Math.hypot(q.x - p.x, q.y - p.y))[0], face = near && nearPoint(near, p, 22) ? angleTo(p, near) : home;
+  if (p.owner !== s.team && !(gun && near && nearPoint(near, p, 22))) return [x, y]; // a flag nobody defends is simply taken
+  const reach = gun ? Math.min(armsOf(s).range * .8, 14) : MATCH.radius - 1.4; // guards stay inside the ring
+  let best = null, least = gun ? FRONT.high.perch : reach;
+  for (let b = -28.5; b <= 28.5; b += 1.5) for (let a = -28.5; a <= 28.5; a += 1.5) {
+    if (nav[cellAt(a, b)] || Math.hypot(a - p.x, b - p.y) > reach) continue;
+    const up = levelAt(a, b);
+    if (up < here + .4 || levelAt(a - 1, b - 1) < up - .3 || levelAt(a + 1, b + 1) < up - .3) continue;
+    const d = Math.hypot(a - x, b - y) + Math.max(0, (a - p.x) * Math.cos(home) + (b - p.y) * Math.sin(home)) * 1.5 - (up - here) * 2; // not beyond the flag
+    if (d - 2.5 >= least) continue;
+    const good = d - [-1, 0, 1, 2.5][coverFacing(a, b, face)]; // a trench or a rock up there is better still
+    if (good < least) { least = good; best = [a, b]; }
   }
   return best || [x, y];
+}
+function drawSlope(s, x, y) { // from drawBadges(): an arrow beside the badge while a squad fires at somebody well below it, or above it
+  if (tall === null || s.state === 'retreat' || s.team !== me) return;
+  const o = s.men.find(m => m.target && m.target.squad)?.target, k = o ? rise(s, o) : 0;
+  if (Math.abs(k) < .3) return;
+  if (s.gear || s.gearing) x -= 12; // the sign of its weapon stands there, gear.js
+  for (let j = 0; j < 6; j++) { const w = k > 0 ? Math.min(j, 3) : Math.min(5 - j, 3), stem = k > 0 ? j > 3 : j < 2; flat(x - 9 + (stem ? 2 : 3 - w) - 1, y + j + 1, (stem ? 3 : w * 2 + 1) + 2, 3, INK); }
+  for (let j = 0; j < 6; j++) { const w = k > 0 ? Math.min(j, 3) : Math.min(5 - j, 3), stem = k > 0 ? j > 3 : j < 2; flat(x - 9 + (stem ? 2 : 3 - w), y + j + 2, stem ? 3 : w * 2 + 1, 1, k > 0 ? YELLOW : RED); }
 }
 
 /* ---------- the reeds ---------- */
@@ -113,7 +147,7 @@ function reedsHide(s, team) { // from lurksFrom()
 }
 
 /* ---------- the assembly hall ---------- */
-const groundPull = (t, p) => chart.beach && chart.wet(p.x, p.y) ? -99 : chart.works && p === POINTS[chart.works] && !plainMission() ? FRONT.works.pull : 0; // what the hall is worth to the computer beside its star
+const groundPull = (t, p) => chart.beach && chart.wet(p.x, p.y) ? -99 : (tall === null ? 0 : FRONT.high.pull * levelAt(p.x, p.y)) + (chart.works && p === POINTS[chart.works] && !plainMission() ? FRONT.works.pull : 0); // what high ground, and the hall, are worth to the computer beside their star
 function stepWorks(dt) {
   const w = battle.works ||= { by: NONE, part: 0, made: [0, 0] }, p = POINTS[chart.works], t = p.owner;
   if (plainMission() || t === NONE || p.hold < 1 || p.fight) return;

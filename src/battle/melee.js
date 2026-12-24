@@ -91,7 +91,7 @@ function grapple(m, dt) { // from stepMan(): true while he fights hand to hand a
   return true;
 }
 function dash(m, ux, uy, dt) { // the last steps, at a run
-  const s = m.squad, v = RULES.speed * m.pace * MELEE.pace * snagged(m) * orderPace(s) * skyFoot * [1, 1, TRENCH.mud, chart.wade || TERRAIN.wade][dug[cellAt(m.x, m.y)]] * dt, x = m.x + ux * v, y = m.y + uy * v, x0 = m.x, y0 = m.y;
+  const s = m.squad, v = RULES.speed * m.pace * MELEE.pace * snagged(m) * orderPace(s) * skyFoot * [1, 1, TRENCH.mud, chart.wade || TERRAIN.wade][dug[cellAt(m.x, m.y)]] * slopePace(m, ux, uy) * dt, x = m.x + ux * v, y = m.y + uy * v, x0 = m.x, y0 = m.y;
   if (!navAt(x, m.y)) m.x = x;
   if (!navAt(m.x, y)) m.y = y;
   shove(m, null, dt);
@@ -120,7 +120,7 @@ function landBlow(m, o) { // aimOf() without the weather: a sandstorm spoils sho
     o.rival = m; o.burst = 0; o.frag = null; o.gapWas = 99; o.gapAt = now; o.blowAt = Math.max(o.blowAt || 0, now + MELEE.first[1]);
     if (!o.moving && !o.spot0) o.spot0 = [o.x, o.y];
   }
-  const sure = MELEE.sure * aimOf(s) / skyAim * MELEE.shaky[mood(s)] * (back ? MELEE.unaware : 1) * (mood(q) === 2 ? MELEE.pinned : 1);
+  const sure = MELEE.sure * aimOf(s) / skyAim * MELEE.shaky[mood(s)] * (back ? MELEE.unaware : 1) * (mood(q) === 2 ? MELEE.pinned : 1) * highBlow(m, o);
   m.blow = [o.x, o.y, false];
   if (Math.random() >= sure) { hear('clash', o.x, o.y); return; }
   puffs.push({ x: o.x, y: o.y, age: 0, seed: Math.random() * 99 | 0, hit: true });

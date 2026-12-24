@@ -35,7 +35,7 @@ function gearArms(m) { // the special weapon in this man's hands, if any
   return g && m.squad.men.indexOf(m) < g.carriers ? WEAPONS[g.arms] : null;
 }
 const tubeArms = s => s.gear === 'tube' ? WEAPONS[gearOf(s).arms] : null;
-const shotReach = m => { const w = gearArms(m); return !w || w.pierce ? rangeOf(m.squad) : w.range; }; // how far he shoots, in place of rangeOf(squad)
+const shotReach = m => { const w = gearArms(m); return !w || w.pierce ? rangeOf(m.squad) : w.range * highReach(m); }; // how far he shoots, in place of rangeOf(squad)
 const tankReach = s => { const w = tubeArms(s), o = s.target; return w && o && Math.hypot(o.x - s.x, o.y - s.y) > w.range * .7 ? w.range : WEAPONS.grenade.reach; }; // how close a squad on foot has to come to its target, a tank: once it is near, the grenades come on top
 
 /* ---------- buying ---------- */
@@ -77,7 +77,7 @@ function tubeTarget(m) { // from pickTarget(): a vehicle within its reach, if th
   if (tubeReady(m)) for (const o of men) {
     if (o.team === m.team || !o.vehicle || !spotted(o.squad, m.team)) continue;
     const d = Math.hypot(o.x - m.x, o.y - m.y);
-    if (d > w.range + (s.inside ? w.perch : 0)) continue;
+    if (d > w.range * highReach(m) + (s.inside ? w.perch : 0)) continue;
     const v = -d + (isTank(o.squad) ? 4 : 0) + (o.squad === s.target ? 12 : 0) + (o === m.target ? 2 : 0) - (o.squad.state === 'retreat' ? 5 : 0);
     if (v > score && clearShot(m, o)) { score = v; best = o; }
   }
@@ -88,7 +88,7 @@ function gearShot(m, o, scared) { // from stepMan(), when he would fire; false: 
   const w = gearArms(m), wait = k => (w.every[0] + Math.random() * (w.every[1] - w.every[0])) * k;
   if (!w) return false;
   if (w.pierce) {
-    if (!o.vehicle || !tubeReady(m) || Math.hypot(o.x - m.x, o.y - m.y) > w.range + (m.squad.inside ? w.perch : 0)) {
+    if (!o.vehicle || !tubeReady(m) || Math.hypot(o.x - m.x, o.y - m.y) > w.range * highReach(m) + (m.squad.inside ? w.perch : 0)) {
       if (!w.side) return false;
       if (o.squad && isTank(o.squad)) return true; // a carbine is no use against it
       const side = WEAPONS[w.side]; fire(m, o, side); m.shot = (side.every[0] + Math.random() * (side.every[1] - side.every[0])) * (scared === 2 ? 2 : scared ? 1.4 : 1);

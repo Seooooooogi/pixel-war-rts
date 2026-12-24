@@ -55,7 +55,7 @@ function distanceField(sx, sy, from, cap = 1e9, grid = nav) { // cells wait in 2
         if (grid[n]) continue;
         const side = stepSide[q];
         if (side && (grid[c + side[0]] || grid[c + side[1]])) continue;
-        const next = d + (side ? 7 : 5) + (onFoot ? rough[nearWall[n]] + (trench ? trench[dug[n]] : 0) : (nav[n] ? 4 : 0) + (nearWall[n] === 3 ? 60 : 0));
+        const next = d + (side ? 7 : 5) + (onFoot ? rough[nearWall[n]] + (trench ? trench[dug[n]] : 0) : (nav[n] ? 4 : 0) + (nearWall[n] === 3 ? 60 : 0)) + (tall !== null && tall[c] > tall[n] ? Math.min(20, tall[c] - tall[n]) : 0); // uphill is slow
         if (!(next < dist[n])) continue;
         dist[n] = next;
         if (used === stepCells.length) { const a = new Int32Array(used * 2), b = new Int32Array(used * 2); a.set(stepCells); b.set(stepNext); stepCells = a; stepNext = b; }
@@ -154,7 +154,7 @@ function chooseSlots(squad, cx, cy, face, count) {
   for (let y = cy - 3.5; y <= cy + 3.5; y += .5) for (let x = cx - 3.5; x <= cx + 3.5; x += .5) {
     if (near[cellAt(x, y)] === 65535 || nearWall[cellAt(x, y)] > 1 || taken.some(t => Math.hypot(t[0] - x, t[1] - y) < 1)) continue;
     const c = coverFacing(x, y, face), d = Math.hypot(x - cx, y - cy);
-    list.push([x, y, c, [-.5, 0, 1.3, 2.9][c] - d * .55]);
+    list.push([x, y, c, [-.5, 0, 1.3, 2.9][c] - d * .55 + (tall === null ? 0 : (levelAt(x, y) - levelAt(cx, cy)) * FRONT.high.slot)]);
   }
   list.sort((a, b) => b[3] - a[3]);
   const out = [];
@@ -280,7 +280,7 @@ function shellTarget(m) {
   for (const q of squads) {
     if (q.team === m.team || !q.men.length || q.state === 'retreat' || q.riding) continue;
     const d = Math.hypot(q.x - m.x, q.y - m.y);
-    if (d > w.range || d < w.least || !spotted(q, m.team)) continue;
+    if (d > w.range * highReach(m) || d < w.least || !spotted(q, m.team)) continue;
     if (men.some(f => f.team === m.team && Math.hypot(f.x - q.x, f.y - q.y) < Math.max(3.5, w.blast + 1))) continue;
     const v = (q === s.target ? 20 : 0) + (q.state === 'hold' ? 8 : 0) + (q.type === 'sniper' ? 9 : crewed(q.type) ? 5 : 0) - d * .2;
     if (v > score) { score = v; best = q.men[0]; }
@@ -299,7 +299,7 @@ function heavyTarget(m, face, arc) {
   for (const o of men) {
     if (o.team === m.team || !spotted(o.squad, m.team)) continue;
     const d = Math.hypot(o.x - m.x, o.y - m.y);
-    if (d > w.range || (arc && Math.abs(turnBy(face, angleTo(m, o))) > arc)) continue;
+    if (d > w.range * highReach(m) || (arc && Math.abs(turnBy(face, angleTo(m, o))) > arc)) continue;
     let v = -d + (o.vehicle ? (s.type === 'at' ? 40 : 9) : crewed(o.squad.type) || o.squad.type === 'rocket' ? 5 : 0) + (o.squad === s.target ? 14 : 0) + (o === m.target ? 2 : 0) - (o.squad.state === 'retreat' ? 6 : 0);
     if (v <= score) continue;
     if (!clearShot(m, o)) { if (!isTank(s) || d > 15) continue; const wall = firstWall(m, o); if (!wall || !buildingAt(...wall)) continue; v -= 10; if (v <= score) continue; }
@@ -496,7 +496,7 @@ function stepMan(m, dt) {
       }
       let vx = tx + px, vy = ty + py; const v = Math.hypot(vx, vy) || 1;
       if (v > 1) { vx /= v; vy /= v; }
-      const speed = RULES.speed * m.pace * (s.state === 'retreat' ? RULES.retreatSpeed : scared === 2 ? RULES.slowPinned : scared ? RULES.slow : crewed(s.type) ? .85 : s.type === 'assault' ? 1.12 : UNITS[s.type].pace || 1) * snagged(m) * orderPace(s) * skyFoot * [1, 1, TRENCH.mud, chart.wade || TERRAIN.wade][dug[cellAt(m.x, m.y)]], ox = m.x, oy = m.y;
+      const speed = RULES.speed * m.pace * (s.state === 'retreat' ? RULES.retreatSpeed : scared === 2 ? RULES.slowPinned : scared ? RULES.slow : crewed(s.type) ? .85 : s.type === 'assault' ? 1.12 : UNITS[s.type].pace || 1) * snagged(m) * orderPace(s) * skyFoot * [1, 1, TRENCH.mud, chart.wade || TERRAIN.wade][dug[cellAt(m.x, m.y)]] * slopePace(m, vx, vy), ox = m.x, oy = m.y;
       const nx = m.x + vx * speed * dt, ny = m.y + vy * speed * dt;
       if (!navAt(nx, m.y)) m.x = nx;
       if (!navAt(m.x, ny)) m.y = ny;
@@ -547,7 +547,7 @@ function stepTank(m, dt) {
       }
       const want = Math.atan2(ty, tx), off = turnBy(m.yaw, want);
       m.yaw += clamp(off, -hull.turn * dt, hull.turn * dt);
-      const ahead = Math.max(0, Math.cos(off)), v = hull.speed * skyWheels * orderPace(s) * ahead * ahead * ahead * (s.state === 'retreat' ? 1.15 : 1) * dt, ox = m.x, oy = m.y;
+      const ahead = Math.max(0, Math.cos(off)), v = hull.speed * skyWheels * orderPace(s) * ahead * ahead * ahead * (s.state === 'retreat' ? 1.15 : 1) * slopePace(m, Math.cos(m.yaw), Math.sin(m.yaw)) * dt, ox = m.x, oy = m.y;
       const nx = m.x + Math.cos(m.yaw) * v, ny = m.y + Math.sin(m.yaw) * v, out = grid[cellAt(m.x, m.y)];
       if (out || !grid[cellAt(nx, m.y)]) m.x = nx;
       if (out || !grid[cellAt(m.x, ny)]) m.y = ny;
@@ -569,10 +569,10 @@ function stepTank(m, dt) {
   const o = m.target && !(m.target.hp <= 0) ? m.target : null;
   m.turret += clamp(turnBy(m.turret, o ? angleTo(m, o) : m.yaw), -hull.turret * dt, hull.turret * dt);
   const mz = tracked(s.type)[2][(flagOf(m.team) * TANK_DIRS) + tankDir(m.turret)];
-  if ((m.shot -= dt * paceOf(s)) < 0 && o && Math.abs(turnBy(m.turret, angleTo(m, o))) < .09 && Math.hypot(o.x - m.x, o.y - m.y) < w.range) { shoot(m, o, mz); m.shot = w.every[0] + Math.random() * (w.every[1] - w.every[0]); }
+  if ((m.shot -= dt * paceOf(s)) < 0 && o && Math.abs(turnBy(m.turret, angleTo(m, o))) < .09 && Math.hypot(o.x - m.x, o.y - m.y) < w.range * highReach(m)) { shoot(m, o, mz); m.shot = w.every[0] + Math.random() * (w.every[1] - w.every[0]); }
   if ((m.coax -= dt) < 0) { // the machine gun beside the main gun takes riflemen in front of it
     const g = WEAPONS.coax;
-    if (!m.burst) { m.prey = men.find(q => q.team !== m.team && !isTank(q.squad) && !tangled(q) && spotted(q.squad, m.team) && Math.hypot(q.x - m.x, q.y - m.y) < g.range && Math.abs(turnBy(m.turret, angleTo(m, q))) < .4 && clearShot(m, q)); m.burst = m.prey ? g.burst : 0; }
+    if (!m.burst) { m.prey = men.find(q => q.team !== m.team && !isTank(q.squad) && !tangled(q) && spotted(q.squad, m.team) && Math.hypot(q.x - m.x, q.y - m.y) < g.range * highReach(m) && Math.abs(turnBy(m.turret, angleTo(m, q))) < .4 && clearShot(m, q)); m.burst = m.prey ? g.burst : 0; }
     if (m.burst && m.prey.hp > 0) { fire(m, m.prey, g, mz); m.burst--; m.coax = m.burst ? g.gap : g.every[0] + Math.random() * (g.every[1] - g.every[0]); } else { m.burst = 0; m.coax = .3; }
   }
 }

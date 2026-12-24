@@ -30,9 +30,9 @@ function marker(x, y, color, left, top) { // a small diamond with a dark edge
 }
 let plan = null, orders = [];
 function drawArc(x, y, face, color, left, top, type = 'mg') {
-  const w = armsFor(me, type);
-  for (const side of [-1, 1]) for (let r = 1.4; r < w.range; r += .42) groundDot(x + Math.cos(face + side * w.arc) * r, y + Math.sin(face + side * w.arc) * r, color, left, top);
-  for (let a = -w.arc; a <= w.arc; a += .022) groundDot(x + Math.cos(face + a) * w.range, y + Math.sin(face + a) * w.range, color, left, top);
+  const w = armsFor(me, type), far = w.range * highReach({ x, y });
+  for (const side of [-1, 1]) for (let r = 1.4; r < far; r += .42) groundDot(x + Math.cos(face + side * w.arc) * r, y + Math.sin(face + side * w.arc) * r, color, left, top);
+  for (let a = -w.arc; a <= w.arc; a += .022) groundDot(x + Math.cos(face + a) * far, y + Math.sin(face + a) * far, color, left, top);
 }
 function drawGroundSigns(left, top) {
   if (!chart.only) drawFlagSigns(left, top); // a map made for one mode shows no flags
@@ -98,7 +98,7 @@ function drawBadges(left, top) {
   for (const s of squads) {
     if (!s.men.length || !shown(s) || s.riding || (s.horde && s.horde !== 'tiger')) continue; // zombie.js: a horde carries no badge
     const [bx, by] = badgeAt(s), x = bx - left - 7, y = by - top, m = mood(s), blink = (clock * 4 | 0) % 2;
-    drawRank(s, x, y); drawBossMarks(s, x, y); drawGear(s, x, y); drawBrawl(s, x, y);
+    drawRank(s, x, y); drawBossMarks(s, x, y); drawGear(s, x, y); drawBrawl(s, x, y); drawSlope(s, x, y);
     flat(x - 1, y - 1, 15, 11, picked.has(s) ? YELLOW : m && blink ? RED : INK); flat(x, y, 13, 9, s.state === 'retreat' ? WHITE : isOwn(s) ? FLAG[s.team] : PAL);
     if (s.state === 'retreat') { for (let k = 0; k < 4; k++) { const i = s.team ? 8 - k + 1 : 4 + k - 1; flat(i + x, y + 4 - k, 1, k * 2 + 1, INK); } }
     else if (s.type === 'tank') { flat(x + 2, y + 5, 9, 3, INK); flat(x + 4, y + 2, 4, 3, INK); flat(x + 8, y + 3, 4, 1, INK); }

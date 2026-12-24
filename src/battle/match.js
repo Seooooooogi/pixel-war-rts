@@ -177,21 +177,21 @@ function units(t, own, foes, dt) {
     if (close.length && !rear(s.type)) {
       const ours = own.filter(o => Math.hypot(o.x - s.x, o.y - s.y) < 15).reduce((a, o) => a + strength(o), 0), theirs = close.reduce((a, o) => a + strength(o), 0);
       const prey = close.filter(o => isTank(s) || !isTank(o) || s.gear === 'tube').sort((a, b) => strength(a) - strength(b) + (Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y)) * .04)[0];
-      if (prey && (ours > theirs * (s.type === 'assault' ? 1.1 : 1.45) * style.odds || (mood(prey) && ours > theirs * .8))) { orderAttack(s, prey); s.plan = null; continue; }
+      if (prey && (ours * upAgainst(s, prey) > theirs * (s.type === 'assault' ? 1.1 : 1.45) * style.odds || (mood(prey) && ours > theirs * .8))) { orderAttack(s, prey); s.plan = null; continue; }
     }
     if (robotDrive(s, foes)) continue;
     const on = s.plan;
     if (on && !armored(s) && nearPoint(s, on, 7) && on.owner !== t && !close.length) { if (!standsAt(s, on) && !s.men.some(m => Math.hypot(m.x - on.x, m.y - on.y) < MATCH.radius)) march(s, on, true); continue; }
-    if (on && nearPoint(s, on, 8) && on.owner === t && (close.length || (on.kind === 'victory' && Math.random() < (rear(s.type) ? .95 : style.stay)))) continue;
+    if (on && nearPoint(s, on, 8) && on.owner === t && (close.length || (on.kind === 'victory' && Math.random() < (rear(s.type) ? .95 : style.stay) + holdHill(on, s)))) continue;
     let best = null, top = -1e9;
     for (const p of POINTS) {
       if (p.kind === 'base') continue;
-      const guard = foes.filter(o => nearPoint(o, p, 11)).reduce((a, o) => a + strength(o), 0), friends = own.filter(o => o !== s && o.plan === p && o.state !== 'retreat').reduce((a, o) => a + strength(o), 0);
+      const guard = foes.filter(o => nearPoint(o, p, 11)).reduce((a, o) => a + strength(o) * uphill(o, p, s), 0), friends = own.filter(o => o !== s && o.plan === p && o.state !== 'retreat').reduce((a, o) => a + strength(o), 0);
       let v = p.owner === t ? (p.kind === 'victory' ? (guard ? 4.5 : rear(s.type) ? 3 : style.keep) : guard ? 2 : -1) : p.kind === 'victory' ? style.star : (rear(s.type) ? 1.5 : style.side) + (p.kind === 'fuel' ? style.fuel : 0);
       v += -Math.hypot(p.x - s.x, p.y - s.y) * .085 - friends * (guard ? .2 : style.crowd) - Math.max(0, guard - friends - 1) * 1.2 + missionPull(t, p) + groundPull(t, p) + Math.random() * .8;
       if (v > top) { top = v; best = p; }
     }
-    if (best && (best !== on || !nearPoint(s, best, 7))) march(s, best, false);
+    if (best && (best !== on || !(nearPoint(s, best, 7) || perched(s)))) march(s, best, false);
   }
 }
 function march(s, p, onto) {
@@ -200,5 +200,6 @@ function march(s, p, onto) {
   if (!onto && robotEnter(s, p)) return;
   const home = chart.front[s.team], back = onto ? 0 : rear(s.type) ? (s.type === 'mortar' ? 11 : s.type === 'at' ? 6.5 : s.type === 'sniper' ? 9 : 5) : s.type === 'scout' ? 6 : armored(s) ? 3.5 : 2.2, near = knownFoes(s.team).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
   const face = near && nearPoint(near, p, 22) ? angleTo(p, near) : home;
-  sendTo(s, ...perch(s, p, clamp(p.x - Math.cos(home) * back, -32, 32), clamp(p.y - Math.sin(home) * back + (Math.random() - .5) * 2, -32, 32)), face);
+  const spot = [clamp(p.x - Math.cos(home) * back, -32, 32), clamp(p.y - Math.sin(home) * back + (Math.random() - .5) * 2, -32, 32)];
+  sendTo(s, ...(onto ? spot : perch(s, p, ...spot)), face); // terrain-more.js
 }

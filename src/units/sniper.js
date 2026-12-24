@@ -12,7 +12,7 @@ RECIPES.sniper = [3, () => gun({ time: 1.3, sharp: .006, body: .06, from: 6200, 
 todo.unshift('sniper');
 
 const rear = type => crewed(type) || type === 'sniper' || type === 'rocket' || type === 'medic'; // those who fight from behind the line
-const rangeOf = s => armsOf(s).range + (s.inside && armsOf(s).perch || 0);
+const rangeOf = s => armsOf(s).range * highReach(s) + (s.inside && armsOf(s).perch || 0);
 const marksman = m => m.squad.type === 'sniper' && m.squad.men[0] === m;
 // whom to shoot first: other snipers, then the man at a crewed weapon, whatever the distance
 const worth = (o, d, cover) => -d * .3 - cover * 1.5 + (o.squad.type === 'sniper' ? 12 : crewed(o.squad.type) && o.squad.men[0] === o ? 9 : torch(o) ? 8 : 0);

@@ -102,7 +102,7 @@ function carTarget(m) { // men and other light vehicles; a tank is left alone
   for (const o of men) {
     if (o.team === m.team || isTank(o.squad) || !spotted(o.squad, m.team) || tangled(o)) continue;
     const d = Math.hypot(o.x - m.x, o.y - m.y);
-    if (d > w.range) continue;
+    if (d > w.range * highReach(m)) continue;
     const v = -d - (o.vehicle ? (w.bite ? -4 : 8) : coverOf(o, m.x, m.y) * 2.5) + (o.squad === s.target ? 12 : 0) + (o === m.target ? 2 : 0) - (o.squad.state === 'retreat' ? 5 : 0);
     if (v > score && clearShot(m, o)) { score = v; best = o; }
   }
@@ -248,7 +248,7 @@ function robotCars(own, foes, want, t) { // an early scout car in some matches, 
 }
 const carMade = (t, type) => { const c = battle.cars?.[t]; if (c && c[type]) c[type]--; };
 function robotFlee(s, foes) { // light armour does not stay near anything that pierces it
-  const threat = foes.find(o => carKillers(o) && Math.hypot(o.x - s.x, o.y - s.y) < armsOf(o).range + (o.type === 'rocket' && o.inside ? 2 : 0) + 1 && (o.type !== 'at' || Math.abs(turnBy(o.face ?? angleTo(o, s), angleTo(o, s))) < WEAPONS.at.arc + .2));
+  const threat = foes.find(o => carKillers(o) && Math.hypot(o.x - s.x, o.y - s.y) < armsOf(o).range * highReach(o) + (o.type === 'rocket' && o.inside ? 2 : 0) + 1 && (o.type !== 'at' || Math.abs(turnBy(o.face ?? angleTo(o, s), angleTo(o, s))) < WEAPONS.at.arc + .2));
   if (!threat) return false;
   if (s.type === 'scout' && !isTank(threat) && threat.men.length < 2) return false; // one man left: finish him
   const a = angleTo(threat, s), home = BASES[s.team], away = [s.x + Math.cos(a) * 12, s.y + Math.sin(a) * 12], to = [lerp(away[0], home[0], .35), lerp(away[1], home[1], .35)];

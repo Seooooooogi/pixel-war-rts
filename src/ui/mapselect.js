@@ -16,7 +16,7 @@ let mapPreview; // also draws the pictures of the missions, see stages.js
     m.place();
     const shapes = things.splice(0), spots = TREES.splice(0);
     things.push(...kept); TREES.push(...trees); chart = now; useTarget(field);
-    const at = (x, y, z) => { const p = projectMap(x, y, z); return [p[0] / SMALL, p[1] / SMALL]; };
+    const at = (x, y, z) => { const p = projectMap(x, y, z + (m.lift ? heightIn(heightsOf(m), x, y) : 0)); return [p[0] / SMALL, p[1] / SMALL]; };
     const face = (color, ...pts) => { g.fillStyle = color; g.beginPath(); pts.forEach((p, k) => g[k ? 'lineTo' : 'moveTo'](...p)); g.fill(); };
     for (const t of spots) { const [x, y] = at(t.x, t.y, 2); g.fillStyle = '#2c4636'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); }
     for (const t of shapes) if (t.hp) {

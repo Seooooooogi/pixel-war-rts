@@ -147,12 +147,13 @@ function smoke(k, left, top) { // a burning wreck
 }
 let cleanFloor = null; // the untouched ground, put back when a match starts
 const flatZ = (ix, iy) => (iy + .5 - MAP_OY) / (S * SIN) * COS; // the depth of level ground at a pixel
+const dugAt = (ix, iy) => { const g = unproject(ix + .5, iy + .5), [x, y] = hitGround(heightsOf(chart), chart.most, g.x, g.y); return dug[cellAt(x, y)] === 1; }; // the same on a hill, where the floor of a trench may lie above level ground
 function scorch(x, y) {
   freshCraters.push([x, y]);
   const g = project(x, y, 0), cx = Math.round(g.sx), cy = Math.round(g.sy);
   for (let j = -9; j <= 9; j++) for (let i = -16; i <= 16; i++) {
     const ix = cx + i, iy = cy + j, k = iy * MAP_W + ix, r = Math.hypot(i / 14, j / 7) + (hash(ix, iy) - .5) * .3;
-    if (r > 1 || ix < 0 || iy < 0 || ix >= MAP_W || iy >= MAP_H || !map.kinds[k] || map.kinds[k] === KIND_WATER || (chart.sunk && groundZ[k] < flatZ(ix, iy) - .02)) continue; // nor down in a trench
+    if (r > 1 || ix < 0 || iy < 0 || ix >= MAP_W || iy >= MAP_H || !map.kinds[k] || map.kinds[k] === KIND_WATER || (chart.lift ? chart.dug && dugAt(ix, iy) : chart.sunk && groundZ[k] < flatZ(ix, iy) - .02)) continue; // nor down in a trench
     map.floor[k] = rgb(...SOIL_TONES[clamp(Math.floor((r > .78 ? 2.9 : .4 + r * 1.2 + i / 14 * .9) + (bayerAt(ix, iy) - .5)), 0, 3)]);
     map.bare[k] = 1; // no grass here any more
   }

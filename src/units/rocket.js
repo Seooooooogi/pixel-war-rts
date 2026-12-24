@@ -112,7 +112,7 @@ function robotRocket(s, foes) { // true when a rocket team is busy with a tank
   if (atBase(s) && s.men.length < s.size && d > 16) return false;
   const nest = ambush(s, tank);
   if (nest && orderEnter(s, nest)) { s.plan = null; return true; }
-  if (d < armsOf(s).range && s.state === 'hold' && s.men[0].target) return true;
+  if (d < rangeOf(s) && s.state === 'hold' && s.men[0].target) return true;
   if (d > 20 || s.target) return !!s.target;
   if (tank.ghost) return false;
   s.plan = null;
