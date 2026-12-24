@@ -2,12 +2,14 @@
 // through the same button as every other (#go), as in the story (sagascreen.js). The rules are in conquest.js, the picture of the land in conquestmap.js.
 // From outside only the mode's radio button is needed: with [name=mode][value=conquest] chosen, #go opens the layer.
 'use strict';
-const conquest = (() => {
-  const KEY = 'pixelwar-conquest', first = { title: $('title').textContent, story: $('story').textContent }, layer = document.createElement('div'), safe = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const warring = {}; // what these parts share: conquestscreen.js, conquestplay.js
+{
+  Object.assign(warring, { open, close });
+  const KEY = 'pixelwar-conquest', first = { title: $('title').textContent, story: $('story').textContent }, layer = document.createElement('div'), safe = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`); warring.first = first; warring.layer = layer; warring.safe = safe;
   layer.id = 'war'; layer.hidden = true; document.body.append(layer);
   const levels = () => [...document.querySelectorAll('input[name=level]')], level = () => +document.querySelector('input[name=level]:checked').value, levelName = k => levels()[k]?.parentNode.textContent.trim() || '';
-  const chosen = () => $('mode').querySelector('[value=conquest]').checked, clockOf = t => t >= 3600 ? `${Math.floor(t / 3600)}시간 ${Math.floor(t / 60) % 60}분` : `${Math.floor(t / 60)}분 ${Math.round(t) % 60}초`;
-  let saved = { now: null, wins: [] }, next = null, undo = null, view = { kind: 'turn' }; // now: the campaign under way; wins: { side, level, turns, at } of every one that was won. undo: the campaign before the battle just lost, and that battle
+  const chosen = () => $('mode').querySelector('[value=conquest]').checked, clockOf = t => t >= 3600 ? `${Math.floor(t / 3600)}시간 ${Math.floor(t / 60) % 60}분` : `${Math.floor(t / 60)}분 ${Math.round(t) % 60}초`; warring.chosen = chosen; warring.clockOf = clockOf;
+  let saved = { now: null, wins: [] }; warring.next = null; warring.undo = null; let view = { kind: 'turn' }; warring.saved = saved; // now: the campaign under way; wins: { side, level, turns, at } of every one that was won. undo: the campaign before the battle just lost, and that battle
   function load() {
     try {
       const v = JSON.parse(localStorage.getItem(KEY)), s = v?.now;
@@ -19,7 +21,7 @@ const conquest = (() => {
     } catch { /* private window or damaged: no campaign yet */ }
   }
   load();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* not kept */ } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* not kept */ } }; warring.save = save;
 
   /* ---------- pieces ---------- */
   const nameFor = type => warUnit(saved.now.side, type).name, pips = (n, of, word) => `<span class="pipes" role="img" aria-label="${word} ${of} 가운데 ${n}">${Array.from({ length: of }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -136,7 +138,7 @@ const conquest = (() => {
     const id = +b.dataset.id, go = (to, focus = '.foot .main, .foot button') => { view = to; show(focus); };
     if (b.dataset.region) { hear('tick'); go({ kind: 'region', region: b.dataset.region }); return; }
     const act = {
-      turn: () => go({ kind: 'turn' }, '[data-do=turn]'), army: () => go({ kind: 'army' }, '[data-do=army]'), ask: () => go({ kind: 'ask' }), leave,
+      turn: () => go({ kind: 'turn' }, '[data-do=turn]'), army: () => go({ kind: 'army' }, '[data-do=army]'), ask: () => go({ kind: 'ask' }), leave: warring.leave,
       wait() { warWait(s, level()); save(); go({ kind: 'turn' }, '[data-do=wait]'); centre(); },
       guard() { if (warGuard(s, view.region)) { hear('ack'); save(); } show('[data-do=guard]:not(:disabled), .foot button:not(:disabled)'); },
       recruit() { const m = warRecruit(s, b.dataset.type); hear(m ? 'ready' : 'no'); view.say = m ? `${safe(m.name)} 합류` : warWhyNot(s, b.dataset.type); if (m) save(); const top = layer.querySelector('.body').scrollTop; show(`[data-type=${b.dataset.type}]`); layer.querySelector('.body').scrollTop = top; },
@@ -150,125 +152,13 @@ const conquest = (() => {
         job.picks = on ? job.picks.filter(k => k !== id) : [...job.picks, id]; const top = layer.querySelector('.body').scrollTop; show(`[data-id="${id}"]`); layer.querySelector('.body').scrollTop = top;
       },
       back() { go(s.siege ? { kind: 'siege' } : { kind: 'region', region: view.job.region }); },
-      fight() { fight({ ...view.job, sky: warSky(s, WAR_AT[view.job.region]) }); },
-      reset() { saved.now = null; save(); leave(); setTimeout(() => pages.show('setup')); },
+      fight() { warring.fight({ ...view.job, sky: warSky(s, WAR_AT[view.job.region]) }); },
+      reset() { saved.now = null; save(); warring.leave(); setTimeout(() => pages.show('setup')); },
     }[b.dataset.do];
     act?.();
   });
-  layer.addEventListener('keydown', e => { if (e.code !== 'Escape' || !saved.now) return; e.stopPropagation(); if (view.kind === 'turn' || saved.now.siege || saved.now.over) leave(); else { view = { kind: 'turn' }; show('[data-do=turn]'); } });
+  layer.addEventListener('keydown', e => { if (e.code !== 'Escape' || !saved.now) return; e.stopPropagation(); if (view.kind === 'turn' || saved.now.siege || saved.now.over) warring.leave(); else { view = { kind: 'turn' }; show('[data-do=turn]'); } });
   { let from = null; // a mouse drags the land when it is larger than the window; a finger does so by itself
     layer.addEventListener('pointerdown', e => { const f = e.target.closest('.warfield'); if (f && e.pointerType === 'mouse' && !e.target.closest('button')) from = [f, e.clientX + f.scrollLeft, e.clientY + f.scrollTop]; });
     addEventListener('pointermove', e => { if (from) { from[0].scrollLeft = from[1] - e.clientX; from[0].scrollTop = from[2] - e.clientY; } }); addEventListener('pointerup', () => { from = null; }); }
-
-  /* ---------- the battle ---------- */
-  function fight(job) { // the button that starts every match does it
-    const m = warGround(WAR_AT[job.region]), kept = skyPick, begin = () => { next = job; skyPick = job.sky; fresh = true; close(); beginSides(saved.now.side, saved.now.foe); $('go').click(); skyPick = kept; };
-    if (m === chart) return begin();
-    layer.innerHTML = '<div class="wait" role="status"><b>전장을 그리는 중</b></div>';
-    addEventListener('mapchosen', () => setTimeout(begin), { once: true });
-    const input = !m.naval && document.querySelector(`#maps input[value="${MAPS.indexOf(m)}"]`);
-    if (!input) return chooseMap(m); // a sea has no card there
-    input.disabled = false; input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); // as if its card had been pressed
-  }
-  const tidy = () => { $('warnews')?.remove(); document.body.classList.remove('warover'); };
-  const buttons = () => { $('go').hidden = !undo; $('next').classList.toggle('second', !!undo); }; // only a battle that was lost can be fought again
-  const jobOf = g => ({ kind: g.kind, region: g.region, picks: g.picks, sky: battle.sky });
-  document.addEventListener('click', e => { // before the buttons' own work
-    const b = e.target.closest('#go,#again,#next');
-    if (!b || next) return;
-    const g = battle.conquest, stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-    if (g && b.id === 'again') { if (saved.now?.run === g.run) { next = jobOf(g); beginSides(saved.now.side, saved.now.foe); } return; }
-    if (g && battle.over && b.id === 'next') { stop(); $('next').hidden = true; tidy(); toLand(); return; }
-    if (g && battle.over === 'lost' && b.id === 'go' && undo) { stop(); tidy(); saved.now = undo.before; save(); const { job } = undo; undo = null; fight(job); return; }
-    if (b.id === 'go' && chosen() && (fresh || battle.over)) { stop(); tidy(); if (!saved.now) begin(); toLand(); }
-  }, true);
-  function begin() { // a new campaign, with what is chosen on the page
-    const side = sidePicked(), boss = BOSSES[bossPicked()]?.side === side ? bossPicked() : bossesOf(side)[0];
-    beginSides(side, foePicked(side)); saved.now = newWar(side, drawSides()[1], boss); save(); // drawSides() knows who fights whom
-  }
-  const clear = () => { drop(); picked.clear(); before.clear(); newBattle(); fresh = true; }; // the battle behind it is over and done with, or controls.js would open its result again
-  function toLand() { running = false; if (halted) setHalted(false); undo = null; if (!saved.now) begin(); clear(); open(); }
-  function leave() { // back to the start screen
-    close(); tidy(); running = false; if (halted) setHalted(false);
-    clear();
-    $('title').textContent = first.title; $('story').textContent = first.story; $('goal').hidden = false; $('more').open = false; $('levels').hidden = false; $('panel').hidden = false;
-    campaign.rest(); matchSave.read(); dress(); $('go').focus({ preventScroll: true });
-  }
-
-  { const was = sidePicked; sidePicked = () => chosen() && saved.now ? saved.now.side : was(); }
-  const starts = campaign.begin, over = campaign.over, rest = campaign.rest, bosses = chooseBosses;
-  campaign.begin = lv => {
-    const job = next; next = null;
-    if (!job || !saved.now) return starts(lv);
-    $('next').hidden = true; $('go').classList.remove('second'); battle.level = lv;
-    const r = WAR_AT[job.region]; if (chart.naval) beginFleet();
-    beginConquest(saved.now, job);
-    battle.record = { mode: 'conquest', name: '점령 캠페인', rates: !chart.naval, note: `${r.name} ${job.kind === 'attack' ? '공격' : '방어'}` };
-    say(`${r.name} ${job.kind === 'attack' ? '공격' : '방어'}`);
-  };
-  chooseBosses = () => {
-    const g = battle.conquest; if (!g) return bosses();
-    if (chart.naval) return;
-    const foes = bossesOf(sideOf(1)), own = saved.now?.boss;
-    beginBoss(BOSSES[own]?.side === sideOf(0) ? own : anyBoss(0), foes[(WAR_LAND.indexOf(WAR_AT[g.region]) + (g.kind === 'defend' ? g.turn : 0)) % foes.length]);
-    battle.style = ['plain', warStyle(g)];
-  };
-  campaign.rest = () => { rest(); dress(); };
-  campaign.over = won => {
-    const g = battle.conquest;
-    if (!g) return over(won);
-    const s = saved.now, r = WAR_AT[g.region], counts = s && s.run === g.run && s.turn === g.turn && !s.over && (g.kind === 'defend' ? s.siege?.to === g.region : !s.siege && s.owner[g.region] === 1), names = list => list.map(m => `<b>${safe(m.name)}</b>`).join(', ');
-    $('title').textContent = `${r.name}: ${won ? g.kind === 'attack' ? '점령' : '방어 성공' : g.kind === 'attack' ? '공격 실패' : '빼앗김'}`;
-    if (battle.how === 'until') $('story').textContent = `${clockOf(g.until)}를 버텨 냈습니다. 아군 ${lost[0]}명과 적군 ${lost[1]}명이 쓰러졌습니다.`;
-    tidy(); undo = null;
-    let rows = ['이 전투를 시작한 뒤에 캠페인이 달라져서 결과가 지도에 남지 않습니다.'];
-    if (counts) {
-      const was = warCopy(s), news = conquestAfter(s, won, battle.level);
-      if (!won) undo = { before: was, job: jobOf(g) };
-      if (s.over === 'won') { saved.wins.push({ side: s.side, level: s.level, turns: s.turn, at: Date.now() }); saved.wins = saved.wins.slice(-50); }
-      rows = [...news.land.map(safe), news.up.length && `진급: ${news.up.map(m => `<b>${safe(m.name)}</b> ${VET.names[m.rank]}`).join(', ')}`, news.joined.length && `군에 새로 들어온 분대: ${names(news.joined)}`, news.fallen.length && `돌아오지 못한 분대: ${names(news.fallen)}`, won && !s.over && !chart.naval && `수비대 ${s.guards[r.id]}개가 남았습니다.`, !won && '다시 싸우면 이 전투를 시작하기 전으로 돌아갑니다.'].filter(Boolean);
-      save();
-    }
-    $('story').insertAdjacentHTML('afterend', `<div id="warnews" data-on="result">${rows.map(q => `<p>${q}</p>`).join('')}</div>`);
-    document.body.classList.add('warover');
-    $('go').textContent = '다시 싸우기'; $('go').classList.remove('second');
-    $('next').textContent = '지도로'; $('next').hidden = false; buttons();
-    (undo ? $('go') : $('next')).focus({ preventScroll: true });
-    brief();
-  };
-  new MutationObserver(() => { // after the one of the story, which puts both buttons back
-    if (!$('panel').hidden && battle.conquest && battle.over) { buttons(); return; }
-    if (document.body.classList.contains('warover')) { $('go').hidden = false; $('next').classList.remove('second'); }
-    if (!$('panel').hidden) tidy();
-  }).observe($('panel'), { attributes: true, attributeFilter: ['hidden'] });
-
-  /* ---------- in the usual screens ---------- */
-  const scores = refreshScore, hud = refreshHud;
-  refreshScore = () => {
-    scores();
-    const g = battle.conquest;
-    if (!g?.until || battle.over || baseNews()) return;
-    const behind = starsOf(0) < starsOf(1), t = missionClock(g.until - battle.time);
-    $('now').textContent = behind ? `${t} 남음. 점수가 줄고 있으니 ★을 빼앗으세요` : `${t}만 더 버티면 지켜 냅니다`; $('now').className = behind ? 'bad' : 'good';
-  };
-  refreshHud = () => { hud(); if (battle.conquest && !chart.naval) $('pop').textContent = `${fielded(me)}/${battle.conquest.power[me].cap}`; };
-  $('help').addEventListener('click', () => { // after controls.js has filled the page
-    const g = battle.conquest; if (!g || $('panel').hidden) return;
-    $('title').textContent = `${WAR_AT[g.region].name} ${g.kind === 'attack' ? '공격' : '방어'}`;
-    if (g.until) $('story').textContent = `${missionClock(g.until - battle.time)} 더 버티면 지켜 냅니다. 지금 점수는 아군 ${Math.ceil(score[0])}, 적 ${Math.ceil(score[1])}입니다.${styleStory()}`;
-  });
-  function brief() {
-    const s = saved.now, wins = saved.wins, best = wins.length ? Math.min(...wins.map(w => w.turns)) : 0;
-    $('conquestbrief').innerHTML = `${s && !s.over ? `<p><b>${s.turn}번째 턴</b>, ${FACTIONS[s.side].name}, 지역 ${Object.values(s.owner).filter(o => o === 0).length} / ${WAR_LAND.length}, 군 분대 ${s.army.length}개</p><p>난이도는 전투마다 바꿀 수 있습니다.</p>` : `<p>지역마다 인력, 연료, 전차, 폭격 같은 힘을 줍니다. 무엇부터 빼앗을지 고르고, 적의 반격을 막으며 적 사령부까지 나아가세요.</p><p>살아남은 분대는 계급을 유지한 채 다음 전투로 갑니다. 진행은 이 브라우저에 저장됩니다.</p>`}${wins.length ? `<p>지금까지 ${wins.length}번 이겼습니다. 가장 빠른 승리는 ${best}턴입니다.</p>` : ''}`;
-    document.body.classList.toggle('warring', !!s && !s.over);
-  }
-  function dress() { // the start screen while the campaign is chosen
-    brief();
-    if (!chosen() || $('levels').hidden || (battle.over && battle.conquest)) return;
-    $('title').textContent = '점령 캠페인'; $('story').textContent = `지역 ${WAR_LAND.length}곳으로 된 큰 지도에서 한 곳씩 빼앗아 적 사령부를 점령합니다.`;
-    $('go').textContent = saved.now && !saved.now.over ? '캠페인 이어하기' : '캠페인 시작';
-  }
-  $('mode').addEventListener('change', dress); addEventListener('mapchosen', () => { if (layer.hidden) dress(); }); addEventListener('battlefieldready', dress);
-  brief();
-  return { state: () => saved, open: toLand };
-})();
+}
