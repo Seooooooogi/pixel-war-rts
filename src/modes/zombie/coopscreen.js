@@ -72,9 +72,9 @@ let stopPal; // online.js: the friend has left
 
   /* ---------- the best time held together ---------- */
   const span = t => `${Math.floor(t / 60)}분 ${Math.floor(t % 60)}초`, box = $('coopbest');
-  const bestOf = (level, before = Infinity) => recordBook.load().list.slice(0, before).filter(g => g.mode === 'coop' && g.level === level).reduce((a, g) => Math.max(a, g.time), 0);
-  function show() { box.innerHTML = `<p><b>함께 세운 최고 기록</b></p><p>${LEVELS.map((name, l) => `<span>${name} <b>${bestOf(l) ? span(bestOf(l)) : '없음'}</b></span>`).join('')}</p>`; }
-  addEventListener('battlefieldready', show);
+  const bestOf = (level, before = Infinity) => recordBook.load().list.slice(0, before).filter(g => g.mode === 'coop' && g.level === level && g.map === (coop() ? chart : yardPicked()).name).reduce((a, g) => Math.max(a, g.time), 0);
+  function show() { box.innerHTML = `<p><b>${yardPicked().name}, 함께 세운 최고 기록</b></p><p>${LEVELS.map((name, l) => `<span>${name} <b>${bestOf(l) ? span(bestOf(l)) : '없음'}</b></span>`).join('')}</p>`; }
+  addEventListener('battlefieldready', show); addEventListener('mapchosen', show);
   new MutationObserver(show).observe($('panel'), { attributes: true, attributeFilter: ['hidden'] });
   const ended = graveyard.over;
   graveyard.over = () => { // the result screen; the battle itself is written down just after this
@@ -82,7 +82,7 @@ let stopPal; // online.js: the friend has left
     const m = battle.mission, t = Math.floor(battle.time), was = bestOf(m.level, battle.recorded ? -1 : undefined); // the book already has this one
     m.before = 0; ended();
     $('title').textContent = was && t > was ? `새 기록: ${span(t)}` : `함께 ${span(t)} 버팀`;
-    $('story').textContent = `${battle.how === 'quit' ? '방어에서 나왔습니다. 친구가 이어서 지킵니다.' : '무전 벙커가 무너졌습니다.'} 둘이서 좀비 ${m.kills}마리를 처치했습니다.${m.tigersDown ? ` 좀비 티거도 ${m.tigersDown}대 쓰러뜨렸습니다.` : ''}${was && t <= was ? ` 최고 기록은 ${span(was)}입니다.` : ''}`;
+    $('story').textContent = `${battle.how === 'quit' ? '방어에서 나왔습니다. 친구가 이어서 지킵니다.' : m.why} 둘이서 좀비 ${m.kills}마리를 처치했습니다.${m.tigersDown ? ` 보스도 ${m.tigersDown}번 쓰러뜨렸습니다.` : ''}${was && t <= was ? ` 최고 기록은 ${span(was)}입니다.` : ''}`;
   };
   $('coopgo').addEventListener('click', () => { // from the page of the defence for one
     $('duelkind').querySelector('[value=zombie]').checked = true;

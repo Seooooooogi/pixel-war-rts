@@ -10,6 +10,7 @@ body:not(.duel-zombie) :is(#coopnote,#coopbest),.duelpage:not(.duel-zombie) #lev
 @media(max-width:900px),(pointer:coarse) and (max-height:500px){#palmenu:not([hidden]){left:0;right:0;bottom:var(--dock);grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:0 -2px var(--ink)}}
 @media(max-height:500px) and (min-width:560px){#palmenu:not([hidden]){left:auto;width:440px}}
 /* in the room: what is chosen comes before how it is played, which on a wide page stands where the maps are otherwise */
-@media(min-width:901px) and (min-height:501px){.duel-zombie:not(.duelguest) #panel[data-page=setup] #missiongoal{grid-column:1;grid-row:2/26;margin:0}}
+@media(min-width:901px) and (min-height:501px){.duel-zombie:not(.duelguest) #panel[data-page=setup] #yards{grid-row:2/5}.duel-zombie:not(.duelguest) #panel[data-page=setup] #missiongoal{grid-column:1;grid-row:5/26;margin:18px 0 0}}
 @media(max-width:900px),(pointer:coarse) and (max-height:500px){.duel-zombie #panel[data-page=setup] #levels>:is(#levelpick,#coopnote,#coopbest){order:1;margin:0 0 16px}}
 @media(min-width:901px) and (min-height:501px){.duel-zombie:not(.duelguest) #panel[data-page=setup] #story{display:none}}
+.duelpage:not(.duel-zombie) #panel #yards,.duelguest #panel #yards{display:none!important}

@@ -57,7 +57,7 @@ const campaign = (() => {
     $('brief').hidden = !on();
     $('brief').textContent = s.brief + (d ? ` ${bestOf(s, d)}` : '');
     $('panel').classList.toggle('goals', !!mission);
-    if (mission) $('missiongoal').innerHTML = MISSIONS[mission].goals.map(t => `<li>${t}</li>`).join('');
+    if (mission) $('missiongoal').innerHTML = MISSIONS[mission].goals.map(t => `<li>${grave() ? t.replace('무전 벙커', yardPicked().heart) : t}</li>`).join('');
     if (battle?.over && battle.stage === (on() ? cur : undefined)) return; // the result screen keeps its own buttons
     if (!drawing) plain();
   }
@@ -68,7 +68,7 @@ const campaign = (() => {
   function heading() { // what the chosen stage is about, in place of the result of the last battle
     const m = MISSIONS[on() ? STAGES[cur].mission : alone() ? 'survive' : grave() && 'zombie'];
     if (naval()) { $('title').textContent = `해상전: ${seaPicked().name}`; $('story').textContent = seaPicked().story || FLEET_WORDS.story; $('goal').hidden = true; return; }
-    $('title').textContent = m ? alone() || grave() ? m.title : `임무: ${m.title}` : first.title; $('story').textContent = m ? m.story : first.story;
+    $('title').textContent = m ? alone() || grave() ? m.title : `임무: ${m.title}` : first.title; $('story').textContent = m ? grave() && yardPicked().story || m.story : first.story;
     $('goal').hidden = false;
   }
   function rest() { // after the first lesson, which is always held on the first map
@@ -76,7 +76,7 @@ const campaign = (() => {
     if (on()) select(goal()); else { show(); ground(); }
     if (!battle.over) heading();
   }
-  function ground() { chooseMap(duel()?.ground ? duel().ground() : grave() ? GRAVEYARD : naval() ? seaPicked() : chart.only || chart.mode ? MAPS[+maps.querySelector('input:checked')?.value || 0] : chart); } // the graveyard for its own mode, and one of the usual maps for the others
+  function ground() { chooseMap(duel()?.ground ? duel().ground() : grave() ? yardPicked() : naval() ? seaPicked() : chart.only || chart.mode ? MAPS[+maps.querySelector('input:checked')?.value || 0] : chart); } // a graveyard for its own mode, and one of the usual maps for the others
   function select(k) { // as if its card had been pressed
     cur = k;
     const map = stageMap(STAGES[k]), input = maps.querySelectorAll('input')[STAGES[k].map];

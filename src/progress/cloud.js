@@ -3,7 +3,7 @@
 // Where there is no /progress (the claude.ai link, a plain folder) the part in the settings stays hidden and nothing else changes.
 'use strict';
 const cloud = (() => {
-  const STATE = 'pixelwar-cloud', KEY = /^pixelwar-(saga(-[a-z]{1,20})?|stages|records|survival|zombie|maps)$/, NOT = 'pixelwar-saga-tale'; // NOT: which story was opened last is no progress
+  const STATE = 'pixelwar-cloud', KEY = /^pixelwar-(saga(-[a-z]{1,20})?|stages|records|survival|zombie(-[a-z]{1,20})?|maps)$/, NOT = 'pixelwar-saga-tale'; // NOT: which story was opened last is no progress
   const box = $('cloud'), told = $('cloudtold'), LOOKS = ['초록', '노란', '파란', '붉은', '하얀', '검은', '은빛', '보라'], THINGS = ['전차', '깃발', '철모', '나팔', '다리', '등대', '참호', '화물선'];
   let server = null, user = '', busy = false, again = false, later = false, put = false, last = '', savedAt = 0; // server: what is kept there, { rev, data }. later: something waits until the start screen is open. put: a question was put off
   const tell = text => { told.textContent = text; told.hidden = !text; };
@@ -44,7 +44,7 @@ const cloud = (() => {
     if (!read(mine)) return theirs; if (!read(theirs)) return mine; // damaged
     if (key.startsWith('pixelwar-saga') && !base) { if (untouched(mine)) return theirs; if (untouched(theirs)) return mine; }
     if (base === hash(mine)) return theirs; if (base === hash(theirs)) return mine;
-    try { const v = better[key.slice(9)]?.(read(mine), read(theirs)); return v ? JSON.stringify(v) : undefined; } catch { return undefined; }
+    try { const v = better[key.startsWith('pixelwar-zombie') ? 'zombie' : key.slice(9)]?.(read(mine), read(theirs)); return v ? JSON.stringify(v) : undefined; } catch { return undefined; }
   }
 
   /* ---------- a question over the start screen ---------- */

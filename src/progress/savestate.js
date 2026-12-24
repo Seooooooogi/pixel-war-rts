@@ -75,7 +75,7 @@ const saveStamp = () => `${SAVE_VERSION}-${saveSum([addSquad, addMan, newBattle]
 const saveLayout = () => saveSum(JSON.stringify([chart.points, chart.bases, things.filter(t => !t.made).map(t => [t.kind, t.rect, t.full])]));
 
 /* ---------- a whole match ---------- */
-const mapKey = () => chart.only || chart.mode || (chart.custom ? mapPost.key(chart) : MAPS.indexOf(chart)), mapOf = key => key === 'zombie' ? GRAVEYARD : HOUSES[key] || mapPost.find(key) || SEAS[key] || MAPS[key]; // a map made for one mode goes by the name of the mode
+const mapKey = () => chart.key || chart.only || chart.mode || (chart.custom ? mapPost.key(chart) : MAPS.indexOf(chart)), mapOf = key => graveMapOf(key) || HOUSES[key] || mapPost.find(key) || SEAS[key] || MAPS[key]; // a map made for one mode goes by the name of the mode
 function takeState(level) {
   const roots = {};
   for (const [name, part] of saveParts) roots[name] = part.take();

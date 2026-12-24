@@ -2,11 +2,16 @@
 // The rules are in zombie.js, the pictures in zombielook.js; choosing the mode is in stages.js, with the other modes.
 // Records are kept in this browser: for each level the longest time held, and how many were shot in that battle.
 'use strict';
+const yardPicked = () => graveMapOf($('yards')?.querySelector('input:checked')?.value) || GRAVEYARD; // the map chosen for this mode; read by stages.js
 let padOpen = () => -1, tapPad = () => false; // which pit's sheet is open; tapPad(place in the view, the press) from released() in controls.js: true when it was for a pit
 const graveyard = (() => {
-  const KEY = 'pixelwar-zombie', LEVELS = ['쉬움', '보통', '어려움'], menu = $('padmenu'), raid = $('raid'), box = $('zombiebest'), body = document.body.classList;
-  let saved = [null, null, null], open = -1, turning = -1, drawn = '', openedAt = 0;
-  try { const v = JSON.parse(localStorage.getItem(KEY)); saved = saved.map((_, l) => v?.[l]?.time > 0 && v[l].kills >= 0 ? { time: +v[l].time, kills: +v[l].kills } : null); } catch { /* private window or damaged: no records yet */ }
+  const KEY = 'pixelwar-', LAST = 'pixelwar-yard', LEVELS = ['쉬움', '보통', '어려움'], menu = $('padmenu'), raid = $('raid'), box = $('zombiebest'), body = document.body.classList;
+  const kept = {}; // for each map, by its key: [easy, normal, hard]
+  let open = -1, turning = -1, drawn = '', openedAt = 0;
+  for (const { key } of GRAVE_MAPS) {
+    kept[key] = [null, null, null];
+    try { const v = JSON.parse(localStorage.getItem(KEY + key)); kept[key] = kept[key].map((_, l) => v?.[l]?.time > 0 && v[l].kills >= 0 ? { time: +v[l].time, kills: +v[l].kills } : null); } catch { /* private window or damaged: no records yet */ }
+  }
   const pads = () => battle.mission.pads, playing = () => undead() && active(), put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   const span = t => `${Math.floor(t / 60)}분 ${Math.floor(t % 60)}초`;
 
@@ -81,8 +86,9 @@ const graveyard = (() => {
   startPlacing = kind => { // for fingers the outline starts outside the nearest gate, where the dead come from, and not among the pits
     placeFirst(kind);
     if (!placing?.touch || !undead()) return;
-    const own = crewFor(0, 0), g = [...battle.mission.gates].sort((a, b) => Math.hypot(a.x - own.x, a.y - own.y) - Math.hypot(b.x - own.x, b.y - own.y))[0], far = 1 + 3.5 / Math.hypot(g.x, g.y);
-    placing.x = g.x * far; placing.y = g.y * far; placing.key = ''; focusOn(placing);
+    const own = crewFor(0, 0), g = [...battle.mission.gates].sort((a, b) => Math.hypot(a.x - own.x, a.y - own.y) - Math.hypot(b.x - own.x, b.y - own.y))[0], out = chart.own ? 3 : 3.5;
+    placing.x = g.x + (onX(g) ? Math.sign(g.x) * out : 0); placing.y = g.y + (onX(g) ? 0 : Math.sign(g.y) * out); if (chart.own) placing.turn = 2; // on a narrow dam only lengthwise
+    placing.key = ''; focusOn(placing);
   };
 
   /* ---------- the air raid ---------- */
@@ -120,7 +126,7 @@ const graveyard = (() => {
     }
     plain();
     if (!on) return;
-    const m = battle.mission, share = raidShare(), ready = share >= 100;
+    const m = battle.mission, saved = kept[chart.key], share = raidShare(), ready = share >= 100;
     if (!queues[me][0]) $('queue').textContent = `병력 생산, 아군 ${coop() ? `${seatMen(seat)}/${COOP.cap}` : `${headcount(me)}/${ZOMBIE.troops.cap}`}`;
     $('mpg').textContent = ''; $('pop').textContent = deadCount();
     put(raid.lastElementChild, aiming ? '취소' : ready ? '준비됨' : `${share}%`); raid.style.setProperty('--full', share + '%');
@@ -131,19 +137,26 @@ const graveyard = (() => {
     if (!m.beaten && m.before && battle.time > m.before && !battle.over) { m.beaten = true; hear('promote'); say(`새 기록입니다. 지금까지 ${span(m.before)}가 최고였습니다`); }
     const held = battle.over ? m.end ??= battle.time : battle.time;
     if (held > 5 && held > (saved[m.level]?.time || 0) + (battle.over ? 0 : 5)) { // kept as it goes, so a battle given up counts as far as it came
-      saved[m.level] = { time: Math.floor(held), kills: m.kills }; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* not kept */ }
+      saved[m.level] = { time: Math.floor(held), kills: m.kills }; try { localStorage.setItem(KEY + chart.key, JSON.stringify(saved)); } catch { /* not kept */ }
     }
   };
 
   /* ---------- the record ---------- */
-  function best() { box.innerHTML = `<p><b>최고 기록</b></p><p>${LEVELS.map((name, l) => `<span>${name} <b>${saved[l] ? `${span(saved[l].time)}, ${saved[l].kills}마리` : '없음'}</b></span>`).join('')}</p>`; }
+  function best() { const yard = yardPicked(), saved = kept[yard.key]; box.innerHTML = `<p><b>${yard.name} 최고 기록</b></p><p>${LEVELS.map((name, l) => `<span>${name} <b>${saved[l] ? `${span(saved[l].time)}, ${saved[l].kills}마리` : '없음'}</b></span>`).join('')}</p>`; }
+  { // the battlefields, as cards, on the page where the battle is set up
+    const yards = $('yards'); let last = ''; try { last = localStorage.getItem(LAST) || ''; } catch { /* the first one, then */ }
+    yards.insertAdjacentHTML('beforeend', GRAVE_MAPS.map(g => `<label><input type="radio" name="yard" value="${g.key}"${(graveMapOf(last)?.key || 'zombie') === g.key ? ' checked' : ''}><canvas aria-hidden="true"></canvas><b>${g.name}</b><small>${g.about}</small></label>`).join(''));
+    addEventListener('battlefieldready', () => yards.querySelectorAll('canvas').forEach((c, k) => mapPreview({ ...GRAVE_MAPS[k], points: [] }, c)));
+    yards.addEventListener('change', e => { try { localStorage.setItem(LAST, e.target.value); } catch { /* not kept */ } best(); $('mode').querySelector('input:checked').dispatchEvent(new Event('change', { bubbles: true })); if ($('go').disabled) for (const i of yards.querySelectorAll('input')) i.disabled = true; }); // until this one is drawn
+    addEventListener('mapchosen', () => { let was = false; for (const i of yards.querySelectorAll('input')) { was ||= i.disabled; i.disabled = false; } if (was && document.activeElement === document.body) yards.querySelector('input:checked').focus({ preventScroll: true }); });
+  }
   new MutationObserver(best).observe($('panel'), { attributes: true, attributeFilter: ['hidden'] });
   best();
-  $('help').addEventListener('click', () => { if (undead() && !$('panel').hidden) $('missiongoal').innerHTML = MISSIONS.zombie.goals.map(t => `<li>${t}</li>`).join(''); });
+  $('help').addEventListener('click', () => { if (undead() && !$('panel').hidden) $('missiongoal').innerHTML = MISSIONS.zombie.goals.map(t => t.replace('무전 벙커', chart.heart)).map(t => `<li>${t}</li>`).join(''); });
   function over() { // from campaign.over(), right after the result is shown
     const m = battle.mission, t = Math.floor(m.end ??= battle.time);
     $('title').textContent = t > m.before && m.before ? `새 기록: ${span(t)}` : `${span(t)} 버팀`;
-    $('story').textContent = `무전 벙커가 무너졌습니다. 좀비 ${m.kills}마리를 처치했습니다.${m.tigersDown ? ` 좀비 티거도 ${m.tigersDown}대 쓰러뜨렸습니다.` : ''}${m.before && t <= m.before ? ` 최고 기록은 ${span(m.before)}입니다.` : ''}`;
+    $('story').textContent = `${josa(chart.heart, '이', '가')} 무너졌습니다. 좀비 ${m.kills}마리를 처치했습니다.${m.tigersDown ? ` 보스도 ${m.tigersDown}번 쓰러뜨렸습니다.` : ''}${m.before && t <= m.before ? ` 최고 기록은 ${span(m.before)}입니다.` : ''}`;
     best();
   }
   return { over, best };

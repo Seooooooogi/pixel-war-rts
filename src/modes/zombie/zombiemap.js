@@ -137,7 +137,8 @@ const GRAVEYARD = (() => {
     }
     for (const [k, [x, y]] of spots.entries()) deadTree(x, y, 3 + hash(k, 5) * 2, k * 7 + 1);
   }
+  Object.assign(mapKit, { headstone, deadTree, barrier }); // for the other maps of this mode, zombiemaps.js
   const rim = [['', 'base', 0, 3.4], ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => ['', [4, 5, 6].includes(k) ? 'victory' : 'manpower', -30.5 + (k % 2) * 1.4, (k - 5) * 5.4]), ['', 'base', 31, -6]]; // the rules need eleven; this mode shows none of them
-  return { wet: () => false, bridge: () => false, streaks: () => ({ list: [] }), flow: () => [0, 0], name: '망자의 묘지', about: '무전 벙커를 에워싼 진지. 묘지에서 좀비가 끝없이 일어난다', only: 'zombie', ground: graveyardGround, place: placeGraveyard, craters: holes, trees: [0, 1, 2], turf: .1, grass: DEAD, leafTones: [[96, 90, 88], [130, 124, 118], [70, 64, 66]],
-    bases: [[0, 3.4], [31, -6]], front: [Math.PI / 2, Math.PI], out: [3, 3], post: POST, gate: GATE, prepare: () => bakeDead(), points: points(rim), pads: PADS, graves: GRAVES, plots };
+  return { wet: () => false, bridge: () => false, streaks: () => ({ list: [] }), flow: () => [0, 0], name: '망자의 묘지', about: '사방이 트인 네모난 진지. 묘지 어디서나 좀비가 일어납니다', only: 'zombie', key: 'zombie', heart: '무전 벙커', ground: graveyardGround, place: placeGraveyard, craters: holes, trees: [0, 1, 2], turf: .1, grass: DEAD, leafTones: [[96, 90, 88], [130, 124, 118], [70, 64, 66]],
+    bases: [[0, 3.4], [31, -6]], front: [Math.PI / 2, Math.PI], out: [3, 3], post: [POST, POST], gate: GATE, gates: [[0, -POST], [POST, 0], [0, POST], [-POST, 0]], bosses: ['tiger', 'giant', 'general'], prepare: () => bakeDead(), points: points(rim), pads: PADS, graves: GRAVES, plots };
 })();

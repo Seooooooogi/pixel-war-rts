@@ -110,7 +110,7 @@ function padReach(p, type, level, left, top) { // the ground a weapon covers
 }
 Object.assign(MISSION_PLAY.zombie, {
   over(m, left, top) {
-    for (const k of m.open) graveSign(GRAVEYARD.graves[k].x, GRAVEYARD.graves[k].y, left, top);
+    for (const k of m.open) graveSign(chart.graves[k].x, chart.graves[k].y, left, top);
     const at = q => { const p = project(q.x, q.y, 0); return [Math.round(p.sx) - left, Math.round(p.sy) - top]; };
     for (const g of m.gates) gateSign(g, ...at(g));
     for (const p of m.pads) padSign(p, ...at(p), m);

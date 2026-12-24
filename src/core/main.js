@@ -201,6 +201,7 @@ function draw() {
     const p = project(...feetOf(m), m.vehicle || m.squad.inside ? 0 : -depthAt(m.x, m.y)), sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top;
     if (sx < -40 || sy < -20 || sx > VW + 40 || sy > VH + 40) continue;
     if (m.squad.inside) { drawAtWindow(m, sx, sy, p.d); continue; }
+    if (m.squad.horde && drawBig(m, sx, sy, p.d, on, left, top)) continue; // zombieboss.js
     if (m.squad.type in CARS) { const [low, parts] = carParts(m); drawShadow(low, sx, sy, left, top); on.push(low, sx, sy, p.d); for (const part of parts) on.push(part, sx, sy, p.d + .02); continue; }
     if (m.vehicle) {
       const [hulls, guns] = tracked(m.squad.type), coat = m.paint ?? flagOf(m.team), h = hulls[(coat * TANK_DIRS + tankDir(m.yaw)) * 2 + (Math.floor(m.rolled * 5) & 1)], t = guns[coat * TANK_DIRS + tankDir(m.turret)], back = m.recoil > 0 ? 1 : 0;

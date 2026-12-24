@@ -26,7 +26,7 @@ body:not(.indoors) #digmenu [data-kind=charge],.indoors #digmenu [data-kind=bunk
 #padmenu header{grid-column:1/-1;display:flex;align-items:center;gap:10px;font:12px/1.4 var(--text);color:var(--dim)}#padmenu header b{font:700 13px var(--px);color:var(--sun)}#padmenu header p{margin:0;flex:1;word-break:keep-all}#hud #padmenu header button{min-width:44px;min-height:40px;padding:4px 10px}
 #hud #padmenu>button{display:grid;align-content:start;gap:3px;text-align:left;padding:8px 10px;box-shadow:none}#padmenu>button b{font:700 13px var(--px)}#padmenu>button span{font:12px/1.35 var(--text);color:var(--dim);word-break:keep-all}#padmenu>button .cost{font:12px var(--px);color:var(--sun)}
 #hud #padmenu>button.no{background:#303126;color:#a8a48f}#hud #padmenu>button.no .cost{color:#e08a78}
-#zombiebest{padding:10px 14px;background:#fff3b0}#panel #zombiebest p{margin:0;display:flex;flex-wrap:wrap;gap:2px 18px}
+#zombiebest{margin-bottom:8px;padding:10px 14px;background:#fff3b0}#panel #zombiebest p{margin:0;display:flex;flex-wrap:wrap;gap:2px 18px}
 @media(max-width:1320px) and (min-width:901px){#padmenu:not([hidden]){left:268px}}
 @media(max-width:900px),(pointer:coarse) and (max-height:500px){#padmenu:not([hidden]){left:0;right:0;bottom:var(--dock);grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:0 -2px var(--ink)}}
 @media(max-height:720px) and (max-width:900px){#hud #padmenu>button{padding:5px 8px;gap:1px}#padmenu:not([hidden]){gap:4px;padding:6px 8px}}
