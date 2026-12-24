@@ -72,12 +72,20 @@ function reachable(x, y, grid = nav) { // the cells distanceField() would reach,
   reachCells[0] = start; reachMark[start] = 1;
   for (let k = 0; k < used; k++) {
     const c = reachCells[k];
-    for (let q = 0; q < 8; q++) {
-      const n = c + stepAround[q];
-      if (grid[n] || reachMark[n] !== 0) continue;
-      const side = stepSide[q];
-      if (side && (grid[c + side[0]] || grid[c + side[1]])) continue;
-      reachMark[n] = 1; reachCells[used++] = n;
+    const w = !grid[c - 1], e = !grid[c + 1], n = !grid[c - NAV], s = !grid[c + NAV]; // written out for speed: past a corner only where both sides are free
+    if (w && !reachMark[c - 1]) { reachMark[c - 1] = 1; reachCells[used++] = c - 1; }
+    if (e && !reachMark[c + 1]) { reachMark[c + 1] = 1; reachCells[used++] = c + 1; }
+    if (n) {
+      const a = c - NAV;
+      if (!reachMark[a]) { reachMark[a] = 1; reachCells[used++] = a; }
+      if (w && !reachMark[a - 1] && !grid[a - 1]) { reachMark[a - 1] = 1; reachCells[used++] = a - 1; }
+      if (e && !reachMark[a + 1] && !grid[a + 1]) { reachMark[a + 1] = 1; reachCells[used++] = a + 1; }
+    }
+    if (s) {
+      const a = c + NAV;
+      if (!reachMark[a]) { reachMark[a] = 1; reachCells[used++] = a; }
+      if (w && !reachMark[a - 1] && !grid[a - 1]) { reachMark[a - 1] = 1; reachCells[used++] = a - 1; }
+      if (e && !reachMark[a + 1] && !grid[a + 1]) { reachMark[a + 1] = 1; reachCells[used++] = a + 1; }
     }
   }
   return reachMark;

@@ -169,16 +169,29 @@ function healGround() { // before a match: rebuild the houses and grow everythin
   for (const t of things) { t.stage = 0; t.shaken = undefined; if (t.hp !== undefined) t.hp = t.full; if (t.tree) t.tree.down = false; }
   compose(); mapCells(); prepareNav();
 }
+// The ground with its water and grass moves only a dozen times a second, so while the view stands still the last picture of it serves again.
+// It depends on nothing but what is in `now` below; compose() counts groundAge up whenever the map itself is drawn anew.
+let groundKept = null, groundKey = [], birdsOver = false;
+function drawGround(left, top, tick) {
+  if (scene?.map !== map) readScene(); // ambient.js
+  birdsOver = false; flock(() => { birdsOver = true; }); // their shadows lie under the grass, so everything is drawn while they pass
+  const now = [map, map.tufts, scene, groundAge, left, top, VW, VH, tick, beatClock(), gustNow()], same = n => now.every((v, k) => k >= n || v === groundKey[k]);
+  if (!birdsOver && groundKept?.length === view.length && same(now.length)) { view.set(groundKept); drawRings(left, top); return; }
+  const still = same(8);
+  groundKey = now;
+  for (let y = 0; y < VH; y++) { const from = (y + top) * MAP_W + left; view.set(map.pix.subarray(from, from + VW), y * VW); }
+  drawWaters(left, top);
+  if (birdsOver || !still) { groundKept = null; drawRings(left, top); drawFlockShade(left, top); drawBlades(left, top, tick); return; }
+  drawBlades(left, top, tick);
+  groundSpare = groundKept = groundSpare?.length === view.length ? groundSpare : new Uint32Array(view.length);
+  groundKept.set(view); drawRings(left, top);
+}
+let groundSpare = null; // the same memory again and again
 function draw() {
   const [jx, jy] = shaking(), left = clamp(camLeft() + jx, 0, MAP_W - VW), top = clamp(camTop() + jy, 0, MAP_H - VH);
-  for (let y = 0; y < VH; y++) {
-    const from = (y + top) * MAP_W + left;
-    view.set(map.pix.subarray(from, from + VW), y * VW); vz.set(map.zb.subarray(from, from + VW), y * VW);
-  }
+  for (let y = 0; y < VH; y++) { const from = (y + top) * MAP_W + left; vz.set(map.zb.subarray(from, from + VW), y * VW); }
   stamp.fill(0);
-  const tick = Math.floor(clock * 8) / 8;
-  drawWaters(left, top);
-  drawBlades(left, top, tick);
+  drawGround(left, top, Math.floor(clock * 8) / 8);
   drawTerrain(left, top);
   drawGroundSigns(left, top);
   drawForts(left, top);

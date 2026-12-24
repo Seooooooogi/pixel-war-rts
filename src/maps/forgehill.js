@@ -4,7 +4,7 @@
 // field lie at the bottom. Houses and headquarters stand on level ground: settle() cuts a terrace for them.
 'use strict';
 FORGE.hill = {
-  step: .2, top: 18, side: 3, corner: 4,    // height of a letter, the highest letter, how many letters the next cell may differ, and the next one over the corner
+  step: .2, top: 18, side: 3, corner: 4, bend: .45, // height of a letter, the highest letter, how many letters the next cell may differ, and the next one over the corner; how far, in units, edges are bent out of the straight
   rim: .88, pad: 1.6, home: 2.6,            // where the field ends for hills; level ground round a house, and round a headquarters from its middle
   heights: { low: ['낮은 언덕', 6], mid: ['언덕', 12], high: ['높은 고지', 18], flat: ['평지로', 0] },
 };
@@ -60,12 +60,12 @@ const forgeHill = (() => {
 
   /* ---------- the battlefield ---------- */
   function shape(text) { // lift(x, y) and the greatest height
-    const h = Float64Array.from(read(text), v => v * H.step), at = (i, j) => h[clamp(j, 0, N - 1) * N + clamp(i, 0, N - 1)], bend = (a, b) => (noise(a * .27 + 60, b * .27 + 60) - noise(60 - a * .27, 60 - b * .27)) * .45;
+    const h = Float64Array.from(read(text), v => v * H.step), at = (i, j) => h[clamp(j, 0, N - 1) * N + clamp(i, 0, N - 1)], bend = (x, y, o) => (noise(o + x * .27, o + y * .27) - noise(o - x * .27, o - y * .27)) * H.bend;
     const near = new Uint8Array(N * N); // is there any hill within reach?
     for (let k = 0; k < N * N; k++) if (h[k]) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) near[clamp((k / N | 0) + j, 0, N - 1) * N + clamp(k % N + i, 0, N - 1)] = 1;
     const lift = (x, y) => { // rounded between the middles of the cells; the bend takes the straight edges away and is the same after half a turn
       if (!near[clamp(Math.floor((y - FIRST) / WIDTH), 0, N - 1) * N + clamp(Math.floor((x - FIRST) / WIDTH), 0, N - 1)]) return 0;
-      const u = (x + bend(x, y) - FIRST) / WIDTH - .5, v = (y + bend(y + 31, x - 17) - FIRST) / WIDTH - .5, i = Math.floor(u + .5), j = Math.floor(v + .5), p = u - i, q = v - j;
+      const u = (x + bend(x, y, 60) - FIRST) / WIDTH - .5, v = (y + bend(x, y, 23) - FIRST) / WIDTH - .5, i = Math.floor(u + .5), j = Math.floor(v + .5), p = u - i, q = v - j;
       const a = (.5 - p) * (.5 - p) / 2, b = .75 - p * p, c = (.5 + p) * (.5 + p) / 2, row = n => a * at(i - 1, n) + b * at(i, n) + c * at(i + 1, n);
       return (.5 - q) * (.5 - q) / 2 * row(j - 1) + (.75 - q * q) * row(j) + (.5 + q) * (.5 + q) / 2 * row(j + 1);
     };

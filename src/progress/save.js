@@ -13,7 +13,7 @@ const matchSave = (() => {
     if (!worth()) return false;
     at = battle.time;
     try {
-      const time = Math.round(battle.time), stage = battle.saga ? `스토리 ${battle.saga.chapter + 1}장, ` : battle.stage === undefined ? '' : `스테이지 ${battle.stage + 1}, `;
+      const time = Math.round(battle.time), stage = battle.conquest ? `점령 캠페인 ${WAR_AT[battle.conquest.region].name}, ` : battle.saga ? `스토리 ${battle.saga.chapter + 1}장, ` : battle.stage === undefined ? '' : `스테이지 ${battle.stage + 1}, `;
       const label = `${stage}${chart.name}, ${LEVELS[+picks('level').value]}, ${Math.floor(time / 60)}분 ${time % 60}초. ${undead() ? `${Math.floor(battle.mission.kills)}마리 처치` : surviving() ? `생존전 ${battle.mission.wave ? `${battle.mission.wave}번째 공격` : '준비 중'}` : battle.mission ? `임무 ${MISSIONS[battle.mission.kind].title}` : `점수는 아군 ${Math.ceil(score[0])}, 적 ${Math.ceil(score[1])}`}`;
       localStorage.setItem(KEY, JSON.stringify({ stamp: saveStamp(), label, mode: picks('mode')?.value, cam: [cam.x, cam.y], state: takeState(+picks('level').value) }));
       return whole = true;
@@ -81,7 +81,7 @@ const matchSave = (() => {
     if (guard > 0) { guard -= dt; try { plain(dt); } catch (e) { fail(e); return; } } else plain(dt);
     if (battle.over) { if (!battle.lesson && !battle.watch && at) { at = 0; forget(); } }
     else if (battle.time < at) at = 0; // another match has begun
-    else if (battle.time - at > EVERY) write();
+    else if (battle.time - at > EVERY) { at = battle.time; (typeof requestIdleCallback === 'function' ? requestIdleCallback : setTimeout)(write, { timeout: 500 }); } // when the picture has been drawn and there is time left
   };
   button.addEventListener('click', resume);
   $('keep').addEventListener('click', () => {

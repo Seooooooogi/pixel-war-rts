@@ -98,14 +98,19 @@ function findChimneys() { // house() puts one near the upper left end of the roo
 const beatClock = () => STILL ? 0 : Math.floor(clock * AMBIENT.beat) / AMBIENT.beat;
 
 /* ---------- on the ground: water, then the shadows of birds ---------- */
+const lapAt = new Float64Array(256); // how far up the bank the small waves reach, for each part of the swell
+const firstFrom = (list, from, to, least) => { while (from < to) { const mid = from + to >> 1; if (list[mid] < least) from = mid + 1; else to = mid; } return from; }; // in a sorted list
 function drawWaters(left, top) {
   if (scene?.map !== map) readScene();
   if (scene.open) {
     const { at, lane, phase, shore, wake, swell, rows } = scene.water, t = beatClock(), lap = t * 1.5, roll = t * 13 | 0;
     for (let n = 0; n < LANES; n++) laneAt[n] = Math.floor(t * lanePace[n]);
-    for (let k = rows[top], end = rows[top + VH]; k < end; k++) {
-      const i = at[k], iy = i / MAP_W | 0, ix = i - iy * MAP_W - left;
-      if (ix < 0 || ix >= VW || map.covered[i]) continue;
+    for (let s = 0; s < 256; s++) lapAt[s] = 2.6 + 2 * Math.sin(lap + s * .0491);
+    const pix = view, wide = VW, { covered, shade } = map;
+    for (let iy = top; iy < top + VH; iy++) for (let k = firstFrom(at, rows[iy], rows[iy + 1], iy * MAP_W + left), end = rows[iy + 1], past = iy * MAP_W + left + wide, shift = (iy - top) * wide - iy * MAP_W - left; k < end; k++) {
+      const i = at[k];
+      if (i >= past) break;
+      if (covered[i]) continue;
       const n = lane[k], spot = n * 256 + (phase[k] - laneAt[n] & 255), near = shore[k];
       let v = laneMarks[spot];
       if (n < 64) {
@@ -114,16 +119,21 @@ function drawWaters(left, top) {
       } else {
         const crest = SWELL[swell[k] - roll & 255];
         v = v === 4 ? (crest ? 0 : 4) : crest === 2 ? v : crest && v ? 1 : 0;
-        if (near < 6) { const reach = 2.6 + 2 * Math.sin(lap + swell[k] * .0491); if (near <= reach && near > reach - 1.3) v = near < 3 ? 3 : 2; } // small waves lap at the bank
+        if (near < 6) { const reach = lapAt[swell[k]]; if (near <= reach && near > reach - 1.3) v = near < 3 ? 3 : 2; } // small waves lap at the bank
       }
       if (!v) continue;
-      if (v === 3 && map.shade[i]) v = 2;
-      const c = view[(iy - top) * VW + ix];
-      view[(iy - top) * VW + ix] = 0xff000000 | GLINT[v * 768 + (c & 255)] | GLINT[v * 768 + 256 + (c >> 8 & 255)] | GLINT[v * 768 + 512 + (c >> 16 & 255)];
+      if (v === 3 && shade[i]) v = 2;
+      const c = pix[i + shift];
+      pix[i + shift] = 0xff000000 | GLINT[v * 768 + (c & 255)] | GLINT[v * 768 + 256 + (c >> 8 & 255)] | GLINT[v * 768 + 512 + (c >> 16 & 255)];
     }
-    if (WET_SKY.includes(battle.sky?.fall)) rainRings(left, top);
-    wading(left, top);
   }
+}
+function drawRings(left, top) { // on the water, after drawWaters()
+  if (!scene.open) return;
+  if (WET_SKY.includes(battle.sky?.fall)) rainRings(left, top);
+  wading(left, top);
+}
+function drawFlockShade(left, top) {
   flock((x, y, high) => { for (let j = 0; j < 2; j++) for (let i = -3; i < 4 - j; i++) { const sx = Math.round(x + high * .7) + i - left, sy = Math.round(y) + j - top; if (sx >= 0 && sy >= 0 && sx < VW && sy < VH && map.flags[(sy + top) * MAP_W + sx + left]) shadeAt(sy * VW + sx, .62, .6, .76); } });
 }
 function onWater(x, y, left, top, v) { // one pixel, only where open water shows

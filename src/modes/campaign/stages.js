@@ -27,7 +27,7 @@ const campaign = (() => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY));
     if (v) {
-      if (['free', 'watch', 'story', 'survival', 'zombie', 'naval'].includes(v.mode)) saved.mode = v.mode;
+      if (['free', 'conquest', 'watch', 'story', 'survival', 'zombie', 'naval'].includes(v.mode)) saved.mode = v.mode;
       if ([0, 1, 2].includes(v.level)) saved.level = v.level;
       for (const { id } of STAGES) { const d = v.done?.[id]; if (d && [0, 1, 2].includes(d.level) && d.time > 0) saved.done[id] = { level: d.level, time: d.time }; }
     }

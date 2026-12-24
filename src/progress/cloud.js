@@ -3,7 +3,7 @@
 // Where there is no /progress (the claude.ai link, a plain folder) the part in the settings stays hidden and nothing else changes.
 'use strict';
 const cloud = (() => {
-  const STATE = 'pixelwar-cloud', KEY = /^pixelwar-(saga(-[a-z]{1,20})?|stages|records|survival|zombie(-[a-z]{1,20})?|maps)$/, NOT = 'pixelwar-saga-tale'; // NOT: which story was opened last is no progress
+  const STATE = 'pixelwar-cloud', KEY = /^pixelwar-(saga(-[a-z]{1,20})?|stages|conquest|records|survival|zombie(-[a-z]{1,20})?|maps)$/, NOT = 'pixelwar-saga-tale'; // NOT: which story was opened last is no progress
   const box = $('cloud'), told = $('cloudtold'), LOOKS = ['초록', '노란', '파란', '붉은', '하얀', '검은', '은빛', '보라'], THINGS = ['전차', '깃발', '철모', '나팔', '다리', '등대', '참호', '화물선'];
   let server = null, user = '', busy = false, again = false, later = false, put = false, last = '', savedAt = 0; // server: what is kept there, { rev, data }. later: something waits until the start screen is open. put: a question was put off
   const tell = text => { told.textContent = text; told.hidden = !text; };
@@ -55,7 +55,7 @@ const cloud = (() => {
     layer.addEventListener('keydown', e => e.stopPropagation()); document.body.append(layer); sheet.querySelector('button').focus({ preventScroll: true });
   });
   function outline(key, text) { // one line that tells two versions apart
-    const v = read(text); if (key === 'pixelwar-maps') return `전장 ${v?.maps?.length || 0}개`;
+    const v = read(text); if (key === 'pixelwar-conquest') return v?.now ? `${v.now.turn}번째 턴, 지역 ${Object.values(v.now.owner || {}).filter(o => o === 0).length}곳, 분대 ${v.now.army?.length || 0}개` : `진행 중인 캠페인 없음, 승리 ${v?.wins?.length || 0}번`; if (key === 'pixelwar-maps') return `전장 ${v?.maps?.length || 0}개`;
     const tale = SAGAS[key === 'pixelwar-saga' ? 'home' : key.slice(14)], n = tale?.chapters.length || 0, men = v?.company?.members || [], when = v?.run ? new Date(v.run) : null;
     return `${v?.at >= n ? '끝까지 마침' : `${(v?.at || 0) + 1}장 차례`}, 분대 ${men.length}개${men.some(m => m.rank) ? `(계급 있는 분대 ${men.filter(m => m.rank).length}개)` : ''}${when ? `, ${when.getMonth() + 1}월 ${when.getDate()}일에 시작` : ''}`;
   }
@@ -89,7 +89,7 @@ const cloud = (() => {
         else {
           later = false;
           for (const key of open) {
-            const k = put ? 2 : await ask(key === 'pixelwar-maps' ? '만든 전장이 두 곳에서 다릅니다' : `"${SAGAS[key === 'pixelwar-saga' ? 'home' : key.slice(14)]?.name || '스토리'}" 진행이 두 곳에서 다릅니다`, '고르지 않은 쪽은 지워집니다.', [['이 기기의 것으로 계속', outline(key, mine[key])], ['저장된 것으로 계속', outline(key, server.data[key])], ['나중에 고르기', '그때까지 양쪽 모두 그대로 둡니다']]);
+            const k = put ? 2 : await ask(key === 'pixelwar-maps' ? '만든 전장이 두 곳에서 다릅니다' : key === 'pixelwar-conquest' ? '점령 캠페인 진행이 두 곳에서 다릅니다' : `"${SAGAS[key === 'pixelwar-saga' ? 'home' : key.slice(14)]?.name || '스토리'}" 진행이 두 곳에서 다릅니다`, '고르지 않은 쪽은 지워집니다.', [['이 기기의 것으로 계속', outline(key, mine[key])], ['저장된 것으로 계속', outline(key, server.data[key])], ['나중에 고르기', '그때까지 양쪽 모두 그대로 둡니다']]);
             if (k < 2) out[key] = k ? server.data[key] : mine[key]; else put = true;
           }
           const land = lands();

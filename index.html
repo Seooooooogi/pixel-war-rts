@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="styles/app.css">
 <link rel="stylesheet" href="styles/cloud.css">
 <link rel="stylesheet" href="styles/saga.css">
+<link rel="stylesheet" href="styles/conquest.css">
 <link rel="stylesheet" href="styles/online.css">
 <link rel="stylesheet" href="styles/coop.css">
 <link rel="stylesheet" href="styles/lessons.css">
@@ -69,7 +70,7 @@
   <p id="story" data-on="setup pause result">양쪽 모두 300점으로 시작합니다. 적 점수를 먼저 0으로 만들거나, 적 본부를 점령하면 승리입니다.</p>
   <button id="lessonmore" type="button" data-on="result" data-icon="flag" hidden>다른 안내 판 하기</button>
   <ol id="missiongoal" data-on="setup pause"></ol>
-  <div id="levels" data-on="setup"><fieldset id="mode"><legend>방식</legend><label data-icon="book" data-about="연합군과 추축군, 두 중대의 이야기. 살아남은 분대가 다음 전투로 이어집니다"><input type="radio" name="mode" value="story">스토리</label><label data-icon="flag" data-about="전투와 임무를 차례로 깨며 점점 강한 적을 만납니다"><input type="radio" name="mode" value="stages" checked>스테이지 진행</label><label data-icon="swords" data-about="전장, 난이도, 날씨를 마음대로 고릅니다"><input type="radio" name="mode" value="free">자유 전투</label><label data-icon="bunker" data-about="끝없이 몰려오는 적을 막고 최고 기록에 도전합니다"><input type="radio" name="mode" value="survival">생존전</label><label data-icon="skull" data-about="묘지, 유령 열차역, 늪의 등대에서 끝없이 몰려오는 좀비를 화력으로 쓸어버립니다"><input type="radio" name="mode" value="zombie">좀비 디펜스</label><label data-icon="anchor" data-about="구축함, 잠수함, 전함을 몰고 바다에서 싸웁니다"><input type="radio" name="mode" value="naval">해상전</label><label data-icon="eye" data-about="두 AI의 싸움을 지켜봅니다"><input type="radio" name="mode" value="watch">AI끼리 대전</label><label data-icon="duo" data-about="방을 만들어 주소를 보내면 친구와 겨루거나 좀비를 함께 막습니다"><input type="radio" name="mode" value="online">친구와 대전</label></fieldset>
+  <div id="levels" data-on="setup"><fieldset id="mode"><legend>방식</legend><label data-icon="book" data-about="연합군과 추축군, 두 중대의 이야기. 살아남은 분대가 다음 전투로 이어집니다"><input type="radio" name="mode" value="story">스토리</label><label data-icon="flag" data-about="전투와 임무를 차례로 깨며 점점 강한 적을 만납니다"><input type="radio" name="mode" value="stages" checked>스테이지 진행</label><label data-icon="map" data-about="큰 지도에서 지역을 하나씩 빼앗습니다. 얻은 지역에 따라 자원과 병력이 달라집니다"><input type="radio" name="mode" value="conquest">점령 캠페인</label><label data-icon="swords" data-about="전장, 난이도, 날씨를 마음대로 고릅니다"><input type="radio" name="mode" value="free">자유 전투</label><label data-icon="bunker" data-about="끝없이 몰려오는 적을 막고 최고 기록에 도전합니다"><input type="radio" name="mode" value="survival">생존전</label><label data-icon="skull" data-about="묘지, 유령 열차역, 늪의 등대에서 끝없이 몰려오는 좀비를 화력으로 쓸어버립니다"><input type="radio" name="mode" value="zombie">좀비 디펜스</label><label data-icon="anchor" data-about="구축함, 잠수함, 전함을 몰고 바다에서 싸웁니다"><input type="radio" name="mode" value="naval">해상전</label><label data-icon="eye" data-about="두 AI의 싸움을 지켜봅니다"><input type="radio" name="mode" value="watch">AI끼리 대전</label><label data-icon="duo" data-about="방을 만들어 주소를 보내면 친구와 겨루거나 좀비를 함께 막습니다"><input type="radio" name="mode" value="online">친구와 대전</label></fieldset>
   <div id="duel" data-mode="online"><p id="duelsay" role="status"></p>
     <div id="dueldoor"><button id="duelmake" type="button">방 만들기</button><p><label for="duelcode">방 번호</label><input id="duelcode" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="숫자 6자리"><button id="dueljoin" type="button">들어가기</button></p></div>
     <div id="duelroom" hidden><p>방 번호 <b id="duelnumber"></b></p><button id="duelshare" type="button">초대 주소 보내기</button><button id="duelout" type="button">방 나가기</button></div></div>
@@ -84,15 +85,16 @@
   <p id="watchnote" data-mode="watch">두 AI가 같은 조건으로 싸우고, 직접 명령하지 않고 지켜봅니다. 안개 없이 전장 전체가 보이고 속도를 4배까지 올릴 수 있습니다.</p>
   <fieldset id="talepick" data-mode="story"><legend>이야기</legend></fieldset>
   <div id="sagabrief" data-mode="story"></div>
+  <div id="conquestbrief" data-mode="conquest"></div>
   <div id="survivalbest" data-mode="survival"></div>
   <fieldset id="yards" data-mode="zombie online"><legend>전장</legend></fieldset>
   <div id="zombiebest" data-mode="zombie"></div>
   <button id="learnmode" type="button" data-mode="naval zombie" data-icon="flag">처음이라면 안내 판으로 배우기</button>
   <button id="coopgo" type="button" data-mode="zombie" data-icon="duo">친구와 함께 지키기</button>
   <div id="fleet" data-mode="naval online"></div>
-  <fieldset id="levelpick" data-mode="stages free story survival zombie naval online"><legend>난이도</legend><label><input type="radio" name="level" value="0">쉬움</label><label><input type="radio" name="level" value="1" checked>보통</label><label><input type="radio" name="level" value="2">어려움</label></fieldset>
-  <fieldset id="sidepick" data-mode="free stages survival online naval"><legend>진영</legend><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="allies" checked><span><b>연합군</b><small></small></span></label><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="axis"><span><b>추축군</b><small></small></span></label><p class="note"></p></fieldset>
-  <fieldset id="bosspick" data-mode="free stages survival online"><legend>지휘관</legend><label><input type="radio" name="boss" value="bennett" checked><canvas width="56" height="56" aria-hidden="true"></canvas>베넷 대령<small>하늘에서 분대를 내립니다</small></label><label><input type="radio" name="boss" value="rowan"><canvas width="56" height="56" aria-hidden="true"></canvas>로언 소령<small>싸우는 전차를 고칩니다</small></label><label><input type="radio" name="boss" value="hart"><canvas width="56" height="56" aria-hidden="true"></canvas>하트 준장<small>포탄을 앞세우고 들어갑니다</small></label><label><input type="radio" name="boss" value="mason"><canvas width="56" height="56" aria-hidden="true"></canvas>메이슨 대령<small>싸우는 자리에서 병사를 채웁니다</small></label><label><input type="radio" name="boss" value="ashby"><canvas width="56" height="56" aria-hidden="true"></canvas>애시비 소령<small>한곳에 화력을 모읍니다</small></label><label><input type="radio" name="boss" value="burke"><canvas width="56" height="56" aria-hidden="true"></canvas>버크 중령<small>불길로 길을 끊습니다</small></label><label hidden><input type="radio" name="boss" value="lenz"><canvas width="56" height="56" aria-hidden="true"></canvas>렌츠 대령<small>보병을 한꺼번에 몰아붙입니다</small></label><label hidden><input type="radio" name="boss" value="vogel"><canvas width="56" height="56" aria-hidden="true"></canvas>포겔 장군<small>한 발도 물러서지 않습니다</small></label><label hidden><input type="radio" name="boss" value="brandt"><canvas width="56" height="56" aria-hidden="true"></canvas>브란트 소령<small>급강하 폭격기로 전차를 부숩니다</small></label><label hidden><input type="radio" name="boss" value="neumann"><canvas width="56" height="56" aria-hidden="true"></canvas>노이만 대령<small>로켓을 한꺼번에 쏟아붓습니다</small></label><label hidden><input type="radio" name="boss" value="richter"><canvas width="56" height="56" aria-hidden="true"></canvas>리히터 소령<small>목소리로 적을 얼어붙게 합니다</small></label><label hidden><input type="radio" name="boss" value="schneider"><canvas width="56" height="56" aria-hidden="true"></canvas>슈나이더 대령<small>전차를 앞세워 돌파합니다</small></label><p id="bossnote"></p></fieldset>
+  <fieldset id="levelpick" data-mode="stages free story survival zombie naval online conquest"><legend>난이도</legend><label><input type="radio" name="level" value="0">쉬움</label><label><input type="radio" name="level" value="1" checked>보통</label><label><input type="radio" name="level" value="2">어려움</label></fieldset>
+  <fieldset id="sidepick" data-mode="free stages survival online naval conquest"><legend>진영</legend><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="allies" checked><span><b>연합군</b><small></small></span></label><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="axis"><span><b>추축군</b><small></small></span></label><p class="note"></p></fieldset>
+  <fieldset id="bosspick" data-mode="free stages survival online conquest"><legend>지휘관</legend><label><input type="radio" name="boss" value="bennett" checked><canvas width="56" height="56" aria-hidden="true"></canvas>베넷 대령<small>하늘에서 분대를 내립니다</small></label><label><input type="radio" name="boss" value="rowan"><canvas width="56" height="56" aria-hidden="true"></canvas>로언 소령<small>싸우는 전차를 고칩니다</small></label><label><input type="radio" name="boss" value="hart"><canvas width="56" height="56" aria-hidden="true"></canvas>하트 준장<small>포탄을 앞세우고 들어갑니다</small></label><label><input type="radio" name="boss" value="mason"><canvas width="56" height="56" aria-hidden="true"></canvas>메이슨 대령<small>싸우는 자리에서 병사를 채웁니다</small></label><label><input type="radio" name="boss" value="ashby"><canvas width="56" height="56" aria-hidden="true"></canvas>애시비 소령<small>한곳에 화력을 모읍니다</small></label><label><input type="radio" name="boss" value="burke"><canvas width="56" height="56" aria-hidden="true"></canvas>버크 중령<small>불길로 길을 끊습니다</small></label><label hidden><input type="radio" name="boss" value="lenz"><canvas width="56" height="56" aria-hidden="true"></canvas>렌츠 대령<small>보병을 한꺼번에 몰아붙입니다</small></label><label hidden><input type="radio" name="boss" value="vogel"><canvas width="56" height="56" aria-hidden="true"></canvas>포겔 장군<small>한 발도 물러서지 않습니다</small></label><label hidden><input type="radio" name="boss" value="brandt"><canvas width="56" height="56" aria-hidden="true"></canvas>브란트 소령<small>급강하 폭격기로 전차를 부숩니다</small></label><label hidden><input type="radio" name="boss" value="neumann"><canvas width="56" height="56" aria-hidden="true"></canvas>노이만 대령<small>로켓을 한꺼번에 쏟아붓습니다</small></label><label hidden><input type="radio" name="boss" value="richter"><canvas width="56" height="56" aria-hidden="true"></canvas>리히터 소령<small>목소리로 적을 얼어붙게 합니다</small></label><label hidden><input type="radio" name="boss" value="schneider"><canvas width="56" height="56" aria-hidden="true"></canvas>슈나이더 대령<small>전차를 앞세워 돌파합니다</small></label><p id="bossnote"></p></fieldset>
   <fieldset id="startpick" data-mode="free watch"><legend>시작 방식</legend><label><input type="radio" name="start" value="base" checked>본부에서</label><label><input type="radio" name="start" value="jump">공중 강하</label><p class="note"></p></fieldset>
   <fieldset id="stylefoe" data-mode="free"><legend>적 성격</legend></fieldset>
   <fieldset id="styleyellow" data-mode="watch"><legend>연합군 성격</legend></fieldset>
@@ -128,6 +130,7 @@
       <dt>후퇴</dt><dd><span class="mouse">R. </span>본부로 빠르게 물러나 인력으로 병사를 채웁니다</dd>
       <dt>화면</dt><dd><span class="mouse">WASD, 방향키, 트랙패드 두 손가락, 작은 지도로 움직입니다. 마우스 휠이나 트랙패드 확대 동작, +와 - 키로 크기를 바꿉니다.</span><span class="finger">빈 땅을 끌면 움직이고 두 손가락을 벌리거나 오므리면, 또는 오른쪽 아래 + − 단추로 크기가 바뀝니다.</span> 점수 옆 ★을 누르면 그 깃발로 갑니다</dd>
       <dt>이어하기</dt><dd>전투는 10초마다, 그리고 화면을 떠날 때 이 브라우저에 저장됩니다. 다시 열면 시작 화면에서 이어할 수 있습니다. 한 판만 저장되고, 안내 판은 저장되지 않습니다</dd>
+      <dt>점령 캠페인</dt><dd>지역 여러 곳으로 된 큰 지도에서 적 사령부까지 나아갑니다. 한 턴에 맞닿은 적 지역 하나를 공격하고, 이기면 그 지역이 주는 힘을 얻습니다. 농촌과 도시는 인력, 유전은 연료, 공장은 전차, 비행장은 폭격과 공수부대, 훈련소는 출전 분대, 통신소는 적의 계획, 항구는 해전의 배를 주고, 관측소는 맞닿은 지역에서 적의 조준을 떨어뜨립니다. 사령부와 길이 이어진 지역만 힘이 되고, 길이 끊긴 적의 지역은 항복합니다. 턴이 끝나면 적이 반격할 수 있습니다. 직접 지키거나 수비대에 맡기세요. 군의 분대는 계급을 유지한 채 다음 전투로 가고, 전멸하면 돌아오지 않습니다</dd>
       <dt>생존전</dt><dd>가운데 ★ 거점을 지키며 몇 번째 공격까지 버티는지 겨룹니다. ★을 빼앗기고 45초 안에 되찾지 못하면 끝납니다. 다음 공격의 병과와 방향, 올 길이 미리 보입니다. 5번째마다 기갑 부대, 10번째마다 총공격이 옵니다. 공격을 막으면 인력과 연료를 받고, 다음 공격을 앞당겨 부르면 남은 시간만큼 인력을 더 받습니다. 적 본부는 점령할 수 없습니다. 기록은 전장과 난이도마다 이 브라우저에 남습니다</dd>
       <dt>좀비 디펜스</dt><dd>전장 가운데의 건물(무전 벙커, 신호소, 등대)을 지키는 판입니다. 건물이 부서지면 끝나고, 버틴 시간이 전장과 난이도마다 기록으로 남습니다. 좀비를 처치하면 자금이 들어오고, 포좌를 눌러 무기를 놓거나 강화하거나 방향을 바꿉니다. 생산에서는 같은 자금으로 분대와 전차를 30명까지 뽑습니다. 전차는 6명으로 칩니다. 문의 바리케이드가 부서지면 분대를 곁에 세워 고칩니다. 연달아 처치하면 폭격이 차오르고, 가득 차면 원하는 곳에 부를 수 있습니다<span class="mouse"> (B)</span>. 시간이 갈수록 질주형, 기어 다니는, 철모형, 산성, 자폭형, 방패형 좀비와 장교가 차례로 섞이고, 5분마다 보스가 옵니다. 보스는 좀비 티거, 문을 한 방에 부수는 시체 거인, 쓰러진 좀비를 일으키는 좀비 장군, 포를 쏘는 장갑열차입니다. 유령 열차역에서는 열차가 벽 옆에 좀비를 내려놓고, 늪의 등대에서는 물에서도 올라옵니다. 쓰러진 아군은 8초 뒤 좀비로 일어나니 불로 태우세요. 철조망과 지뢰도 자금으로 놓을 수 있습니다</dd>
       <dt>해상전</dt><dd>배로 바위 해협의 ★ 세 곳을 다툽니다. 점수를 깎아 이기는 방식은 같고, 배를 잃어도 점수가 깎입니다. 배는 관성이 있어 천천히 돌고, 옆으로 서야 포탑이 모두 쏩니다. 맞은 자리에 따라 포탑, 키, 기관이 멈추고 불이 나거나 물이 찹니다. 물이 많이 차면 기울다가 가라앉으니 위험하면 항구로 돌려 고치세요</dd>
@@ -281,6 +284,7 @@
 <script src="src/battle/indoor.js"></script>
 <script src="src/modes/campaign/missions-indoor.js"></script>
 <script src="src/modes/campaign/missions-jump.js"></script>
+<script src="src/modes/conquest/conquest.js"></script>
 <script src="src/battle/ambient.js"></script>
 <script src="src/core/main.js"></script>
 <script src="src/ui/controls.js"></script>
@@ -318,6 +322,7 @@
 <script src="src/modes/survival/survivalscreen.js"></script>
 <script src="src/modes/zombie/zombiescreen.js"></script>
 <script src="src/modes/sea/seascreen.js"></script>
+<script src="src/modes/conquest/conquestmap.js"></script>
 <script src="src/modes/sea/beachlook.js"></script>
 <script src="src/progress/records.js"></script>
 <script src="src/modes/editor/editor.js"></script>
@@ -325,6 +330,7 @@
 <script src="src/modes/online/lockstep.js"></script>
 <script src="src/modes/online/wires.js"></script>
 <script src="src/ui/ui.js"></script>
+<script src="src/modes/conquest/conquestscreen.js"></script>
 <script src="src/modes/online/mapsend.js"></script>
 <script src="src/modes/zombie/coopscreen.js"></script>
 <script src="src/modes/online/online.js"></script>
