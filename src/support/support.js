@@ -35,7 +35,7 @@ function whyNoCall(t, kind) {
   if (!callsOf(t).includes(kind)) return `${CALLS[kind].name}: 이 지휘관은 부를 수 없습니다`;
   if (kind === 'air') return whyNoStrike(t);
   const p = callTerms(t, kind), wait = callWait(t, kind);
-  return battle.lesson ? '안내 판에서는 지원을 부를 수 없습니다' : MORE[kind] && guardWait(t) ? `${bossTitle(t)}이 ${Math.ceil(guardWait(t))}초 뒤에 돌아옵니다` : wait > 0 ? `${CALLS[kind].name}: ${Math.ceil(wait)}초 뒤에 준비됩니다` : stock[t].manpower < p.manpower ? '인력이 모자랍니다' : stock[t].fuel < p.fuel ? '연료가 모자랍니다' : MORE[kind]?.not?.(t) || '';
+  return battle.lesson && battle.teaches !== 'calls' ? '안내 판에서는 지원을 부를 수 없습니다' : MORE[kind] && guardWait(t) ? `${josa(bossTitle(t), '이', '가')} ${Math.ceil(guardWait(t))}초 뒤에 돌아옵니다` : wait > 0 ? `${CALLS[kind].name}: ${Math.ceil(wait)}초 뒤에 준비됩니다` : stock[t].manpower < p.manpower ? '인력이 모자랍니다' : stock[t].fuel < p.fuel ? '연료가 모자랍니다' : MORE[kind]?.not?.(t) || '';
 }
 function whyNotHere(t, kind, x, y) {
   if (kind === 'air') return whyNotThere(t, x, y);
@@ -43,7 +43,7 @@ function whyNotHere(t, kind, x, y) {
   const [bx, by] = BASES[1 - t];
   return edgeOf(x, y) > .97 ? '전장 밖입니다' : kind === 'scout' ? '' : Math.hypot(x - bx, y - by) < SUPPORT[kind].off ? '적 본부 가까이는 포격할 수 없습니다' : !seen[t][cellAt(x, y)] ? '아군이 보는 곳만 고를 수 있습니다' : '';
 }
-const usualYaw = (t, kind, x, y) => flightTo(t, x, y) + (kind === 'smoke' ? Math.PI / 2 : 0); // a screen stands across the way forward
+const usualYaw = (t, kind, x, y) => flightTo(t, x, y) + (kind === 'smoke' || CALLS[kind].across ? Math.PI / 2 : 0); // a screen stands across the way forward
 function callSupport(t, kind, x, y, yaw = usualYaw(t, kind, x, y)) {
   if (kind === 'air') return callStrike(t, x, y, yaw);
   if (whyNoCall(t, kind) || whyNotHere(t, kind, x, y)) return false;
@@ -291,7 +291,7 @@ function drawSupport(left, top) {
 }
 function drawMiniSupport() {
   for (const a of support().list) {
-    if (a.kind === 'smoke' || a.kind === 'rush' || a.kind === 'repair' || a.kind === 'stand' || (a.kind === 'scout' ? a.left < -SUPPORT.scout.lasts : !STILL && (clock * 4 | 0) % 2)) continue;
+    if (a.kind === 'smoke' || MORE[a.kind]?.quiet || a.kind === 'rush' || a.kind === 'repair' || a.kind === 'stand' || (a.kind === 'scout' ? a.left < -SUPPORT.scout.lasts : !STILL && (clock * 4 | 0) % 2)) continue;
     const p = project(a.x, a.y, 0), x = p.sx / MINI, y = p.sy / MINI, r = SUPPORT[a.kind].radius * S / MINI;
     for (const [wide, color] of [[3, '#1c1b19'], [1, a.team !== me ? '#de4a3a' : '#ffd60a']]) { mctx.strokeStyle = color; mctx.lineWidth = wide; mctx.beginPath(); mctx.ellipse(x, y, r, r / 2, 0, 0, 6.2832); mctx.stroke(); }
   }

@@ -1,11 +1,12 @@
 // Choosing the commander on the start and result screens, and who leads the enemy. The rules are in boss.js.
-// The radios are plain markup in index.html (#bosspick), three for each side; only those of the chosen faction are shown. The last choice for each side is kept in this browser.
+// The radios are plain markup in index.html (#bosspick), six for each side; only those of the chosen faction are shown. The last choice for each side is kept in this browser.
 'use strict';
 const bossPicked = () => document.querySelector('input[name=boss]:checked')?.value || null;
 let chooseBosses; // right after newBattle() and campaign.begin()
 {
-  const KEY = 'pixelwar-boss2', box = $('bosspick'), last = { allies: 'bennett', axis: 'lenz' };
-  const warns = { bennett: '낙하산이 빈 거점을 노립니다', rowan: '전차는 끝까지 잡아야 합니다', hart: '한곳에 모여 있지 마세요', lenz: '기관총으로 돌격을 막으세요', vogel: '정면을 피해 옆으로 돌아가세요', brandt: '전차를 오래 세워 두지 마세요' };
+  const KEY = 'pixelwar-boss2', box = $('bosspick'), last = Object.fromEntries(Object.keys(FACTIONS).map(k => [k, bossesOf(k)[0] || null])); // who was chosen last, for each side
+  const warns = { bennett: '낙하산이 빈 거점을 노립니다', rowan: '전차는 끝까지 잡아야 합니다', hart: '한곳에 모여 있지 마세요', lenz: '기관총으로 돌격을 막으세요', vogel: '정면을 피해 옆으로 돌아가세요', brandt: '전차를 오래 세워 두지 마세요',
+    mason: '한 분대씩 끝까지 잡으세요', ashby: '표시된 분대는 잠시 물리세요', burke: '좁은 길에 오래 서 있지 마세요', neumann: '울부짖는 로켓 소리가 나면 바로 흩어지세요', richter: '방송이 들리면 원 밖으로 물러나세요', schneider: '대전차포를 미리 세워 두세요' };
   let kept = null; // the enemy's commander, while the same battle is started again
   const side = () => document.querySelector('input[name=side]:checked')?.value || 'allies';
   try { const v = JSON.parse(localStorage.getItem(KEY)); for (const k in last) if (BOSSES[v?.[k]]?.side === k) last[k] = v[k]; } catch { /* private window: the first ones */ }
@@ -22,8 +23,8 @@ let chooseBosses; // right after newBattle() and campaign.begin()
   show();
   addEventListener('battlefieldready', () => box.querySelectorAll('label').forEach(l => showFace(l.querySelector('canvas'), l.querySelector('input').value, 84))); // facepics.js
   $('again').addEventListener('click', () => { kept = [sideOf(1), battle.boss?.[1] || null]; }, true); // before save.js starts it
-  const SUITS = { rush: { allies: 'bennett', axis: 'lenz' }, hold: { allies: 'hart', axis: 'vogel' }, armour: { allies: 'rowan', axis: 'brandt' } };
-  const suits = t => SUITS[battle.style?.[t]]?.[sideOf(t)] || anyBoss(t); // the computer's commander goes with how it fights (styles.js)
+  const SUITS = { rush: { allies: ['bennett', 'burke'], axis: ['lenz', 'richter'] }, hold: { allies: ['hart', 'mason'], axis: ['vogel', 'neumann'] }, armour: { allies: ['rowan', 'ashby'], axis: ['brandt', 'schneider'] } };
+  const suits = t => { const list = SUITS[battle.style?.[t]]?.[sideOf(t)]; return list?.length ? list[Math.random() * list.length | 0] : anyBoss(t); }; // the computer's commander goes with how it fights (styles.js)
   chooseBosses = () => {
     if (battle.saga || undead() || atSea()) { kept = null; return; } // a story battle has its own company
     const watch = watchChosen(), stage = STAGES[battle.stage], foes = bossesOf(sideOf(1)), own = BOSSES[bossPicked()]?.side === sideOf(0) ? bossPicked() : last[sideOf(0)];

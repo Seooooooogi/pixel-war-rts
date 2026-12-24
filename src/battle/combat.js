@@ -547,7 +547,7 @@ function stepTank(m, dt) {
       }
       const want = Math.atan2(ty, tx), off = turnBy(m.yaw, want);
       m.yaw += clamp(off, -hull.turn * dt, hull.turn * dt);
-      const ahead = Math.max(0, Math.cos(off)), v = hull.speed * skyWheels * ahead * ahead * ahead * (s.state === 'retreat' ? 1.15 : 1) * dt, ox = m.x, oy = m.y;
+      const ahead = Math.max(0, Math.cos(off)), v = hull.speed * skyWheels * orderPace(s) * ahead * ahead * ahead * (s.state === 'retreat' ? 1.15 : 1) * dt, ox = m.x, oy = m.y;
       const nx = m.x + Math.cos(m.yaw) * v, ny = m.y + Math.sin(m.yaw) * v, out = grid[cellAt(m.x, m.y)];
       if (out || !grid[cellAt(nx, m.y)]) m.x = nx;
       if (out || !grid[cellAt(m.x, ny)]) m.y = ny;

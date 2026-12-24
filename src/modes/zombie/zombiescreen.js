@@ -132,7 +132,7 @@ const graveyard = (() => {
     put(raid.lastElementChild, aiming ? '취소' : ready ? '준비됨' : `${share}%`); raid.style.setProperty('--full', share + '%');
     raid.classList.toggle('ready', ready); raid.setAttribute('aria-pressed', !!aiming);
     if (!playing()) { if (open >= 0) show(-1); } else if (open >= 0) fill();
-    if (battle.demo || m.helped) return; // helped: coopscreen.js keeps that record. demo.js: nobody's record
+    if (battle.demo || battle.lesson || m.helped) return; // helped: coopscreen.js keeps that record. demo.js: nobody's record
     m.before ??= saved[m.level]?.time || 0;
     if (!m.beaten && m.before && battle.time > m.before && !battle.over) { m.beaten = true; hear('promote'); say(`새 기록입니다. 지금까지 ${span(m.before)}가 최고였습니다`); }
     const held = battle.over ? m.end ??= battle.time : battle.time;

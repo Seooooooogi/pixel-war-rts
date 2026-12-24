@@ -67,7 +67,7 @@ const campaign = (() => {
   }
   function heading() { // what the chosen stage is about, in place of the result of the last battle
     const m = MISSIONS[on() ? STAGES[cur].mission : alone() ? 'survive' : grave() && 'zombie'];
-    if (naval()) { $('title').textContent = `해상전: ${seaPicked().name}`; $('story').textContent = seaPicked().story || FLEET_WORDS.story; $('goal').hidden = true; return; }
+    if (naval()) { $('title').textContent = `해상전: ${seaPicked().name}`; $('story').textContent = duel() && seaPicked().duelStory || seaPicked().story || FLEET_WORDS.story; $('goal').hidden = true; return; }
     $('title').textContent = m ? alone() || grave() ? m.title : `임무: ${m.title}` : first.title; $('story').textContent = m ? grave() && yardPicked().story || m.story : first.story;
     $('goal').hidden = false;
   }

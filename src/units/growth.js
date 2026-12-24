@@ -29,7 +29,7 @@ function callTerms(t, kind) { // price and waiting time of a call for this side
   return { ...p, manpower: five(p.manpower), fuel: five(p.fuel), wait: p.wait * (skilled(t, 'swift') ? GROWTH.wait : 1) };
 }
 const skillOf = k => SKILLS[k] || { name: CALLS[BOSSES[k].call].name, about: `${BOSSES[k].name}의 능력을 배웁니다. ${BOSSES[k].about}` };
-const mateNames = name => Object.keys(BOSSES).filter(k => k !== name && BOSSES[k].side === BOSSES[name].side);
+const mateNames = name => { const list = bossesOf(BOSSES[name].side), at = list.indexOf(name); return [1, 2].map(k => list[(at + k) % list.length]); }; // the two after him, so that somebody can learn from everyone
 const skillChoice = b => [['sixth', 'calm'], ['swift', 'thrift'], mateNames(b.name), ['care', 'hurry']][b.skills.length] || null; // what he can learn next, two at a time
 const toLearn = b => b && b.skills.length < GROWTH.after.length && b.wins >= GROWTH.after[b.skills.length] ? skillChoice(b) : null;
 const newChief = name => ({ name, wins: 0, skills: [], rank: 0, xp: 0 });

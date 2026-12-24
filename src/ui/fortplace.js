@@ -7,7 +7,7 @@ const placeIdle = new Set(); // fingers that went down while another was placing
 const FORT_KEYS = [['bags', 'KeyK', 'K', '강한 엄폐물'], ['wire', 'KeyL', 'L', '보병을 느리게'], ['mine', 'KeyP', 'P', '밟으면 터짐'], ['bunker', 'Semicolon', ';', '들어가 싸우는 진지'], ['charge', 'Backslash', '\\', '벽에 구멍을 냄']];
 const digButton = $('dig'), digMenu = $('digmenu');
 const crewFor = (x, y) => chosen().filter(s => digs(s) && s.state !== 'retreat').sort((a, b) => (a.dig || []).length - (b.dig || []).length || Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-const canPlace = () => active() && !battle.lesson && !battle.watch;
+const canPlace = () => active() && (!battle.lesson || battle.teaches === 'dig') && !battle.watch;
 digMenu.innerHTML = FORT_KEYS.map(([kind, , key, use]) => `<button type="button" data-kind="${kind}"><b>${FORT[kind].name}<span class="mouse"> (${key})</span></b><span>${use}</span><span>인력 ${FORT[kind].manpower}${FORT[kind].fuel ? `\n연료 ${FORT[kind].fuel}` : ''}</span></button>`).join('');
 
 function openDig(on) {

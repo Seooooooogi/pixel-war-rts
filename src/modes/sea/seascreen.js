@@ -28,8 +28,8 @@ function beginFleet() { // right after newBattle()
     if (!atSea() || !active() || a.moved || !chosen().length || a.kind === 'select' || a.kind === 'send' || flagAt(at)) return pad(at, a);
     const vx = at[0] + camLeft(), vy = at[1] + camTop(), hit = [...sea().rigs, ...sea().forts].find(o => { const p = project(o.x, o.y, o.rig ? 2.2 : .5); return o.hp > 0 && Math.abs(vx - p.sx) < (o.rig ? 24 : 17) && vy > p.sy - (o.rig ? 42 : 12) && vy < p.sy + (o.rig ? 26 : 12); });
     if (!hit) return pad(at, a);
-    const name = POINTS[hit.point].name, list = chosen().filter(s => SHIPS[s.type].guns.length);
-    if (hit.fort && POINTS[hit.point].owner === me) return pad(at, a);
+    const name = POINTS[hit.point].name, list = chosen().filter(s => SHIPS[s.type]?.guns.length);
+    if (hit.fort && POINTS[hit.point].owner === me || chart.beach && !chosen().some(isShip)) return pad(at, a); // squads on foot walk there
     if (!list.length) { hear('no'); say('포가 있는 배만 쏠 수 있습니다'); return true; }
     for (const s of list) orderShell(s, hit);
     orders.push({ x: hit.x, y: hit.y, at: clock, color: RED }); hear('ack'); shoutOrder('attack'); say(hit.rig ? `${name} 포격. 터질 때 가까이 있지 마세요` : `${name} 포격`); setMulti(false);

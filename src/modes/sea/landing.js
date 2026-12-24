@@ -9,6 +9,7 @@
 const LANDING = {
   reach: 3, back: 6.5, calm: 11,   // how near the shore the ramp goes down; how near a landing place losses are replaced, and how far the enemy has to be for it
   convoy: [1.2, 1.2],               // manpower a second beside what the points give: over the sea for one side, by road for the other
+  road: 2.1,                       // the same for the defenders between two friends
   shell: [{ blast: 1.5, soft: 34, pierce: 60, wreck: 32, fear: 16, size: .5 }, { blast: 2.1, soft: 60, pierce: 110, wreck: 70, fear: 26, size: .85 }, { blast: 3, soft: 100, pierce: 210, wreck: 170, fear: 48, size: 1.5 }], // a light, a medium and a heavy shell on land
   plate: .42,                      // share of a shell's armour damage that a ship feels
   bite: { lander: .11, boat: .1 }, // share of a bullet's damage that gets through; the other ships do not notice bullets
@@ -23,6 +24,7 @@ LINES.lander = '상륙 해안에서 부대를 실어 나릅니다. 땅을 누르
 for (const side in FACTIONS) FACTIONS[side].units.lander = { line: LINES.lander };
 
 const onBeach = () => !!chart.beach;
+const seamen = () => atSea() && (!chart.beach || !me && chosen().every(isShip)); // is it ships that the words and marks on this screen are about?
 const wetAt = (x, y) => chart.wet(x, y);
 const landPoint = p => !chart.beach || !chart.wet(p.x, p.y);     // can squads on foot get there?
 const afloat = s => isShip(s);
@@ -60,7 +62,7 @@ function goAshore(s, x, y) { // the ramp is down
   const m = s.men[0], [gx, gy] = s.ashore, face = Math.atan2(gy - y, gx - x), type = s.cargo, key = s.team + type, n = battle.names[key] = (battle.names[key] || 0) + 1;
   const made = addSquad(s.team, type, `${nameOf(s.team, type)} ${n}`, x, y, face);
   for (const o of made.men) { o.hp = o.max * (.5 + .5 * Math.min(1, m.hp / m.max * 1.4)); if (!made.men[0].vehicle) { o.x = x + (o.x - x) * .4; o.y = y + (o.y - y) * .4; if (navAt(o.x, o.y)) { o.x = x; o.y = y; } } }
-  made.slot = s.slot; made.seenAt = s.seenAt;
+  made.slot = s.slot; made.seenAt = s.seenAt; if (s.seat !== undefined) made.seat = s.seat;
   (sea().empties ||= []).push({ x: m.x, y: m.y, yaw: m.yaw, at: battle.time, team: s.team });
   s.men.length = 0; men.splice(men.indexOf(m), 1); s.state = 'gone';
   landedShip(s, made);
@@ -94,7 +96,7 @@ function goAshore(s, x, y) { // the ramp is down
   canReach = (m, x, y) => chart.beach ? wetAt(x, y) : reach(m, x, y);
   resetBases = () => { fell(); if (chart.held) for (const k of chart.held) { POINTS[k].owner = 1; POINTS[k].hold = 1; } }; // the shore is held when the battle begins
   stepBase = (p, dt) => { if (chart.beach && p === homeOf(1)) onLand(() => base(p, dt)); else base(p, dt); };
-  stepMatch = dt => { match(dt); if (chart.beach && !battle.over) { for (const t of [0, 1]) { const more = LANDING.convoy[t] * battle.pay[t]; stock[t].manpower += more * dt; stock[t].gain[0] += more; } } };
+  stepMatch = dt => { match(dt); if (chart.beach && !battle.over) { for (const t of [0, 1]) { const more = (t && battle.online ? LANDING.road : LANDING.convoy[t]) * battle.pay[t]; stock[t].manpower += more * dt; stock[t].gain[0] += more; } } };
   stepSea = dt => { step(dt); const w = sea(); if (w.empties) { for (const e of w.empties) { const age = battle.time - e.at; if (age > 1) { const v = Math.min(1.6, (age - 1) * .8) * dt; const x = e.x - Math.cos(e.yaw) * v, y = e.y - Math.sin(e.yaw) * v; if (!solid(x, y)) { e.x = x; e.y = y; } } } w.empties = w.empties.filter(e => battle.time - e.at < 12); } };
   think = (t, dt) => !chart.beach ? plan(t, dt) : t ? thinkShore(plan, dt) : thinkLanding(plan, dt);
   knownFoes = t => { const list = look(t); return ashoreOnly ? list.filter(o => !isShip(o)) : list; };

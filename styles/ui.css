@@ -36,7 +36,7 @@ canvas.face{--k:1;width:calc(var(--dots)*var(--k)*1px);height:calc(var(--dots)*v
 #squads{position:fixed;left:312px;right:432px;bottom:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;pointer-events:none}#squads>*>*{pointer-events:auto}
 #bar{display:flex;gap:8px;flex-wrap:wrap}#bar button{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:6px 12px}#bar button::before{width:18px;height:18px}#bar .mouse{font-weight:400}
 #open{display:none!important}#multi,#all{display:none!important}.touch :is(#multi,#all){display:flex!important}
-#strike{text-align:left;line-height:1.2}#strike>span{font-size:12px;font-weight:400}#hud #bar .no{color:#a8a48f}.teaching #strike,.teaching #dig{display:none!important}#hud #unload{background:var(--sun);color:var(--ink)}
+#strike{text-align:left;line-height:1.2}#strike>span{font-size:12px;font-weight:400}#hud #bar .no{color:#a8a48f}.teaching:not(.teachcalls) #strike,.teaching:not(.teachdig) #dig{display:none!important}#hud #unload{background:var(--sun);color:var(--ink)}
 #cards{position:relative;display:flex;gap:8px;flex-wrap:wrap}
 #cards button{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:8px;row-gap:2px;align-items:center;text-align:left;min-width:142px;padding:6px 10px 9px 6px;touch-action:none}#cards.wide button{touch-action:pan-x}#cards button *{pointer-events:none}
 #cards .face{grid-row:1/4;justify-self:center}#cards b{font-size:12px;white-space:nowrap}#cards .short{display:none}
@@ -58,7 +58,7 @@ canvas.face{--k:1;width:calc(var(--dots)*var(--k)*1px);height:calc(var(--dots)*v
 #buys [data-type=heavy]{grid-column:span 2}
 #hud #buys .no{background:#303126}#buys .no .face{opacity:.45}#buys .no b{color:#a8a48f}
 #buys [data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;right:4px;top:4px;min-width:18px;padding:2px 3px;background:var(--sun);color:var(--ink);font:700 12px/1.1 var(--px);text-align:center}
-#calls,#digmenu{position:fixed;display:none;gap:6px;padding:8px;background:var(--deck);box-shadow:var(--edge);z-index:1;font-family:var(--px)}#calls.open,#digmenu:not([hidden]){display:grid;grid-template-columns:repeat(4,104px)}.teaching #calls{display:none}
+#calls,#digmenu{position:fixed;display:none;gap:6px;padding:8px;background:var(--deck);box-shadow:var(--edge);z-index:1;font-family:var(--px)}#calls.open,#digmenu:not([hidden]){display:grid;grid-template-columns:repeat(4,104px)}.teaching:not(.teachcalls) #calls{display:none}
 #digmenu{left:312px;bottom:calc(var(--digup,80px) + 8px)}
 #hud :is(#calls,#digmenu) button{display:grid;justify-items:center;align-content:start;gap:3px;padding:9px 4px 7px;min-height:88px;box-shadow:none;text-align:center}:is(#calls,#digmenu) button b{font-size:12px}:is(#calls,#digmenu) button>span{font:12px/1.25 var(--px);color:var(--dim)}:is(#calls,#digmenu) .mouse{color:var(--dim);font-weight:400}#hud :is(#calls,#digmenu) .no{background:#303126;color:#a8a48f}:is(#calls,#digmenu) button>span{white-space:pre-line}
 
@@ -198,7 +198,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;margin:0}
 #bossnote,#levels .note{width:100%;margin:0;font:13px/1.45 var(--text)}
 #calls .who{grid-column:1/-1;margin:0;padding:2px 4px 4px;font:700 13px var(--px)}#calls .who span{font-weight:400;color:var(--dim)}
 #watch th small{font-weight:400}
-#bosspick label{flex:1 1 0;min-width:0;justify-items:center;text-align:center;align-content:start}#bosspick label[hidden]{display:none}#bosspick canvas{width:min(84px,100%);image-rendering:pixelated;background:#cfc8b4}#bosspick small{word-break:keep-all}
+#bosspick label{flex:1 1 30%;max-width:calc((100% - 16px)/3);min-width:0;justify-items:center;text-align:center;align-content:start}#bosspick label[hidden]{display:none}#bosspick canvas{width:min(84px,100%);image-rendering:pixelated;background:#cfc8b4}#bosspick small{word-break:keep-all}
 #hud #calls .own{grid-column:1/-1;min-height:0}#calls .own:not(.no),#calls .own:not(.no) :is(b,span){background:var(--sun);color:var(--ink)}
 /* how the enemy fights (styleselect.js) */
 #watch tbody small{margin-left:6px;white-space:nowrap}

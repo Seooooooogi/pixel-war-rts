@@ -85,7 +85,7 @@ function drawSquadSigns(left, top) {
 function flat(x, y, w, h, color) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = x + i, b = y + j; if (a >= 0 && b >= 0 && a < VW && b < VH) view[b * VW + a] = color; } }
 function drawMarkers(left, top) {
   for (const s of chosen()) if (s.state === 'move' && !isShip(s)) for (const m of s.men) if (m.moving) marker(m.goal[0], m.goal[1], COVER_COLORS[coverFacing(m.goal[0], m.goal[1], s.face)], left, top);
-  if (plan) for (const [x, y, c] of plan.slots) marker(x, y, atSea() ? WHITE : COVER_COLORS[c], left, top);
+  if (plan) for (const [x, y, c] of plan.slots) marker(x, y, seamen() ? WHITE : COVER_COLORS[c], left, top);
 }
 const badgeAt = s => { if (s.inside) { const c = middle(s.inside), q = project(c.x, c.y, s.inside.height * .85); return [Math.round(q.sx), Math.round(q.sy) - 14]; } const p = project(s.x, s.y, 0); return [Math.round(p.sx) + badgeAside(s), Math.round(p.sy) - (armored(s) ? 46 : 38)]; };
 function drawBadges(left, top) {
@@ -206,7 +206,7 @@ function facingFor(s, x, y) { // look at the nearest enemy, or the way the squad
   return face;
 }
 function spread(list, x, y, face) { // several squads line up side by side
-  return list.map((s, k) => { const off = (k - (list.length - 1) / 2) * (atSea() ? 6.5 : 5); return [s, x - Math.sin(face) * off, y + Math.cos(face) * off]; });
+  return list.map((s, k) => { const off = (k - (list.length - 1) / 2) * (seamen() ? 6.5 : 5); return [s, x - Math.sin(face) * off, y + Math.cos(face) * off]; });
 }
 function planAt(x, y, face) {
   const list = chosen().filter(s => s.state !== 'retreat');
@@ -237,7 +237,7 @@ function attack(enemy) {
   if (any) orders.push({ x: enemy.x, y: enemy.y, at: clock, color: RED });
   plan = null;
 }
-function retreat() { let any = false; for (const s of chosen()) any = orderRetreat(s) || any; if (any) { hear('retreat'); shoutOrder('back'); } if (any) say(atSea() ? '항구로 돌아갑니다. 항구에서 배를 고칩니다' : '후퇴합니다. 본부에서 인력으로 병사를 채웁니다'); plan = null; }
+function retreat() { let any = false; for (const s of chosen()) any = orderRetreat(s) || any; if (any) { hear('retreat'); shoutOrder('back'); } if (any) say(seamen() ? '항구로 돌아갑니다. 항구에서 배를 고칩니다' : '후퇴합니다. 본부에서 인력으로 병사를 채웁니다'); plan = null; }
 
 /* ---------- mouse, trackpad and touch ---------- */
 // Mouse: left picks, right orders. Touch: a squad (or its card) is dragged to where it should go; dragging bare ground moves the view.
@@ -352,7 +352,7 @@ function released(e) {
   } else if (a.kind === 'select') { const s = squadAt(at, me); pick(s ? [s] : [], e.shiftKey); }
   else if (a.kind === 'order' || (a.kind === 'touch' && !a.moved)) {
     const foe = !a.moved && (a.kind === 'touch' ? touched(at).foe : squadAt(at, 1 - me));
-    if (!chosen().length) say(a.kind === 'touch' ? (atSea() ? '배를 끌어 갈 곳에 놓으세요' : '분대를 끌어 갈 곳에 놓으세요') : atSea() ? '먼저 배를 선택하세요' : '먼저 분대를 선택하세요');
+    if (!chosen().length) say(a.kind === 'touch' ? (seamen() ? '배를 끌어 갈 곳에 놓으세요' : '분대를 끌어 갈 곳에 놓으세요') : seamen() ? '먼저 배를 선택하세요' : '먼저 분대를 선택하세요');
     else if (foe) attack(foe); else if (!a.moved && rideAt(at)) boardCar(rideAt(at)); else if (house && chosen().some(usesHouse)) siege(house); else command(to.x, to.y, a.moved ? a.face : undefined);
     if (a.kind === 'touch') setMulti(false);
   }
@@ -521,7 +521,7 @@ function refreshPanels() {
   $('pop').textContent = `${fielded(me)}/${MATCH.cap}`;
   refreshScore(); refreshStrike();
   const q = queues[me][0];
-  $('queue').textContent = q ? `${nameOf(me, q.type)} ${Math.ceil(q.left)}초${queues[me].length > 1 ? ` · 대기 ${queues[me].length - 1}` : ''}` : atSea() ? chart.beach ? '상륙 준비' : '함선 건조' : '병력 생산';
+  $('queue').textContent = q ? `${nameOf(me, q.type)} ${Math.ceil(q.left)}초${queues[me].length > 1 ? ` · 대기 ${queues[me].length - 1}` : ''}` : atSea() && !(chart.beach && me) ? chart.beach ? '상륙 준비' : '함선 건조' : '병력 생산';
   $('open').textContent = q ? `생산 ${Math.ceil(q.left)}초` : '생산';
   for (const b of $('buys').children) b.classList.toggle('no', !!whyNot(me, b.dataset.type));
   refreshHud(); // ui.js
@@ -543,7 +543,7 @@ $('go').addEventListener('click', () => {
     newBattle(level); campaign.begin(level); setStyles(watchChosen()); chooseBosses(); before.clear(); picked.clear(); fresh = false; lead = warned = 0;
     if (watchChosen()) beginWatch(); else { pick([mine()[0]]); focusOn(mine()[0]); }
   }
-  if (!battle.time && !undead() && document.body.classList.contains('touch')) say(atSea() ? '배를 끌어 갈 곳에 놓으세요' : '분대를 끌어 갈 곳에 놓으세요');
+  if (!battle.time && !undead() && document.body.classList.contains('touch')) say(seamen() ? '배를 끌어 갈 곳에 놓으세요' : '분대를 끌어 갈 곳에 놓으세요');
   $('levels').hidden = true; $('panel').hidden = true; running = true; $('go').blur();
 });
 $('help').addEventListener('click', () => { if (battle.over || !running) return; running = false; $('title').textContent = '잠시 멈춤'; $('story').textContent = battle.mission ? missionStory() : `지금 점수는 아군 ${Math.ceil(score[me])}, 적 ${Math.ceil(score[1 - me])}입니다. 적 점수를 먼저 0으로 만들거나 적 본부를 점령하면 이깁니다.${styleStory()}`; $('goal').hidden = false; $('more').open = true; $('go').textContent = '이어서 하기'; if (battle.watch) pauseWatch(); $('panel').hidden = false; $('go').focus({ preventScroll: true }); });

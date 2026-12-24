@@ -1,5 +1,5 @@
 // Commanders: each takes the field himself with a guard squad of his own and brings one call nobody else has, beside the four every side has.
-// Three lead the Allies, three the Axis. battle.boss = [name in BOSSES or null, the same for the enemy]; battle.away = [when his squad comes back, or null].
+// Six lead the Allies, six the Axis; the calls of the last three of each are in bossmore.js. battle.boss = [name in BOSSES or null, the same for the enemy]; battle.away = [when his squad comes back, or null].
 // A side without a commander (null, or no battle.boss at all: old saves, the lesson, the story, the enemy of a mission) has the four calls and no guard squad.
 // The guards take what is meant for the commander: he is the last to fall. When all are gone he comes back after GUARD.back seconds with new men, and until then his call is out of reach.
 // Rules, the computer's use and the picture are here; choosing one is in bosspick.js, the factions are in faction.js.
@@ -12,22 +12,38 @@ const BOSSES = {
     about: '원 안의 전차와 차량을 싸우는 중에도 고칩니다' },
   hart: { side: 'allies', name: '하트 준장', short: '하트', call: 'creep', arms: '장거리 소총', line: '포탄을 앞세우고 들어갑니다',
     about: '포탄이 앞으로 걸어가며 길을 엽니다' },
+  mason: { side: 'allies', name: '메이슨 대령', short: '메이슨', call: 'muster', arms: '카빈', line: '싸우는 자리에서 병사를 채웁니다',
+    about: '원 안의 보병 분대에 병사가 두 명까지 달려오고, 다친 병사도 조금 회복합니다' },
+  ashby: { side: 'allies', name: '애시비 소령', short: '애시비', call: 'focus', arms: '경기관총', line: '한곳에 화력을 모읍니다',
+    about: '원 안의 적이 11초 동안 더 크게 다치고 더 쉽게 묶입니다' },
+  burke: { side: 'allies', name: '버크 중령', short: '버크', call: 'burn', arms: '산탄총', line: '불길로 길을 끊습니다',
+    about: '긴 불길이 9초 동안 타오릅니다. 아군은 불길을 지나도 다치지 않습니다' },
   lenz: { side: 'axis', name: '렌츠 대령', short: '렌츠', call: 'rush', arms: '기관단총', line: '보병을 한꺼번에 몰아붙입니다',
     about: '원 안의 보병이 10초 동안 빨라지고 제압을 덜 받습니다' },
   vogel: { side: 'axis', name: '포겔 장군', short: '포겔', call: 'stand', arms: '자동소총', line: '한 발도 물러서지 않습니다',
     about: '원 안의 보병이 14초 동안 덜 다치고 거의 묶이지 않습니다' },
   brandt: { side: 'axis', name: '브란트 소령', short: '브란트', call: 'dive', arms: '장거리 소총', line: '급강하 폭격기로 전차를 부숩니다',
     about: '3초 만에 큰 폭탄 하나를 정확히 떨어뜨립니다' },
+  neumann: { side: 'axis', name: '노이만 대령', short: '노이만', call: 'volley', arms: '경기관총', line: '로켓을 한꺼번에 쏟아붓습니다',
+    about: '로켓 열두 발이 2초 안에 모두 떨어집니다' },
+  richter: { side: 'axis', name: '리히터 소령', short: '리히터', call: 'dread', arms: '카빈', line: '목소리로 적을 얼어붙게 합니다',
+    about: '확성기 방송이 6초 동안 원 안의 적 보병을 겁주어 제압합니다' },
+  schneider: { side: 'axis', name: '슈나이더 대령', short: '슈나이더', call: 'surge', arms: '산탄총', line: '전차를 앞세워 돌파합니다',
+    about: '원 안의 전차와 차량이 15초 동안 빨리 달리고 주포를 빨리 쏘며 덜 다칩니다' },
 };
-// the guards: men with better weapons than a rifle squad, in three kinds, one of each on both sides
+// the guards: men with better weapons than a rifle squad, in six kinds, one of each on both sides; pace: how fast they walk
 const GUARD_ARMS = {
-  '기관단총': { range: 10, near: .45, far: .15, damage: 25, fear: 1.6, every: [.9, 1.6], burst: 4, gap: .09, sound: 'smg' },
+  '기관단총': { range: 10, near: .45, far: .15, damage: 25, fear: 1.6, every: [.9, 1.6], burst: 4, gap: .09, sound: 'smg', pace: 1.12 },
   '자동소총': { range: 14, near: .39, far: .17, damage: 33, fear: 2.8, every: [1.4, 2.2], burst: 3, gap: .13, sound: 'mg' },
   '장거리 소총': { range: 16.5, near: .6, far: .38, damage: 43, fear: 2.6, every: [1.2, 2.2], burst: 1, sound: 'rifle' },
+  '카빈': { range: 13, near: .48, far: .19, damage: 30, fear: 2.2, every: [.9, 1.7], burst: 2, gap: .15, sound: 'rifle', pace: 1.06 },
+  '경기관총': { range: 15.5, near: .225, far: .105, damage: 33, fear: 3.2, every: [1.5, 2.3], burst: 5, gap: .1, sound: 'mg', pace: .94 },
+  '산탄총': { range: 9, near: .85, far: .42, damage: 54, fear: 5, every: [1.1, 1.8], burst: 1, sound: 'scatter', pace: 1.14 },
 };
 for (const [key, b] of Object.entries(BOSSES)) { // the unit type has the commander's key; it is never bought
-  WEAPONS[key] = { ...GUARD_ARMS[b.arms], kind: key };
-  UNITS[key] = { name: `${b.short} 호위대`, size: 5, manpower: 260, fuel: 0, refill: 26, time: 0, pace: b.arms === '기관단총' ? 1.12 : 1 };
+  const { pace = 1, ...arms } = GUARD_ARMS[b.arms];
+  WEAPONS[key] = { ...arms, kind: key };
+  UNITS[key] = { name: `${b.short} 호위대`, size: 5, manpower: 260, fuel: 0, refill: 26, time: 0, pace };
 }
 const isGuard = s => s.type in BOSSES;
 { // two looks a side: the commander in a peaked cap and a long coat, and his guards
@@ -35,7 +51,8 @@ const isGuard = s => s.type in BOSSES;
   TEAMS.push(
     { coat: [214, 178, 116], legs: [214, 178, 116], helmet: [186, 150, 92], pack: [104, 78, 52], skin, cap: [84, 62, 44], smg: true }, { coat: [176, 142, 80], legs: [128, 104, 72], helmet: [112, 130, 64], pack: [214, 190, 132], skin, scarf: [236, 226, 204] },
     { coat: [156, 166, 172], legs: [156, 166, 172], helmet: [128, 140, 148], pack: [58, 50, 50], skin, cap: [168, 52, 46], smg: true }, { coat: [112, 128, 134], legs: [80, 92, 106], helmet: [78, 88, 94], pack: [150, 104, 74], skin, scarf: [168, 62, 54], pot: true });
-  for (const [key, b] of Object.entries(BOSSES)) LOOKS[b.side][key] = b.side === 'allies' ? [at, at + 1] : [at + 2, at + 3];
+  const first = { allies: at, axis: at + 2 }; // where a side's two looks begin
+  for (const [key, b] of Object.entries(BOSSES)) { const k = first[b.side] ?? at; LOOKS[b.side][key] = [k, k + 1]; }
 }
 SUPPORT.drop = { manpower: 280, fuel: 30, first: 180, wait: 210, fuse: 7, fall: 4, off: 18, size: 5, high: 12, speed: 17, radius: 3 };  // fall: seconds under the parachute
 SUPPORT.rush = { manpower: 95, fuel: 0, first: 75, wait: 110, fuse: .4, lasts: 10, radius: 7, speed: 1.25, aim: 1.08, nerve: .5, calm: 30 }; // nerve: suppression taken, calm: what is left of it at the moment of the call
@@ -84,8 +101,8 @@ function standIn(o) { // from kill(): a guard throws himself in front of his com
   return mate;
 }
 const rushing = s => (s.rushed || 0) > battle.time, mending = s => (s.mended || 0) > battle.time, standing = s => (s.stood || 0) > battle.time;
-const orderPace = s => rushing(s) ? SUPPORT.rush.speed : standing(s) ? SUPPORT.stand.speed : 1, orderAim = s => rushing(s) ? SUPPORT.rush.aim : 1; // what an order from the commander changes
-const orderNerve = s => (rushing(s) ? SUPPORT.rush.nerve : 1) * (standing(s) ? SUPPORT.stand.nerve : 1) * (isGuard(s) && skilled(s.team, 'calm') ? GROWTH.calm : 1), orderHurt = s => standing(s) && s.state !== 'retreat' ? SUPPORT.stand.hurt : 1;
+const orderPace = s => rushing(s) ? SUPPORT.rush.speed : standing(s) ? SUPPORT.stand.speed : surging(s) ? SUPPORT.surge.speed : 1, orderFire = s => surging(s) ? SUPPORT.surge.fire : 1, orderAim = s => rushing(s) ? SUPPORT.rush.aim : 1; // what an order from the commander changes
+const orderNerve = s => (rushing(s) ? SUPPORT.rush.nerve : 1) * (standing(s) ? SUPPORT.stand.nerve : 1) * (marked(s) ? SUPPORT.focus.nerve : 1) * (isGuard(s) && skilled(s.team, 'calm') ? GROWTH.calm : 1), orderHurt = s => (standing(s) && s.state !== 'retreat' ? SUPPORT.stand.hurt : 1) * (marked(s) ? SUPPORT.focus.hurt : 1) * (surging(s) ? SUPPORT.surge.hurt : 1);
 
 /* ---------- the calls ---------- */
 const canRush = s => s.men.length > 0 && !armored(s) && !s.riding && s.state !== 'retreat';
@@ -122,7 +139,7 @@ Object.assign(MORE, {
   },
   dive: { // one heavy bomb on one spot, soon after the call: for a tank that stands still
     where: (t, x, y) => { const [bx, by] = BASES[1 - t]; return Math.hypot(x - bx, y - by) < SUPPORT.dive.off ? '적 본부 가까이는 폭격할 수 없습니다' : !seen[t][cellAt(x, y)] ? '아군이 보는 곳만 고를 수 있습니다' : ''; },
-    make(a) { hear('dive', a.x, a.y); if (a.team) tell('급강하 폭격기입니다. 표시에서 벗어나세요'); },
+    make(a) { hear('dive', a.x, a.y); if (a.team !== me) tell('급강하 폭격기입니다. 표시에서 벗어나세요'); },
     step(a, dt) {
       if (a.left > .4) dodgeGuns(a, dt);
       if (!a.done && a.left <= 0) { a.done = 1; shellLands(a.x, a.y, a.team, WEAPONS.diver); }
@@ -144,7 +161,7 @@ Object.assign(MORE, {
     make(a) {
       const p = SUPPORT.creep;
       a.marks = Array.from({ length: p.rows * p.each }, (_, k) => { const row = k / p.each | 0, lane = k % p.each - (p.each - 1) / 2; return [...creepAt(a, row * p.step - creepLong + (Math.random() - .5) * 1.2, lane * p.half * .72 + (Math.random() - .5) * 1.4), row * p.gap + k % p.each * .3 + Math.random() * .2]; });
-      hear('salvo'); if (a.team) { hear('siren'); tell('적 탄막이 다가옵니다. 붉은 길에서 옆으로 벗어나세요'); }
+      hear('salvo'); if (a.team !== me) { hear('siren'); tell('적 탄막이 다가옵니다. 붉은 길에서 옆으로 벗어나세요'); }
     },
     step(a, dt, was) {
       if (a.left > -SUPPORT.creep.gap * SUPPORT.creep.rows) dodgeGuns(a, dt);
@@ -180,8 +197,8 @@ function land(a) { // the parachutists come down where they were seen falling, a
 }
 function stepBosses(dt) { // at the end of stepSupport()
   for (const t of [0, 1]) if (battle.boss?.[t] && !guardOf(t)) {
-    if (battle.away[t] === null) { battle.away[t] = battle.time + backOf(t); if (!t) tell(`${bossTitle(0)}이 쓰러졌습니다. ${backOf(t)}초 뒤에 새 호위대와 돌아옵니다`); }
-    else if (battle.time >= battle.away[t]) { callGuard(t); if (!t) { hear('ready'); tell(`${bossTitle(0)}이 돌아왔습니다`); } }
+    if (battle.away[t] === null) { battle.away[t] = battle.time + backOf(t); if (t === me) tell(`${josa(bossTitle(t), '이', '가')} 쓰러졌습니다. ${backOf(t)}초 뒤에 새 호위대와 돌아옵니다`); }
+    else if (battle.time >= battle.away[t]) { callGuard(t); if (t === me) { hear('ready'); tell(`${josa(bossTitle(t), '이', '가')} 돌아왔습니다`); } }
   }
   for (const s of squads) if (mending(s)) for (const m of s.men) m.hp = Math.min(m.max, m.hp + m.max * SUPPORT.repair.heal * (s.convoy ? SUPPORT.repair.convoy : 1) * dt);
 }
@@ -194,6 +211,7 @@ function robotBoss(t, own, foes, due) { // due(kind, seconds): is it time to thi
   if (due('repair', 1.5)) robotRepair(t, own);
   if (due('creep', 2.2)) robotCreep(t, own, foes);
   if (due('drop', 3, true)) robotDrop(t, own, foes);
+  for (const kind in MORE) if (MORE[kind].robot && due(kind, MORE[kind].every)) MORE[kind].robot(t, own, foes); // bossmore.js
 }
 function robotRush(t, own, foes) { // two squads or more in a fight close by: to win it, or to get out of being held down
   const near = foes.filter(o => !o.ghost);
@@ -287,6 +305,7 @@ function diveFrame(team, yaw) { // one engine, bent wings and fixed wheels, so i
 }
 function drawBossZone(kind, a, color, left, top) { // the ground a call will reach
   const p = SUPPORT[kind];
+  if (MORE[kind].zone) { MORE[kind].zone(a, color, left, top); return; }
   if (kind !== 'creep') { ringOf(a.x, a.y, p.radius, color, left, top, 2); if (kind === 'drop') for (let k = 0; k < p.size; k++) { const q = k * 1.257 + a.yaw, r = k ? 2.6 : .3; marker(a.x + Math.cos(q) * r, a.y + Math.sin(q) * r, color, left, top); } return; }
   const put = (f, s) => { const q = project(...creepAt(a, f, s), 0), x = Math.round(q.sx) - left, y = Math.round(q.sy) - top; flat(x, y + 1, 2, 2, INK); flat(x, y, 2, 1, color); }, end = creepLong + 2, wide = p.half + 1;
   for (let f = -end; f <= end; f += .24) { put(f, wide); put(f, -wide); }
@@ -295,6 +314,7 @@ function drawBossZone(kind, a, color, left, top) { // the ground a call will rea
 }
 function drawBossCall(a, left, top) { // true when this file has drawn it
   const p = SUPPORT[a.kind], color = a.team !== me ? RED : YELLOW;
+  if (MORE[a.kind].paint) return MORE[a.kind].paint(a, color, left, top);
   if (a.kind === 'rush' || a.kind === 'repair' || a.kind === 'stand') {
     if (a.left <= 0 && (a.team === me || shownAt(a.x, a.y))) ringOf(a.x, a.y, p.radius * (STILL ? 1 : Math.min(1, -a.left * 2 + .2)), color, left, top, 2);
     return true;
@@ -334,6 +354,7 @@ function drawBossCall(a, left, top) { // true when this file has drawn it
   return true;
 }
 function drawBossMarks(s, x, y) { // left of a squad's badge: two arrows up while it storms, a shield while it stands firm, a cross while it is being repaired
+  drawMoreMarks(s, x, y); // bossmore.js
   if (rushing(s)) { const lift = STILL ? 0 : (clock * 5 | 0) % 2; flat(x - 9, y - 1, 7, 10, INK); for (const j of [0, 4]) for (const [i, k] of [[2, 0], [1, 1], [3, 1], [0, 2], [4, 2], [2, 1]]) flat(x - 8 + i, y + 1 + j + k - lift, 1, 1, YELLOW); }
   if (standing(s)) { flat(x - 11, y, 9, 10, INK); flat(x - 10, y + 1, 7, 4, WHITE); flat(x - 9, y + 5, 5, 2, WHITE); flat(x - 8, y + 7, 3, 1, WHITE); flat(x - 7, y + 8, 1, 1, WHITE); }
   if (mending(s)) { flat(x - 11, y, 9, 9, INK); flat(x - 8, y + 1, 3, 7, WHITE); flat(x - 10, y + 3, 7, 3, WHITE); }

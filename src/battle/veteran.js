@@ -24,7 +24,7 @@ todo.push('promote');
 const priceOf = type => UNITS[type].manpower + UNITS[type].fuel * VET.fuel;
 const needOf = (s, rank) => VET.need[rank] * (armsOf(s).every[0] > VET.slow ? VET.ease : 1);
 const aimOf = s => battle.aim[s.team] * VET.aim[s.rank] * orderAim(s) * skyAim;
-const paceOf = s => VET.pace[s.rank];
+const paceOf = s => VET.pace[s.rank] * orderFire(s); // boss.js
 const prize = q => (priceOf(q.type) + gearWorth(q)) * (1 + q.rank * VET.prize);
 const titled = s => s.rank ? `${VET.names[s.rank]} ${s.name}` : s.name;
 

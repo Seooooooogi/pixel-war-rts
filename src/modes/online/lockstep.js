@@ -76,7 +76,7 @@ relayOrder('orderAttack', ['own', 'squad']);
 relayOrder('orderEnter', ['own', 'house'], (s, h) => s.state !== 'retreat' && (s.inside === h || !guestOf(h)));
 relayOrder('orderSiege', ['own', 'house'], (s, h) => s.state !== 'retreat' && canSiege(s) && !wasted(h));
 relayOrder('orderRetreat', ['own']);
-relayOrder('orderShell', ['own', 'post'], s => SHIPS[s.type].guns.length > 0);
+relayOrder('orderShell', ['own', 'post'], s => SHIPS[s.type]?.guns.length > 0);
 relayOrder('orderBoard', ['own', 'own'], (s, car) => s.riding === car || canBoard(s, car));
 relayOrder('orderUnload', ['own'], car => !!riderOf(car));
 relayOrder('orderDig', ['own', 'word', 'spot', 'spot', 'turn', 'flag'], s => s.state !== 'retreat' && digs(s));

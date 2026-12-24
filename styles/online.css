@@ -15,3 +15,4 @@
 @media(max-width:900px),(pointer:coarse) and (max-height:500px){[data-page=setup] #levels>:is(#duel,#duelkind){order:1;margin:0 0 16px}} /* the invitation comes before the maps */
 #duelmap{width:min(100%,260px);image-rendering:pixelated}#duelmap[hidden]{display:none} /* mapsend.js */
 .duel-land #maps .own{order:-1} /* in the room the drawn maps come first */
+body:not(.duelpage.duelin.duel-naval.duelbeach) #panel #landside,.duelguest #panel #landside{display:none!important} /* beachduel.js */

@@ -50,7 +50,7 @@ function coversCell(w, room, each) { // calls each(cell) until it says true; the
 }
 function whyNotDig(t, kind) { // what stands in the way of the order itself
   const f = FORT[kind];
-  return battle.lesson ? '안내 판에서는 지을 수 없습니다' : laid(t, kind) >= worksMost(kind) ? `${josa(f.name, '은', '는')} ${worksMost(kind)}개까지 둘 수 있습니다` : stock[t].manpower < f.manpower ? '인력이 모자랍니다' : stock[t].fuel < f.fuel ? '연료가 모자랍니다' : '';
+  return battle.lesson && battle.teaches !== 'dig' ? '안내 판에서는 지을 수 없습니다' : laid(t, kind) >= worksMost(kind) ? `${josa(f.name, '은', '는')} ${worksMost(kind)}개까지 둘 수 있습니다` : stock[t].manpower < f.manpower ? '인력이 모자랍니다' : stock[t].fuel < f.fuel ? '연료가 모자랍니다' : '';
 }
 function whyNotSite(w) {
   if (w.kind === 'charge') return whyNotCharge(w); // indoor.js
