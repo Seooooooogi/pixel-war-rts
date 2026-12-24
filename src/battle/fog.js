@@ -144,31 +144,11 @@ const shadeTable = shades => shades.forEach((m, n) => m.forEach((k, ch) => { for
 shadeTable(SHADES);
 const dimmed = (c, n) => (0xff000000 | DIM[n * 768 + (c & 255)] | DIM[n * 768 + 256 + (c >> 8 & 255)] | DIM[n * 768 + 512 + (c >> 16 & 255)]) >>> 0;
 let fogDrawn = 0;
-function drawFog(left, top) { // each pixel is dimmed by the spot it really stands on, so roofs go with their walls
+function stepLight() { // the light of every spot comes and goes softly; for ground.js
   const k = Math.min(1, Math.max(0, clock - fogDrawn) * 7); fogDrawn = clock;
   const open = allSeen();
   for (let c = 0; c < NAV * NAV; c++) { light[c] += ((open ? 4 : lightGoal[c]) - light[c]) * k; step16[c] = light[c] * 16 + .5; }
   skyLight();
-  const full = skyGraded ? 255 : 64, most = skyGraded ? 4608 : 2304; // at night and in rain even ground in sight is shaded, and in most other weather
-  const near = COS / R2 / CELL, wide = 1 / S / R2 / CELL, r = DIM, pix = view, deep = vz, cols = VW, high = VH, lights = step16; // at hand, as this goes over every pixel
-  for (let iy = 0; iy < high; iy++) {
-    // the screen position and depth of a pixel give back its spot on the ground, in cells; two neighbours share one answer
-    const a = (iy + top + .5 - MAP_OY) / S * SIN / R2 / CELL - NAV0 / CELL, row = ((iy + top) & 3) * 4, end = iy * cols + cols;
-    const b0 = BAYER16[row + (left & 3)], b1 = BAYER16[row + (left + 1 & 3)], b2 = BAYER16[row + (left + 2 & 3)], b3 = BAYER16[row + (left + 3 & 3)];
-    let u = (left + 1 - MAP_OX) * wide, odd = false;
-    for (let i = iy * cols; i < end; i += 2, u += 2 * wide, odd = !odd) {
-      let d = deep[i];
-      if (d < -1e8 && (i + 1 >= end || (d = deep[i + 1]) < -1e8)) continue; // the paper around the map
-      const v = a + d * near, cx = v + u | 0, cy = v - u | 0;
-      if (cx < 0 || cy < 0 || cx >= NAV || cy >= NAV) continue;
-      const lit = lights[cy * NAV + cx];
-      if (lit >= full) continue;
-      let n = (lit + (odd ? b2 : b0) >> 4) * 768;
-      if (n <= most && deep[i] >= -1e8) { const c = pix[i]; pix[i] = 0xff000000 | r[n + (c & 255)] | r[n + 256 + (c >> 8 & 255)] | r[n + 512 + (c >> 16 & 255)]; }
-      n = (lit + (odd ? b3 : b1) >> 4) * 768;
-      if (i + 1 < end && n <= most && deep[i + 1] >= -1e8) { const c = pix[i + 1]; pix[i + 1] = 0xff000000 | r[n + (c & 255)] | r[n + 256 + (c >> 8 & 255)] | r[n + 512 + (c >> 16 & 255)]; }
-    }
-  }
 }
 let miniCells = null, miniFog;
 function fogMini() { // the small map with the same shade over it

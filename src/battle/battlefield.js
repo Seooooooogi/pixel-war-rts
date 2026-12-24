@@ -353,9 +353,8 @@ function pictureOf(t, stage = t.stage) { // draw one stage on the spare buffers 
   useTarget(field);
   return t.stages[stage] = { i: Int32Array.from(i), c: Uint32Array.from(c), d: Float32Array.from(d), s: Int32Array.from(s), cells: recording };
 }
-let groundAge = 0; // see drawGround() in main.js
 function compose(x0 = 0, y0 = 0, x1 = MAP_W, y1 = MAP_H) { // put one rectangle of the picture together
-  groundAge++;
+  soilGround(x0, y0, x1, y1); // ground.js
   useTarget(field);
   for (let y = y0; y < y1; y++) { const a = y * W + x0, b = y * W + x1; pix.set(map.floor.subarray(a, b), a); zb.set(groundZ.subarray(a, b), a); shadowMask.fill(0, a, b); map.owner.fill(0, a, b); }
   const inside = n => { const x = n % W; return x >= x0 && x < x1 && n >= y0 * W && n < y1 * W; };

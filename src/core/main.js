@@ -31,15 +31,16 @@ function fit() {
 }
 const camLeft = () => clamp(Math.round(cam.x - VW / 2), 0, MAP_W - VW), camTop = () => clamp(Math.round(cam.y - VH / 2), 0, MAP_H - VH);
 
-function shadeAt(i, r, g, b) { const c = view[i]; view[i] = rgb((c & 255) * r, (c >> 8 & 255) * g, (c >> 16 & 255) * b); }
+function shadeAt(i, r, g, b, j) { const c = bareAt(i, j); view[i] = rgb((c & 255) * r, (c >> 8 & 255) * g, (c >> 16 & 255) * b); }
 function drawShadow(f, sx, sy, left, top) {
   for (let k = 0; k < f.sn; k++) {
     const x = sx + f.sx[k], y = sy + f.sy[k];
     if (x < 0 || y < 0 || x >= VW || y >= VH) continue;
     const i = y * VW + x;
-    if (stamp[i] || !map.flags[(y + top) * MAP_W + x + left]) continue;
+    const j = (y + top) * MAP_W + x + left;
+    if (stamp[i] || !map.flags[j] || underTree(j)) continue; // ground.js
     stamp[i] = 1;
-    if (f.s[k] === 1) shadeAt(i, .54, .52, .72); else shadeAt(i, .36, .34, .56);
+    if (f.s[k] === 1) shadeAt(i, .54, .52, .72, j); else shadeAt(i, .36, .34, .56, j);
   }
 }
 function drawBody(f, sx, sy, depth) {
@@ -60,27 +61,22 @@ function packBlades() {
   for (let k = 0; k < at[n]; k++) { blades.litGust[k] = glinting(blades.lit[k], 5); blades.dimGust[k] = glinting(blades.dim[k], 5); }
 }
 const bladeLean = new Int8Array(3 * 64 * 8); // for each strength of wind and phase, how far the k-th pixel of a blade leans over
-function drawBlades(left, top, tick) {
-  if (blades?.of !== map.tufts) packBlades();
+function paintBlades(pix, t, x0, y0, x1, y1) { // onto a picture as large as the map; for ground.js, which sets bladeLean
   const { x: xs, y: ys, phase, at } = blades, { kinds, covered, shade } = map;
-  for (let p = 0; p < 64; p++) {
-    const q = p / 64 * 6.2832, gust = STILL ? 0 : Math.fround((Math.sin(tick * .8 + q) + .5 * Math.sin(tick * 2.1 + q * 2)) * .95 / 3);
-    for (let b = 0; b < 3; b++) for (let k = 1; k < 8; k++) bladeLean[(b * 64 + p) * 8 + k] = Math.round((gust + b * .3) * k);
-  }
-  const rows = map.tufts.rows, end = rows[Math.min(MAP_H, top + VH + 4)], wind = gustNow(), bands = scene ? scene.bands : null; // ambient.js
-  for (let n = rows[top]; n < end; n++) {
-    const ix = xs[n], x0 = ix - left;
-    if (x0 < 1 || x0 >= VW - 1) continue;
+  const rows = map.tufts.rows, end = rows[Math.min(MAP_H, y1 + 8)], wind = gustNow(t), bands = scene ? scene.bands : null; // ambient.js
+  for (let n = rows[y0]; n < end; n++) {
+    const ix = xs[n];
+    if (ix < x0 - 8 || ix >= x1 + 8) continue;
     const iy = ys[n], root = iy * MAP_W + ix;
     if (covered[root]) continue;
     const blown = bands ? GUSTS[bands[n] - wind & 255] : 0, lean = (blown * 64 + phase[n]) * 8, from = at[n], h = at[n + 1] - from;
     const colors = shade[root] ? blown > 1 ? blades.dimGust : blades.dim : blown > 1 ? blades.litGust : blades.lit;
     for (let k = 1; k <= h; k++) {
-      const x = x0 + bladeLean[lean + k], y = iy - top - k;
-      if (y < 0 || y >= VH || x < 0 || x >= VW) continue;
-      const j = (y + top) * MAP_W + x + left, kind = kinds[j];
+      const x = ix + bladeLean[lean + k], y = iy - k;
+      if (y < y0 || y >= y1 || x < x0 || x >= x1) continue;
+      const j = y * MAP_W + x, kind = kinds[j];
       if (kind !== KIND_GRASS && kind !== KIND_WHEAT && kind !== KIND_NONE || covered[j]) continue;
-      view[y * VW + x] = colors[from + k - 1];
+      pix[j] = colors[from + k - 1];
     }
   }
 }
@@ -170,29 +166,10 @@ function healGround() { // before a match: rebuild the houses and grow everythin
   for (const t of things) { t.stage = 0; t.shaken = undefined; if (t.hp !== undefined) t.hp = t.full; if (t.tree) t.tree.down = false; }
   compose(); mapCells(); prepareNav();
 }
-// The ground with its water and grass moves only a dozen times a second, so while the view stands still the last picture of it serves again.
-// It depends on nothing but what is in `now` below; compose() counts groundAge up whenever the map itself is drawn anew.
-let groundKept = null, groundKey = [], birdsOver = false;
-function drawGround(left, top, tick) {
-  if (scene?.map !== map) readScene(); // ambient.js
-  birdsOver = false; flock(() => { birdsOver = true; }); // their shadows lie under the grass, so everything is drawn while they pass
-  const now = [map, map.tufts, scene, groundAge, left, top, VW, VH, tick, beatClock(), gustNow()], same = n => now.every((v, k) => k >= n || v === groundKey[k]);
-  if (!birdsOver && groundKept?.length === view.length && same(now.length)) { view.set(groundKept); drawRings(left, top); return; }
-  const still = same(8);
-  groundKey = now;
-  for (let y = 0; y < VH; y++) { const from = (y + top) * MAP_W + left; view.set(map.pix.subarray(from, from + VW), y * VW); }
-  drawWaters(left, top);
-  if (birdsOver || !still) { groundKept = null; drawRings(left, top); drawFlockShade(left, top); drawBlades(left, top, tick); return; }
-  drawBlades(left, top, tick);
-  groundSpare = groundKept = groundSpare?.length === view.length ? groundSpare : new Uint32Array(view.length);
-  groundKept.set(view); drawRings(left, top);
-}
-let groundSpare = null; // the same memory again and again
 function draw() {
   const [jx, jy] = shaking(), left = clamp(camLeft() + jx, 0, MAP_W - VW), top = clamp(camTop() + jy, 0, MAP_H - VH);
-  for (let y = 0; y < VH; y++) { const from = (y + top) * MAP_W + left; vz.set(map.zb.subarray(from, from + VW), y * VW); }
   stamp.fill(0);
-  drawGround(left, top, Math.floor(clock * 8) / 8);
+  drawGround(left, top); // ground.js
   drawTerrain(left, top);
   drawGroundSigns(left, top);
   drawForts(left, top);
@@ -228,13 +205,6 @@ function draw() {
     seen++; on.push(f, sx, sy, p.d); if (!depthAt(m.x, m.y)) drawShadow(f, sx, sy, left, top); // a trench is in shade already
   }
   for (let k = 0; k < on.length; k += 4) drawBody(on[k], on[k + 1], on[k + 2], on[k + 3]);
-  const beat = STILL ? 0 : Math.floor(clock * 8);
-  for (const t of TREES) {
-    if (t.down) continue;
-    const p = project(t.x, t.y, 0), sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top;
-    if (sx < -50 || sy < 0 || sx > VW + 50 || sy > VH + 90) continue;
-    drawBody(treeKinds[t.kind].frames[(beat + t.phase) % TREE_FRAMES], sx, sy, p.d);
-  }
   for (const k of wrecks) if (shownAt(k.x, k.y)) smoke(k, left, top);
   drawOilSmoke(left, top);
   drawSeaFire(left, top);

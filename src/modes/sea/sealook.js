@@ -315,7 +315,7 @@ function drawSea(left, top) { // before the ships
     drawBody(seaView('shore', f.hp <= 0 ? 2 : own === NONE ? 0 : flagOf(own), f.yaw), Math.round(p.sx) - left, Math.round(p.sy) - top, p.d + .1);
   }
 }
-function flatWater(x, y, c) { if (x < 0 || y < 0 || x >= VW || y >= VH) return; const i = (y + top0) * MAP_W + x + left0; if (map.kinds[i] === KIND_WATER && !map.covered[i]) view[y * VW + x] = c; }
+function flatWater(x, y, c) { if (x < 0 || y < 0 || x >= VW || y >= VH) return; const i = (y + top0) * MAP_W + x + left0; if (map.kinds[i] === KIND_WATER && !map.covered[i] && !underTree(i)) view[y * VW + x] = c; }
 function plume(x, y, z, thick, flame, seed, left, top) { // smoke from a fire or a funnel
   const g = project(x, y, z), n = Math.round((flame ? 42 : 14) * thick), high = flame ? 40 : 20;
   for (let k = 0; k < n; k++) {
@@ -371,12 +371,19 @@ function bankPicture(k) {
   }
   return BANKS[k] = { w, h, a };
 }
+const bankMix = [null, null]; // by day, by night: for each thickness and colour, how it looks through the fog
+function mixOf(night) {
+  const pale = night ? [104, 112, 142] : [214, 222, 222], t = new Uint8Array(5 * 768);
+  for (let v = 0; v < 5; v++) for (let c = 0; c < 3; c++) for (let q = 0; q < 256; q++) t[v * 768 + c * 256 + q] = lerp(q, pale[c], v * .15);
+  return bankMix[night] = t;
+}
 function drawFogBank(c, left, top) { // from drawSmoke() in support.js; the sea and the ships still show faintly through it
-  const { w, h, a } = bankPicture(c.k), p = project(c.x, c.y, .6), k = c.r / 5.2, x0 = Math.round(p.sx - w / 2 * k) - left, y0 = Math.round(p.sy - h / 2 * k) - top, W1 = Math.round(w * k), H1 = Math.round(h * k), pale = battle.sky?.night ? [104, 112, 142] : [214, 222, 222];
-  for (let y = Math.max(0, -y0); y < H1 && y + y0 < VH; y++) for (let x = Math.max(0, -x0); x < W1 && x + x0 < VW; x++) {
-    const v = a[(y / k | 0) * w + (x / k | 0)]; if (!v) continue;
+  const { w, h, a } = bankPicture(c.k), p = project(c.x, c.y, .6), k = c.r / 5.2, x0 = Math.round(p.sx - w / 2 * k) - left, y0 = Math.round(p.sy - h / 2 * k) - top, W1 = Math.round(w * k), H1 = Math.round(h * k), night = battle.sky?.night ? 1 : 0, mix = bankMix[night] || mixOf(night);
+  const cols = Int32Array.from({ length: Math.max(0, W1) }, (_, x) => x / k | 0);
+  for (let y = Math.max(0, -y0); y < H1 && y + y0 < VH; y++) for (let x = Math.max(0, -x0), row = (y / k | 0) * w; x < W1 && x + x0 < VW; x++) {
+    const v = a[row + cols[x]]; if (!v) continue;
     const i = (y + y0) * VW + x + x0; if (vz[i] < -1e8) continue;
-    const q = view[i], s = v * .15; view[i] = rgb(lerp(q & 255, pale[0], s), lerp(q >> 8 & 255, pale[1], s), lerp(q >> 16 & 255, pale[2], s));
+    const q = view[i], n = v * 768; view[i] = 0xff000000 | mix[n + (q & 255)] | mix[n + 256 + (q >> 8 & 255)] << 8 | mix[n + 512 + (q >> 16 & 255)] << 16;
   }
 }
 

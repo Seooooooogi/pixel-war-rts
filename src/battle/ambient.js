@@ -8,7 +8,6 @@
 // Without flow() all open water stands. Water is KIND_WATER on a map where wet() is true somewhere; otherwise it is ice.
 'use strict';
 const AMBIENT = {
-  beat: 12,          // steps a second in which water and wind move
   run: 17,           // pixels a second for a current of 1
   gust: 52,          // pixels a second at which a gust crosses the fields
   leaves: { few: 90, many: 520 }, ribbons: { snow: 130, sand: 120 }, powder: 26, glitter: 260,
@@ -95,37 +94,31 @@ function findChimneys() { // house() puts one near the upper left end of the roo
   }
   return out;
 }
-const beatClock = () => STILL ? 0 : Math.floor(clock * AMBIENT.beat) / AMBIENT.beat;
 
 /* ---------- on the ground: water, then the shadows of birds ---------- */
 const lapAt = new Float64Array(256); // how far up the bank the small waves reach, for each part of the swell
 const firstFrom = (list, from, to, least) => { while (from < to) { const mid = from + to >> 1; if (list[mid] < least) from = mid + 1; else to = mid; } return from; }; // in a sorted list
-function drawWaters(left, top) {
-  if (scene?.map !== map) readScene();
-  if (scene.open) {
-    const { at, lane, phase, shore, wake, swell, rows } = scene.water, t = beatClock(), lap = t * 1.5, roll = t * 13 | 0;
-    for (let n = 0; n < LANES; n++) laneAt[n] = Math.floor(t * lanePace[n]);
-    for (let s = 0; s < 256; s++) lapAt[s] = 2.6 + 2 * Math.sin(lap + s * .0491);
-    const pix = view, wide = VW, { covered, shade } = map;
-    for (let iy = top; iy < top + VH; iy++) for (let k = firstFrom(at, rows[iy], rows[iy + 1], iy * MAP_W + left), end = rows[iy + 1], past = iy * MAP_W + left + wide, shift = (iy - top) * wide - iy * MAP_W - left; k < end; k++) {
-      const i = at[k];
-      if (i >= past) break;
-      if (covered[i]) continue;
-      const n = lane[k], spot = n * 256 + (phase[k] - laneAt[n] & 255), near = shore[k];
-      let v = laneMarks[spot];
-      if (n < 64) {
-        if (laneGrain[spot] < wake[k]) v = 3;
-        else if (near < 3 && laneGrain[spot] < 80) v = near < 2 ? 3 : 2;
-      } else {
-        const crest = SWELL[swell[k] - roll & 255];
-        v = v === 4 ? (crest ? 0 : 4) : crest === 2 ? v : crest && v ? 1 : 0;
-        if (near < 6) { const reach = lapAt[swell[k]]; if (near <= reach && near > reach - 1.3) v = near < 3 ? 3 : 2; } // small waves lap at the bank
-      }
-      if (!v) continue;
-      if (v === 3 && shade[i]) v = 2;
-      const c = pix[i + shift];
-      pix[i + shift] = 0xff000000 | GLINT[v * 768 + (c & 255)] | GLINT[v * 768 + 256 + (c >> 8 & 255)] | GLINT[v * 768 + 512 + (c >> 16 & 255)];
+function paintWater(pix, t, x0, y0, x1, y1) { // onto a picture as large as the map; for ground.js, which sets laneAt and lapAt
+  const { at, lane, phase, shore, wake, swell, rows } = scene.water, roll = t * 13 | 0;
+  const { covered, shade } = map;
+  for (let iy = y0; iy < y1; iy++) for (let k = firstFrom(at, rows[iy], rows[iy + 1], iy * MAP_W + x0), end = rows[iy + 1], past = iy * MAP_W + x1; k < end; k++) {
+    const i = at[k];
+    if (i >= past) break;
+    if (covered[i]) continue;
+    const n = lane[k], spot = n * 256 + (phase[k] - laneAt[n] & 255), near = shore[k];
+    let v = laneMarks[spot];
+    if (n < 64) {
+      if (laneGrain[spot] < wake[k]) v = 3;
+      else if (near < 3 && laneGrain[spot] < 80) v = near < 2 ? 3 : 2;
+    } else {
+      const crest = SWELL[swell[k] - roll & 255];
+      v = v === 4 ? (crest ? 0 : 4) : crest === 2 ? v : crest && v ? 1 : 0;
+      if (near < 6) { const reach = lapAt[swell[k]]; if (near <= reach && near > reach - 1.3) v = near < 3 ? 3 : 2; } // small waves lap at the bank
     }
+    if (!v) continue;
+    if (v === 3 && shade[i]) v = 2;
+    const c = pix[i];
+    pix[i] = 0xff000000 | GLINT[v * 768 + (c & 255)] | GLINT[v * 768 + 256 + (c >> 8 & 255)] | GLINT[v * 768 + 512 + (c >> 16 & 255)];
   }
 }
 function drawRings(left, top) { // on the water, after drawWaters()
@@ -134,12 +127,12 @@ function drawRings(left, top) { // on the water, after drawWaters()
   wading(left, top);
 }
 function drawFlockShade(left, top) {
-  flock((x, y, high) => { for (let j = 0; j < 2; j++) for (let i = -3; i < 4 - j; i++) { const sx = Math.round(x + high * .7) + i - left, sy = Math.round(y) + j - top; if (sx >= 0 && sy >= 0 && sx < VW && sy < VH && map.flags[(sy + top) * MAP_W + sx + left]) shadeAt(sy * VW + sx, .62, .6, .76); } });
+  flock((x, y, high) => { for (let j = 0; j < 2; j++) for (let i = -3; i < 4 - j; i++) { const sx = Math.round(x + high * .7) + i - left, sy = Math.round(y) + j - top; if (sx >= 0 && sy >= 0 && sx < VW && sy < VH && map.flags[(sy + top) * MAP_W + sx + left] && !underTree((sy + top) * MAP_W + sx + left) && (bareAt(sy * VW + sx) === map.pix[(sy + top) * MAP_W + sx + left] || map.kinds[(sy + top) * MAP_W + sx + left] === KIND_WATER)) shadeAt(sy * VW + sx, .62, .6, .76); } });
 }
 function onWater(x, y, left, top, v) { // one pixel, only where open water shows
   if (x < 0 || y < 0 || x >= VW || y >= VH) return;
   const i = (y + top) * MAP_W + x + left;
-  if (map.kinds[i] === KIND_WATER && !map.covered[i]) view[y * VW + x] = glinting(view[y * VW + x], v);
+  if (map.kinds[i] === KIND_WATER && !map.covered[i] && !underTree(i)) view[y * VW + x] = glinting(bareAt(y * VW + x), v); // ground.js
 }
 const WET_SKY = ['rain', 'storm'], FULL_SKY = ['blizzard', 'sand']; // kinds of weather in weather.js: drops on the water; so much in the air already that nothing is added
 function rainRings(left, top) {
@@ -163,7 +156,7 @@ function wading(left, top) { // rings round whoever stands in a ford
 }
 
 /* ---------- wind over grass and wheat: drawBlades() asks for each tuft ---------- */
-const gustNow = () => STILL ? 0 : Math.floor(beatClock() * AMBIENT.gust * .55 * breeze());
+const gustNow = t => STILL ? 0 : Math.floor(t * AMBIENT.gust * .55 * breeze()); // for paintBlades() in main.js
 const gustOn = (n, now) => scene ? GUSTS[scene.bands[n] - now & 255] : 0; // 0 calm, 1 the edge of a gust, 2 in it
 
 /* ---------- in the air, before the fog is laid over everything ---------- */

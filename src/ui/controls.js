@@ -17,9 +17,10 @@ function hidden(x, y, left, top) { // a pixel of the view that a standing buildi
   const t = x >= 0 && y >= 0 && x < VW && y < VH && map.owner[(y + top) * MAP_W + x + left];
   return !!t && things[t - 1]?.hp > 0;
 }
-function ringDot(x, y, color, left, top) { // like groundDot, and still to be seen, thinner, on a building that stands in front
-  const p = project(x, y, 0), sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top;
-  if (hidden(sx, sy, left, top) && p.d + .5 <= vz[sy * VW + sx]) flat(sx, sy, 2, 1, color); else groundDot(x, y, color, left, top);
+const ringDot = (x, y, color, left, top) => ringSpot(project(x, y, 0), color, left, top);
+function ringSpot(p, color, left, top) { // like groundDot, and still to be seen, thinner, on a building that stands in front
+  const sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top;
+  if (hidden(sx, sy, left, top) && p.d + .5 <= vz[sy * VW + sx]) flat(sx, sy, 2, 1, color); else for (const i of [0, 1]) { dot(sx + i, sy + 1, p.d + .5, INK); dot(sx + i, sy, p.d + .5, color); }
 }
 function marker(x, y, color, left, top) { // a small diamond with a dark edge
   const p = project(x, y, 0), sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top;
@@ -40,20 +41,28 @@ function drawGroundSigns(left, top) {
   drawMissionGround(left, top);
   drawSquadSigns(left, top);
 }
+const signSpots = new WeakMap(); // for a list of borders or a point: where its signs are on the map
+function spotsOf(of, key, make) {
+  let s = signSpots.get(of);
+  if (!s || s.key !== key || s.map !== map || s.lifted !== lifted) signSpots.set(of, s = { key, map, lifted, list: make() });
+  return s.list;
+}
 function drawFlagSigns(left, top) {
-  for (const [x, y, a, b] of borders) { // sector borders, in the colour of whoever holds one side
-    const i = POINTS[a].owner, j = POINTS[b].owner;
+  const lines = spotsOf(borders, borders.length, () => borders.map(([x, y]) => project(x, y, 0)));
+  for (let n = 0; n < borders.length; n++) { // sector borders, in the colour of whoever holds one side
+    const a = borders[n][2], b = borders[n][3], i = POINTS[a].owner, j = POINTS[b].owner;
     if (i === j && i !== NONE) continue;
-    const p = project(x, y, 0);
+    const p = lines[n];
     dot(p.sx - left, p.sy - top, p.d + .4, FLAG[i !== NONE ? i : j]);
   }
   for (const pt of POINTS) { // capture rings: the filled part is how far the flag has come
     if (pt.kind === 'base') continue;
     const by = pt.owner === NONE ? pt.by : pt.owner, shift = pt.fight && (clock * 4 | 0) % 2;
-    for (let a = 0; a < 6.283; a += .035) {
-      const done = a / 6.283 < pt.hold && by !== NONE, r = MATCH.radius;
+    const ring = spotsOf(pt, pt.x + pt.y * 1e4 + MATCH.radius * 1e8, () => { const r = MATCH.radius, list = []; for (let a = 0; a < 6.283; a += .035) list.push(project(pt.x + Math.cos(a - 2.3) * r, pt.y + Math.sin(a - 2.3) * r, 0)); return list; });
+    for (let a = 0, n = 0; a < 6.283; a += .035, n++) {
+      const done = a / 6.283 < pt.hold && by !== NONE;
       if (!done && (a / .105 | 0) % 2) continue;
-      ringDot(pt.x + Math.cos(a - 2.3) * r, pt.y + Math.sin(a - 2.3) * r, shift ? RED : done ? FLAG[by] : WHITE, left, top);
+      ringSpot(ring[n], shift ? RED : done ? FLAG[by] : WHITE, left, top);
     }
   }
   drawBaseRings(left, top);
