@@ -17,6 +17,7 @@ const STAGES = [
   { id: 'armour', map: 7, mission: 'armour', aim: .88, pay: .6, hard: [1.08, 1.2], brief: '이 벌판에서는 차량이 싸고 연료가 넉넉합니다. 전차를 두세 대씩 묶어 움직이세요.' },
   { id: 'hostages', map: 8, mission: 'hostages', aim: .95, pay: .85, hard: [.95, .85], brief: '방 옆 복도에서 벽에 폭약을 붙이세요. 터지는 순간 방 안의 적이 제압되고, 인질은 다치지 않습니다.' },
   { id: 'sweep', map: 'sweep', mission: 'sweep', aim: 1, pay: 1, brief: '문마다 기관총이 기다립니다. 한 분대가 문을 겨누는 동안 다른 분대가 옆 벽을 뚫고 들어가세요.' },
+  { id: 'jump', map: 10, mission: 'jump', aim: .85, pay: .8, hard: [1.05, 1.06], brief: '내리자마자 흩어진 적부터 치고 대공포로 가세요. 본부의 분대는 다리 쪽에서 적의 눈을 끌어 주세요.' },
 ];
 const stageMap = s => HOUSES[s.map] || MAPS[s.map];
 const campaign = (() => {

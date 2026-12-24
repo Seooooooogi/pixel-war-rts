@@ -5,7 +5,7 @@
 const SIDES = [Math.PI / 2, 0, -Math.PI / 2, Math.PI]; // the way each side of a house looks
 const INSIDE = 4; // the cover level of a man at a window, one better than heavy cover
 WEAPONS.flush = { reach: 4.8, wait: 6.5, flight: .7, high: 2, blast: 1.5, soft: 75, pierce: 0, wreck: 14, fear: 50, size: .5 };
-const canEnter = s => s.type === 'rifle' || s.type === 'mg' || s.type === 'assault' || s.type === 'sniper' || s.type === 'rocket' || isGuard(s);
+const canEnter = s => s.type === 'rifle' || s.type === 'mg' || s.type === 'assault' || s.type === 'sniper' || s.type === 'rocket' || s.type === 'para' || isGuard(s);
 const guestOf = house => squads.find(s => s.inside === house && s.men.length);
 const coverOf = (m, ax, ay) => m.squad.inside ? INSIDE : coverFrom(m.x, m.y, ax, ay);
 const gapTo = (house, x, y) => { const [x0, y0, x1, y1] = house.rect; return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)); };

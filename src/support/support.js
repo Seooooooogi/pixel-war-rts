@@ -30,12 +30,12 @@ const CALLS = {
   smoke: { name: '연막탄', key: 'KeyN', letter: 'N', price: SUPPORT.smoke, turns: true, hint: '연막을 칠 곳', done: () => '연막탄이 날아갑니다' },
   scout: { name: '정찰기', key: 'KeyJ', letter: 'J', price: SUPPORT.scout, hint: '정찰할 곳', done: () => `정찰기가 ${SUPPORT.scout.fuse}초 뒤에 도착합니다` },
 };
-const callWait = (t, kind) => kind === 'air' ? airWait(t) : Math.max(0, (support().ready[kind]?.[t] ?? 0) - battle.time, MORE[kind] ? guardWait(t) : 0); // boss.js: his own call has to wait for him
+const callWait = (t, kind) => kind === 'air' ? airWait(t) : Math.max(0, (support().ready[kind]?.[t] ?? 0) - battle.time, MORE[kind] && !MORE[kind].common ? guardWait(t) : 0); // boss.js: his own call has to wait for him
 function whyNoCall(t, kind) {
   if (!callsOf(t).includes(kind)) return `${CALLS[kind].name}: 이 지휘관은 부를 수 없습니다`;
   if (kind === 'air') return whyNoStrike(t);
   const p = callTerms(t, kind), wait = callWait(t, kind);
-  return battle.lesson && battle.teaches !== 'calls' ? '안내 판에서는 지원을 부를 수 없습니다' : MORE[kind] && guardWait(t) ? `${josa(bossTitle(t), '이', '가')} ${Math.ceil(guardWait(t))}초 뒤에 돌아옵니다` : wait > 0 ? `${CALLS[kind].name}: ${Math.ceil(wait)}초 뒤에 준비됩니다` : stock[t].manpower < p.manpower ? '인력이 모자랍니다' : stock[t].fuel < p.fuel ? '연료가 모자랍니다' : MORE[kind]?.not?.(t) || '';
+  return battle.lesson && battle.teaches !== 'calls' ? '안내 판에서는 지원을 부를 수 없습니다' : MORE[kind] && !MORE[kind].common && guardWait(t) ? `${josa(bossTitle(t), '이', '가')} ${Math.ceil(guardWait(t))}초 뒤에 돌아옵니다` : wait > 0 ? `${CALLS[kind].name}: ${Math.ceil(wait)}초 뒤에 준비됩니다` : stock[t].manpower < p.manpower ? '인력이 모자랍니다' : stock[t].fuel < p.fuel ? '연료가 모자랍니다' : MORE[kind]?.not?.(t) || '';
 }
 function whyNotHere(t, kind, x, y) {
   if (kind === 'air') return whyNotThere(t, x, y);

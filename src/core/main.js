@@ -19,7 +19,8 @@ function fit() {
   // zoomed out, the map may be narrower or lower than the screen, until its longer side fits
   zoomEnds = [Math.min(least, Math.max(1, Math.ceil(Math.min(w / MAP_W, h / MAP_H)))) - usual, Math.max(2, Math.ceil(usual * .8))];
   zoom = clamp(zoom, ...zoomEnds); scale = usual + zoom;
-  VW = Math.min(MAP_W, Math.ceil(w / scale)); VH = Math.min(MAP_H, Math.ceil(h / scale));
+  const spare = !forging && document.body.classList.contains('atmenu') ? 1 : 0; // one more behind the edge, for the gliding view of demo.js
+  VW = Math.min(MAP_W, Math.ceil(w / scale) + spare); VH = Math.min(MAP_H, Math.ceil(h / scale) + spare);
   canvas.width = VW; canvas.height = VH;
   padX = Math.max(0, w - VW * scale) / 2 / dpr; padY = Math.max(0, h - VH * scale) / 2 / dpr; canvas.style.padding = `${padY}px ${padX}px`;
   canvas.style.width = VW * scale / dpr + padX * 2 + 'px'; canvas.style.height = VH * scale / dpr + padY * 2 + 'px'; canvas.style.top = top + 'px';

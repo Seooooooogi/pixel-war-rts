@@ -9,8 +9,8 @@ const saga = (() => {
   let tale = 'home', saved, next = null, open = -1, asking = false; // tale: the story whose progress is in `saved`
   try { const t = localStorage.getItem(CHOICE); if (SAGAS[t]) tale = t; } catch { /* private window: the first */ }
   function older(t, v) { // progress kept before chapters were added between the first eight: the next is the one after the last that was won, unless the one after that had been begun
-    const list = SAGAS[t].chapters, put = part => Object.fromEntries(Object.entries(part || {}).map(([k, x]) => [placeNow(SAGAS[t], +k), x])), begun = v.starts?.[v.at];
-    v.at = begun || !v.at ? placeNow(SAGAS[t], v.at) : placeNow(SAGAS[t], v.at - 1) + 1; v.starts = put(v.starts); v.marks = put(v.marks); if (v.after !== null && v.after !== undefined) v.after = placeNow(SAGAS[t], v.after);
+    const list = SAGAS[t].chapters, from = v.order || 1, put = part => Object.fromEntries(Object.entries(part || {}).map(([k, x]) => [placeNow(SAGAS[t], +k, from), x])), begun = v.starts?.[v.at];
+    v.at = begun || !v.at ? placeNow(SAGAS[t], v.at, from) : placeNow(SAGAS[t], v.at - 1, from) + 1; v.starts = put(v.starts); v.marks = put(v.marks); if (v.after !== null && v.after !== undefined) v.after = placeNow(SAGAS[t], v.after, from);
     renumber(SAGAS[t], v);
     for (let k = list.length - 1; k >= 0; k--) if (k < v.at && !v.starts[k]) v.starts[k] = sagaCopy(v.starts[k + 1] || v.company); // a chapter that was passed before it was there can be played all the same
   }
@@ -19,7 +19,7 @@ const saga = (() => {
     if (!v?.company) continue;
     const strangers = [v.company, ...Object.values(v.starts || {})].filter(c => c?.members?.some(m => m.type in BOSSES)); // in step21 and step22 a commander's guards could end up in the company by mistake
     for (const c of strangers) c.members = c.members.filter(m => !(m.type in BOSSES));
-    if (!v.order) older(t, v); else if (!strangers.length) continue;
+    if ((v.order || 1) < SAGA.order) older(t, v); else if (!strangers.length) continue;
     localStorage.setItem(keyOf(t), JSON.stringify(v));
   } catch { /* private window or damaged */ }
   function load() { saved = blank(); try { const v = JSON.parse(localStorage.getItem(keyOf(tale))); if (v && v.at >= 0 && v.at <= SAGAS[tale].chapters.length && Array.isArray(v.company?.members) && v.company.members.every(m => UNITS[m.type]) && Array.isArray(v.company.fallen)) { saved = { ...saved, ...v }; saved.company.tale = tale; } } catch { /* private window or damaged: from the beginning */ } }
@@ -32,7 +32,7 @@ const saga = (() => {
   const save = () => { try { localStorage.setItem(keyOf(tale), JSON.stringify(saved)); } catch { /* not kept */ } };
   const chosen = () => document.querySelector('[name=mode][value=story]').checked, level = () => +document.querySelector('input[name=level]:checked').value;
   const safe = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), clockOf = t => `${Math.floor(t / 60)}분 ${Math.round(t) % 60}초`;
-  const kindOf = ch => groundOf(ch).indoor ? '실내전' : groundOf(ch).naval ? '해상전' : '';
+  const kindOf = ch => ch.tag ? ch.tag : groundOf(ch).indoor ? '실내전' : groundOf(ch).naval ? '해상전' : '';
   const at = (n, c = saved.company) => chapterIn(c, n), forkOf = n => SAGAS[tale].forks?.[n], undecided = n => !!forkOf(n)?.ask && !saved.company.path?.[n]; // the chapter on the way of this company; is there still a choice to be made before it?
   const goalsOf = ch => ch.goals || MISSIONS[ch.mission].goals;
 
@@ -112,8 +112,8 @@ const saga = (() => {
     $('panel').hidden = true; document.body.classList.remove('telling');
     const show = () => {
       page(`<div class="sheet"><div class="body"><div><h1>${n + 1}장 ${ch.title}</h1><p class="sub">${ch.when}. 난이도 ${LEVELS[level()]}</p></div><ol class="goals">${goalsOf(ch).map(t => `<li>${t}</li>`).join('')}</ol>
-        <div><h2>출전할 분대</h2><p style="margin-bottom:10px">${site.naval ? `배를 맡을 분대를 ${ch.slots}개까지 고르세요. 계급이 높은 분대일수록 배를 잘 몹니다. 배가 가라앉아도 분대는 구조되어 중대로 돌아옵니다.${company.boss ? ' 지휘관은 항구에서 기다립니다.' : ''}` : `처음부터 함께 싸울 분대를 ${ch.slots}개까지 고르세요. 나머지는 예비대로 남고, 전투 중에 같은 병과를 생산하면 예비대가 먼저 옵니다.${!site.indoor || men.every(fits) ? '' : ' 전차와 포는 건물 안에 들어가지 못해 밖에서 기다립니다.'}`}</p>
-        <div class="crew">${men.map(m => `<button type="button" class="man" data-id="${m.id}" aria-pressed="${picks.includes(m.id)}" ${heroes.includes(m.id) ? 'disabled title="이야기의 중심 인물은 늘 함께 갑니다"' : fits(m) ? '' : 'disabled title="이번 전투에는 나갈 수 없습니다"'}>${manWords(m, picks.includes(m.id) && site.naval ? `${nameFor(ch.ships[picks.indexOf(m.id)])}에 탑니다` : fits(m) ? '' : '이번에는 쉽니다')}</button>`).join('')}</div></div></div>
+        <div><h2>출전할 분대</h2><p style="margin-bottom:10px">${site.beach ? landWords(ch, company) : site.naval ? `배를 맡을 분대를 ${ch.slots}개까지 고르세요. 계급이 높은 분대일수록 배를 잘 몹니다. 배가 가라앉아도 분대는 구조되어 중대로 돌아옵니다.${company.boss ? ' 지휘관은 항구에서 기다립니다.' : ''}` : `처음부터 함께 싸울 분대를 ${ch.slots}개까지 고르세요. 나머지는 예비대로 남고, 전투 중에 같은 병과를 생산하면 예비대가 먼저 옵니다.${!site.indoor || men.every(fits) ? '' : ' 전차와 포는 건물 안에 들어가지 못해 밖에서 기다립니다.'}`}</p>
+        <div class="crew">${men.map(m => `<button type="button" class="man" data-id="${m.id}" aria-pressed="${picks.includes(m.id)}" ${heroes.includes(m.id) ? 'disabled title="이야기의 중심 인물은 늘 함께 갑니다"' : fits(m) ? '' : 'disabled title="이번 전투에는 나갈 수 없습니다"'}>${manWords(m, picks.includes(m.id) && ch.ships ? `${nameFor(ch.ships[picks.indexOf(m.id)])}에 탑니다` : fits(m) ? '' : '이번에는 쉽니다')}</button>`).join('')}</div></div></div>
         <div class="foot"><button type="button" class="main" data-do="fight">출전</button><button type="button" data-do="again">다시 듣기</button>${again ? '<button type="button" data-do="other">다른 길 고르기</button>' : ''}<button type="button" data-do="home">중대 보기</button><span class="count" role="status">${picks.length} / ${ch.slots}</span></div></div>`);
       drawMen(layer, men);
     };
@@ -158,7 +158,7 @@ const saga = (() => {
     if (m === chart) return ready();
     page('<div class="card" role="status"><b>전장을 그리는 중</b></div>', '');
     addEventListener('mapchosen', () => setTimeout(ready), { once: true });
-    if (m.naval) return chooseMap(m); // has no card
+    if (m.naval || !MAPS.includes(m)) return chooseMap(m); // has no card
     const input = document.querySelector(`#maps input[value="${MAPS.indexOf(m)}"]`);
     input.disabled = false; input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); // as if its card had been pressed
   }
@@ -233,6 +233,7 @@ const saga = (() => {
     const n = g.chapter, ch = chapterOf(g), { company, news } = sagaAfter(won), own = g.run === saved.run && n === saved.at, extra = g.run === saved.run && n < saved.at && !saved.marks[n], names = list => list.map(m => `<b>${safe(m.name)}</b>`).join(', ');
     quiet(); queue.length = 0;
     $('title').textContent = `${n + 1}장 ${ch.title}: ${won ? '승리' : '패배'}`;
+    if (battle.how === 'sunk') $('story').textContent = `${won ? '적 항공모함을 가라앉혔습니다' : '지켜야 할 항공모함을 잃었습니다'}. ${clockOf(battle.time)} 동안 적의 배 ${sea().sunk[0]}척을 가라앉히고 ${sea().sunk[1]}척을 잃었습니다.`;
     if (battle.how === 'until') $('story').textContent = `${clockOf(g.until)}를 버텨 냈습니다. ${atSea() ? `적의 배 ${sea().sunk[0]}척을 가라앉히고 ${sea().sunk[1]}척을 잃었습니다` : `아군 ${lost[0]}명과 적군 ${lost[1]}명이 쓰러졌습니다`}.`;
     tidy();
     const rows = extra && won ? ['이야기가 지나간 뒤에 더해진 장이라 중대는 전투 전 그대로입니다.'] : won ? [news.up.length && `진급: ${news.up.map(m => `<b>${safe(m.name)}</b> ${VET.names[m.rank]}`).join(', ')}`, news.fallen.length && `돌아오지 못한 분대: ${names(news.fallen)}`, news.back.length && `${names(news.back)}: 분대원을 모두 잃고 지휘관만 돌아왔습니다. 새 병사를 받아 계급 없이 다시 시작합니다.`, news.swam.length && `배를 잃었지만 구조된 분대: ${names(news.swam)}`, news.joined.length && `새로 중대에 남은 분대: ${names(news.joined)}`, news.left.length && `중대는 분대 ${SAGA.most}개까지입니다. ${names(news.left)}${news.left.length > 1 ? ' 등' : ''}은 다른 중대로 옮겼습니다.`, ...news.more.map(safe)].filter(Boolean) : ['중대는 출전하기 전 그대로입니다. 이 전투에서 잃은 분대도 돌아옵니다.', ...news.more.map(safe)];

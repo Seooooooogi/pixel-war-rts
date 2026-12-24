@@ -24,7 +24,7 @@ const learnedCall = t => battle.boss?.[t] && learnedFrom(t) ? BOSSES[learnedFrom
 const backOf = t => skilled(t, 'hurry') ? GROWTH.back : GUARD.back;
 function callTerms(t, kind) { // price and waiting time of a call for this side
   const p = CALLS[kind].price;
-  if (!MORE[kind] || !battle.grown?.[t]?.length) return p;
+  if (!MORE[kind] || MORE[kind].common || !battle.grown?.[t]?.length) return p;
   const k = skilled(t, 'thrift') ? GROWTH.price : 1, five = v => Math.round(v * k / 5) * 5;
   return { ...p, manpower: five(p.manpower), fuel: five(p.fuel), wait: p.wait * (skilled(t, 'swift') ? GROWTH.wait : 1) };
 }

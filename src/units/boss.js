@@ -7,7 +7,7 @@
 const GUARD = { back: 90, breaks: .5, worth: 1.25 }; // breaks: share of the squad left when the computer pulls it out, worth: against a rifle squad
 const BOSSES = {
   bennett: { side: 'allies', name: '베넷 대령', short: '베넷', call: 'drop', arms: '기관단총', line: '하늘에서 분대를 내립니다',
-    about: '소총 분대가 낙하산으로 원하는 곳에 내립니다' },
+    about: '공수 분대가 낙하산으로 원하는 곳에 내립니다' },
   rowan: { side: 'allies', name: '로언 소령', short: '로언', call: 'repair', arms: '자동소총', line: '싸우는 전차를 고칩니다',
     about: '원 안의 전차와 차량을 싸우는 중에도 고칩니다' },
   hart: { side: 'allies', name: '하트 준장', short: '하트', call: 'creep', arms: '장거리 소총', line: '포탄을 앞세우고 들어갑니다',
@@ -74,7 +74,7 @@ todo.push('pea', 'wrench', 'stand', 'dive');
 const PLAIN_CALLS = ['air', 'guns', 'smoke', 'scout'];
 const bossTitle = t => bossOf(t)?.name || '';
 const bossOf = t => BOSSES[battle.boss?.[t]] || null;
-const callsOf = t => chart.sides ? chart.sides[t] : chart.calls ? chart.calls : chart.indoor ? indoorCalls(t) : bossOf(t) ? [bossOf(t).call, ...(learnedCall(t) ? [learnedCall(t)] : []), ...PLAIN_CALLS] : PLAIN_CALLS; // growth.js
+const callsOf = t => chart.sides ? chart.sides[t] : chart.calls ? chart.calls : chart.indoor ? indoorCalls(t) : bossOf(t) ? [bossOf(t).call, ...(learnedCall(t) ? [learnedCall(t)] : []), ...plainCalls(t)] : plainCalls(t); // growth.js
 const bossesOf = side => Object.keys(BOSSES).filter(k => BOSSES[k].side === side);
 const anyBoss = t => { const list = bossesOf(sideOf(t)); return list[Math.random() * list.length | 0]; };
 function beginBoss(own, foe) { // right after newBattle(), which has settled the sides; a name in BOSSES or null. Each comes with his squad
@@ -108,21 +108,11 @@ const orderNerve = s => (rushing(s) ? SUPPORT.rush.nerve : 1) * (standing(s) ? S
 const canRush = s => s.men.length > 0 && !armored(s) && !s.riding && s.state !== 'retreat';
 const canMend = s => s.men.length > 0 && armored(s);
 const inCall = (t, kind, x, y) => squads.filter(s => s.team === t && (kind === 'repair' ? canMend(s) : canRush(s)) && Math.hypot(s.x - x, s.y - y) < SUPPORT[kind].radius);
-const dropping = t => (battle.support?.list || []).reduce((n, a) => n + (a.kind === 'drop' && a.team === t && a.left > 0 ? SUPPORT.drop.size : 0), guardWait(t) ? UNITS[battle.boss[t]].size + skilled(t, 'sixth') : 0); // men in the air count for the cap, and so does a guard squad on its way back
+const dropping = t => jumpers(t) + (guardWait(t) ? UNITS[battle.boss[t]].size + skilled(t, 'sixth') : 0); // men in the air count for the cap, and so does a guard squad on its way back
 const creepAt = (a, f, s) => [a.x + Math.cos(a.yaw) * f - Math.sin(a.yaw) * s, a.y + Math.sin(a.yaw) * f + Math.cos(a.yaw) * s]; // f: along the way the shells walk, s: to its side
 const creepLong = SUPPORT.creep.step * (SUPPORT.creep.rows - 1) / 2;
 // MORE: what support.js has to know about each: why it cannot be called at all or there, what a call holds, one step of it, and the marked ground
 Object.assign(MORE, {
-  drop: {
-    not: t => fielded(t) + dropping(t) + missing(t) + SUPPORT.drop.size > MATCH.cap ? '병력 한도에 닿았습니다' : '',
-    where: (t, x, y) => { const [bx, by] = BASES[1 - t]; return Math.hypot(x - bx, y - by) < SUPPORT.drop.off ? '적 본부 가까이에는 내릴 수 없습니다' : nav[cellAt(x, y)] || kindAt(x, y) === KIND_WATER ? '내릴 땅이 없습니다' : ''; },
-    make: a => { a.marks = Array.from({ length: SUPPORT.drop.size }, (_, k) => { const q = k * 1.257 + a.yaw, r = k ? 2.6 : .3; return [...freeNear(clamp(a.x + Math.cos(q) * r, -33, 33), clamp(a.y + Math.sin(q) * r, -33, 33)), k * .3]; }); if (a.team !== me) tell('적 공수 분대가 내려옵니다'); },
-    step(a, dt, was) {
-      if (was > 6.3 && a.left <= 6.3) hear('plane', a.x, a.y, { loud: .8 });
-      if (a.left > 0 || a.done) { a.over = a.left < -4; return; }
-      a.done = 1; land(a);
-    },
-  },
   rush: {
     where: (t, x, y) => inCall(t, 'rush', x, y).length ? '' : '원 안에 아군 보병이 없습니다',
     step(a) {
@@ -183,18 +173,6 @@ Object.assign(CALLS, {
   repair: { name: '긴급 수리', key: 'Digit0', letter: '0', price: SUPPORT.repair, hint: '고칠 전차', done: () => `${SUPPORT.repair.lasts}초 동안 고칩니다. 싸우면서도 고쳐집니다` },
   creep: { name: '이동 탄막', key: 'Digit0', letter: '0', price: SUPPORT.creep, turns: true, hint: '탄막이 지나갈 곳', done: () => `${SUPPORT.creep.fuse}초 뒤부터 포탄이 앞으로 걸어갑니다` },
 });
-function land(a) { // the parachutists come down where they were seen falling, and take cover from there
-  const n = battle.names[a.team + 'drop'] = (battle.names[a.team + 'drop'] || 0) + 1, face = chart.front[a.team];
-  const s = missionSquad(a.team, 'rifle', a.x, a.y, face, `공수 분대 ${n}`);
-  for (let k = 1; !s.slot; k++) if (!squads.some(o => o !== s && o.team === s.team && o.men.length && o.slot === k)) s.slot = k;
-  s.men.forEach((m, k) => {
-    const goal = [m.x, m.y], [x, y] = a.marks[k] || goal;
-    m.x = x; m.y = y; m.goal = goal; m.field = distanceField(goal[0], goal[1], cellAt(x, y)); m.moving = true;
-  });
-  s.state = 'move';
-  if (a.plan !== undefined) s.plan = POINTS[a.plan];
-  if (a.team === me) { hear('ready'); tell(`${s.name} 도착`); }
-}
 function stepBosses(dt) { // at the end of stepSupport()
   for (const t of [0, 1]) if (battle.boss?.[t] && !guardOf(t)) {
     if (battle.away[t] === null) { battle.away[t] = battle.time + backOf(t); if (t === me) tell(`${josa(bossTitle(t), '이', '가')} 쓰러졌습니다. ${backOf(t)}초 뒤에 새 호위대와 돌아옵니다`); }
@@ -210,7 +188,7 @@ function robotBoss(t, own, foes, due) { // due(kind, seconds): is it time to thi
   if (due('dive', 1.5)) robotDive(t, own, foes);
   if (due('repair', 1.5)) robotRepair(t, own);
   if (due('creep', 2.2)) robotCreep(t, own, foes);
-  if (due('drop', 3, true)) robotDrop(t, own, foes);
+  for (const kind of JUMPS) if (due(kind, 3, true)) robotJump(t, own, foes, kind); // paratroop.js
   for (const kind in MORE) if (MORE[kind].robot && due(kind, MORE[kind].every)) MORE[kind].robot(t, own, foes); // bossmore.js
 }
 function robotRush(t, own, foes) { // two squads or more in a fight close by: to win it, or to get out of being held down
@@ -262,33 +240,8 @@ function robotCreep(t, own, foes) { // along the line through squads that sit st
   }
   if (best && callSupport(t, 'creep', ...best)) laterOn(t, 'creep', 40);
 }
-function robotDrop(t, own, foes) { // onto a flag nobody seems to hold, best of all a star
-  if (own.length < 4 || battle.lesson || MORE.drop.not(t)) return;
-  const home = chart.front[t];
-  let best = null, top = .6;
-  POINTS.forEach((p, k) => {
-    if (p.kind === 'base' || p.owner === t || (battle.mission && t && p.kind !== 'victory')) return;
-    const [x, y] = freeNear(p.x - Math.cos(home) * 2, p.y - Math.sin(home) * 2), guard = foes.filter(o => nearPoint(o, p, 13)).reduce((n, o) => n + strength(o), 0);
-    if (guard > .8 || whyNotHere(t, 'drop', x, y)) return;
-    const v = (p.kind === 'victory' ? 3 : 1) - guard * 1.5 - own.filter(o => o.plan === p && o.state !== 'retreat').length * 1.2 + (p.owner === 1 - t ? .5 : 0) + Math.random() * .8;
-    if (v > top) { top = v; best = [x, y, k]; }
-  });
-  const u = support(), save = u.save = u.save || [0, 0];
-  if (best && whyNoCall(t, 'drop')) { if (battle.time > save[t] + 40) save[t] = battle.time + 20; return; } // hold back the next squad for a moment, see bossSaving()
-  if (best && callSupport(t, 'drop', best[0], best[1])) { save[t] = 0; support().list[support().list.length - 1].plan = best[2]; laterOn(t, 'drop', 50); }
-}
-const bossSaving = t => (battle.support?.save?.[t] || 0) > battle.time && stock[t].manpower < callTerms(t, 'drop').manpower;
 
 /* ---------- the picture ---------- */
-let jumpChute = null;
-function bakeJump() { // a parachute for one man: smaller than the crate's, fastened at his shoulders
-  newTarget(50, 70, 25, 60); clearTarget();
-  for (let k = 0; k < 6; k++) { const a = k * 1.047 + .3; capsule([0, 0, 1.9], [Math.cos(a) * .95, Math.sin(a) * .95, 3.5], .03, .03, () => [120, 108, 92], 'solid'); }
-  for (let h = 0; h <= 1.571; h += .12) for (let a = 0; a < 6.283; a += .12 / Math.max(.2, Math.cos(h))) { const r = Math.cos(h) * 1.05; sphere(Math.cos(a) * r, Math.sin(a) * r, 3.5 + Math.sin(h) * .75, .13, Math.floor(a / 1.0472) % 2 ? [236, 228, 206] : [204, 184, 132], 'solid'); }
-  for (let a = 0; a < 6.283; a += .3) for (let r = .15; r < 1.05; r += .25) castShadow(Math.cos(a) * r, Math.sin(a) * r, 3.6, .2, 1, 0);
-  jumpChute = cut(outline);
-  useTarget(field);
-}
 const diveFrames = [];
 function diveFrame(team, yaw) { // one engine, bent wings and fixed wheels, so it cannot be taken for the other planes
   const d = ((Math.round(yaw / 6.2832 * PLANE_DIRS) % PLANE_DIRS) + PLANE_DIRS) % PLANE_DIRS, k = team * PLANE_DIRS + d;
@@ -306,7 +259,7 @@ function diveFrame(team, yaw) { // one engine, bent wings and fixed wheels, so i
 function drawBossZone(kind, a, color, left, top) { // the ground a call will reach
   const p = SUPPORT[kind];
   if (MORE[kind].zone) { MORE[kind].zone(a, color, left, top); return; }
-  if (kind !== 'creep') { ringOf(a.x, a.y, p.radius, color, left, top, 2); if (kind === 'drop') for (let k = 0; k < p.size; k++) { const q = k * 1.257 + a.yaw, r = k ? 2.6 : .3; marker(a.x + Math.cos(q) * r, a.y + Math.sin(q) * r, color, left, top); } return; }
+  if (kind !== 'creep') { if (jumping({ kind })) drawJumpZone(kind, a, color, left, top); else ringOf(a.x, a.y, p.radius, color, left, top, 2); return; }
   const put = (f, s) => { const q = project(...creepAt(a, f, s), 0), x = Math.round(q.sx) - left, y = Math.round(q.sy) - top; flat(x, y + 1, 2, 2, INK); flat(x, y, 2, 1, color); }, end = creepLong + 2, wide = p.half + 1;
   for (let f = -end; f <= end; f += .24) { put(f, wide); put(f, -wide); }
   for (let s = -wide; s <= wide; s += .24) { put(-end, s); put(end, s); }
@@ -335,23 +288,7 @@ function drawBossCall(a, left, top) { // true when this file has drawn it
     if (t > 0 && t < p.fall) { const q = project(a.x, a.y, p.low * t / p.fall); flat(Math.round(q.sx) - left - 2, Math.round(q.sy) - top - 3, 4, 6, INK); }
     return true;
   }
-  if (a.kind !== 'drop') return false;
-  if (a.left > 0) { if (STILL || a.left > 3 || (clock * 6 | 0) % 2) ringOf(a.x, a.y, p.radius, color, left, top, 2); }
-  if (!jumpChute) bakeJump();
-  a.marks.forEach(([x, y, late], k) => {
-    const up = Math.max(0, (a.left - late) / p.fall); // the first are down a moment before the squad is there
-    if (a.left <= 0 || up > 1) return;
-    const high = up * p.high, sway = STILL ? 0 : Math.sin(a.left * 2.2 + k) * .3 * Math.min(1, up * 3), q = project(x + sway, y - sway, high), g = project(x + sway + SHADOW_X * high, y - sway + SHADOW_Y * high, 0);
-    const man = soldierFrames[frameOf(lookOf(a.team, 'rifle'), 2, POSE_IDLE)], sx = Math.round(q.sx) - left, sy = Math.round(q.sy) - top;
-    drawShadow(man, Math.round(g.sx) - left, Math.round(g.sy) - top, left, top);
-    drawBody(man, sx, sy, q.d + 20); if (up > 0 && up < .93) { drawShadow(jumpChute, Math.round(g.sx) - left, Math.round(g.sy) - top, left, top); drawBody(jumpChute, sx, sy, q.d + 20); }
-  });
-  const r = (p.fall - a.left) * p.speed;
-  if (Math.abs(r) < 66) {
-    const f = parcelPlane(a.yaw, a.team), x = a.x + Math.cos(a.yaw) * r, y = a.y + Math.sin(a.yaw) * r, q = project(x, y, p.high), g = project(x + SHADOW_X * p.high, y + SHADOW_Y * p.high, 0);
-    drawShadow(f, Math.round(g.sx) - left, Math.round(g.sy) - top, left, top); drawBody(f, Math.round(q.sx) - left, Math.round(q.sy) - top, q.d + 32);
-  }
-  return true;
+  return jumping(a) && drawJump(a, left, top); // paratroop.js
 }
 function drawBossMarks(s, x, y) { // left of a squad's badge: two arrows up while it storms, a shield while it stands firm, a cross while it is being repaired
   drawMoreMarks(s, x, y); // bossmore.js

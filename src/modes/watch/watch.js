@@ -62,7 +62,7 @@ let watchChosen, beginWatch, pauseWatch, showWatch, endWatch;   // called from c
     if (now.ahead && now.ahead !== was.ahead) news.push(`${subject(SIDES[now.ahead > 0 ? 0 : 1])} ★을 더 많이 쥐었습니다`);
     for (const t of [0, 1]) if (now.heavy[t] !== was.heavy[t]) news.push(`${SIDES[t]} ${nameOf(t, 'heavy')} ${now.heavy[t] ? '등장' : '파괴'}`);
     for (const t of [0, 1]) if (now.tanks[t] !== was.tanks[t]) news.push(now.tanks[t] > was.tanks[t] ? `${SIDES[t]} 전차 등장` : `${SIDES[t]} 전차 파괴`);
-    for (const t of [0, 1]) for (const [kind, word] of [['air', '폭격기 출격'], ['guns', '포병 사격'], ['scout', '정찰기 출격'], ['drop', '공수 분대 강하'], ['rush', '돌격 명령'], ['repair', '긴급 수리'], ['creep', '이동 탄막'], ['stand', '사수 명령'], ['dive', '급강하 폭격'], ...Object.keys(MORE).filter(k => MORE[k].robot).map(k => [k, CALLS[k].name])]) if (now.calls[t][kind] > was.calls[t][kind]) news.push(`${SIDES[t]} ${word}`);
+    for (const t of [0, 1]) for (const [kind, word] of [['air', '폭격기 출격'], ['guns', '포병 사격'], ['scout', '정찰기 출격'], ['drop', '공수부대 강하'], ['para', '공수부대 강하'], ['rush', '돌격 명령'], ['repair', '긴급 수리'], ['creep', '이동 탄막'], ['stand', '사수 명령'], ['dive', '급강하 폭격'], ...Object.keys(MORE).filter(k => MORE[k].robot).map(k => [k, CALLS[k].name])]) if (now.calls[t][kind] > was.calls[t][kind]) news.push(`${SIDES[t]} ${word}`);
     POINTS.forEach((p, k) => { if (p.owner !== was.owner[k] && p.owner !== NONE) news.push(`${subject(SIDES[p.owner])} ${p.name} 점령`); });
     for (const t of [0, 1]) if (now.crates[t + 1] > was.crates[t + 1]) news.push(`${subject(SIDES[t])} 보급품을 챙겼습니다`);
     if (now.crates[0] > was.crates[0]) news.push('보급기가 보급품을 떨어뜨립니다');

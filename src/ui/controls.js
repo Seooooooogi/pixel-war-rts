@@ -106,6 +106,7 @@ function drawBadges(left, top) {
     else if (s.type in CARS) drawCarBadge(s, x, y);
     else if (isShip(s)) drawShipBadge(s, x, y);
     else if (isGuard(s)) drawGuardBadge(s, x, y);
+    else if (s.type === 'para') drawParaBadge(s, x, y);
     else if (s.type === 'at') { flat(x + 3, y + 3, 9, 1, INK); flat(x + 5, y + 2, 1, 4, INK); flat(x + 4, y + 5, 3, 3, INK); flat(x + 1, y + 7, 3, 1, INK); }
     else if (s.type === 'mortar') { for (let k = 0; k < 5; k++) flat(x + 4 + k, y + 6 - k, 2, 1, INK); flat(x + 3, y + 7, 7, 1, INK); }
     else if (s.type === 'assault') { for (const dx of [2, 6]) for (let k = 0; k < 4; k++) { flat(x + dx + k, y + 1 + k, 2, 1, INK); flat(x + dx + 3 - k, y + 4 + k, 2, 1, INK); } }
@@ -472,7 +473,7 @@ function describe(s) {
   return [['노출됨', '엄폐 없음', '약한 엄폐', '강한 엄폐'][c], ['bad', '', 'warn', 'good'][c]];
 }
 const before = new Map();
-const SHORT = { rifle: '소총', mg: '기관', assault: '돌격', sniper: '저격', mortar: '박격', at: '대전', rocket: '로켓', flamer: '화염', medic: '의무', scout: '정찰', carrier: '장갑', tank: '전차' }; // on narrow cards
+const SHORT = { rifle: '소총', mg: '기관', assault: '돌격', sniper: '저격', mortar: '박격', at: '대전', rocket: '로켓', flamer: '화염', medic: '의무', scout: '정찰', carrier: '장갑', tank: '전차', para: '공수' }; // on narrow cards
 for (const k in BOSSES) SHORT[k] = '호위';
 let shownCard = null;
 function fitCards(cards, list) { // on a phone the cards become narrower before the row has to scroll, so that every squad stays one tap away
@@ -526,7 +527,7 @@ function refreshPanels() {
   for (const b of $('buys').children) b.classList.toggle('no', !!whyNot(me, b.dataset.type));
   refreshHud(); // ui.js
   if (battle.over && $('panel').hidden && battle.watch) endWatch();
-  else if (battle.over && $('panel').hidden) {
+  else if (battle.over && $('panel').hidden && !document.body.classList.contains('insaga')) {
     const t = Math.round(battle.time), won = didWin();
     hear(won ? 'won' : 'lost'); $('goal').hidden = won; $('more').open = false;
     $('title').textContent = won ? '승리' : '패배';

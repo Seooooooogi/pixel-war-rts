@@ -3,18 +3,21 @@
 // There is more than one story (SAGAS); a company belongs to one of them, company.tale. The rules read it through taleOf and chapterOf, so it does not matter which one the start screen shows.
 // battle.saga marks such a battle and holds all of its state, so it is saved with the match and gone with the next newBattle().
 'use strict';
-const SAGA = { most: 12, order: 2 }; // most: squads the company can have. order: see placeNow()
+const SAGA = { most: 12, order: 3 }; // most: squads the company can have. order: see placeNow()
 // a member of the company: id, type, name, hero (a name in HEROES), rank, xp, fights, down (enemies brought down), hurt (times its men were wiped out; only heroes come back)
 const newCompany = (tale = 'home') => ({ tale, next: 1, members: [], fallen: [] });
 const taleOf = v => SAGAS[v?.tale] || SAGAS.home;     // of a company or of battle.saga; what was saved before there were two has none
-const chapterOf = g => { if (!g.order) { renumber(taleOf(g), g); g.chapter = placeNow(taleOf(g), g.chapter); } return chapterIn(g.company, g.chapter); };
+const chapterOf = g => { if (g.order !== SAGA.order) { const from = g.order || 1; renumber(taleOf(g), g); g.chapter = placeNow(taleOf(g), g.chapter, from); } return chapterIn(g.company, g.chapter); };
 const chapterIn = (c, n) => { const t = taleOf(c); return c?.path?.[n] === 'b' && t.forks?.[n] ? t.forks[n].other : t.chapters[n]; }; // the chapter with this number on the way this company has taken, see saga-forks.js
 const sagaEnd = c => ({ ...taleOf(c).end, ...taleOf(c).ends?.find(e => e.when(c)) }); // how the story ends for it
-const groundOf = ch => typeof ch.map === 'number' ? MAPS[ch.map] : SEAS[ch.map] || MAPS.find(m => m.name === ch.map); // its battlefield: a number or a name in MAPS, or a sea, which is not among the maps to choose from
-// chapters marked `added` came later, between the first eight. What was kept before then counts without them; what is kept now says order: SAGA.order
-const placeNow = (tale, k) => { const old = tale.chapters.filter(c => !c.added); return k < old.length ? tale.chapters.indexOf(old[k]) : tale.chapters.length; };
+const groundOf = ch => typeof ch.map === 'number' ? MAPS[ch.map] : SEAS[ch.map] || HOUSES[ch.map] || MAPS.find(m => m.name === ch.map); // its battlefield: a number or a name in MAPS, or a sea, which is not among the maps to choose from
+// chapters marked `added` came later, between the others: true with order 2, a number with that order. What was kept before then counts without them (from: its order, 1 if it says none); what is kept now says order: SAGA.order
+const cameWith = c => c.added === true ? 2 : c.added || 1;
+const placeNow = (tale, k, from = 1) => { const old = tale.chapters.filter(c => cameWith(c) <= from); return k < old.length ? tale.chapters.indexOf(old[k]) : tale.chapters.length; };
 function renumber(tale, v) { // the names of the lost, in whatever holds companies: a battle, or the progress of a story
-  for (const c of [v.start, v.company, ...Object.values(v.starts || {})]) if (c?.fallen) for (const m of c.fallen) if (!m.placed) { m.chapter = placeNow(tale, m.chapter); m.placed = true; }
+  const all = [v.start, v.company, ...Object.values(v.starts || {})];
+  for (const c of all) if (c?.fallen) for (const m of c.fallen) if (m.placed !== SAGA.order) { m.chapter = placeNow(tale, m.chapter, m.placed === true ? 2 : m.placed || 1); m.placed = SAGA.order; }
+  for (const c of all) if (c?.path) c.path = Object.fromEntries(Object.entries(c.path).map(([k, way]) => [placeNow(tale, +k, v.order || 1), way])); // the ways it has taken go by the number of the chapter too
   v.order = SAGA.order;
 }
 let sagaTale = () => 'home';                          // the story chosen on the start screen; set by sagascreen.js
@@ -35,7 +38,7 @@ function sagaJoin(c, ch) { // before a battle: who comes to the company, and new
   while (c.members.filter(m => sagaFits(m, ch)).length < ch.slots) sagaRecruit(c, c.members.filter(m => m.type === 'rifle').length < 3 ? 'rifle' : 'mg');
   return c;
 }
-const sagaFits = (m, ch) => { const at = groundOf(ch); return !ch.away?.includes(m.hero) && !(at.indoor ? INDOOR.out.includes(m.type) : at.naval && armored(m)); }; // tanks and guns stay outside a building, and a tank does not go aboard
+const sagaFits = (m, ch) => { const at = groundOf(ch); return !ch.away?.includes(m.hero) && !(at.indoor ? INDOOR.out.includes(m.type) : at.naval && !at.beach && armored(m)); }; // tanks and guns stay outside a building, and a tank does not go aboard
 const sagaWorth = m => (m.hero ? 100 : 0) + m.rank * 10 + Math.min(9, m.xp);
 function sagaPicks(c, ch) { // whom to take along when the player has not chosen: the leaders of the story, then the best, but not all of one kind
   const fit = c.members.filter(m => sagaFits(m, ch)), out = fit.filter(m => m.hero).slice(0, ch.slots), rest = fit.filter(m => !m.hero).sort((a, b) => sagaWorth(b) - sagaWorth(a)), many = t => out.filter(m => m.type === t).length;
@@ -60,13 +63,14 @@ function beginSaga(n, company, picks, run = 0) { // right after newBattle(level)
   g.picks = (picks || []).filter(id => g.company.members.some(m => m.id === id && sagaFits(m, ch))).slice(0, ch.slots);
   if (!g.picks.length) g.picks = sagaPicks(g.company, ch);
   // the company takes the places of the nameless squads that newBattle() and the mission have put there; on the island those come first
-  const old = squads.filter(s => !s.team && !s.convoy).sort((a, b) => a.slot - b.slot), places = old.map(s => [s.x, s.y, s.face]), [bx, by] = BASES[0], face = chart.front[0];
+  const old = squads.filter(s => !s.team && !s.convoy && (!chart.beach || s.type === 'lander')).sort((a, b) => a.slot - b.slot), places = old.map(s => [s.x, s.y, s.face]), [bx, by] = BASES[0], face = chart.front[0];
   men = men.filter(m => !old.includes(m.squad)); squads = squads.filter(s => !old.includes(s)); battle.report = undefined;
   if (ch.mission !== 'hold') places.sort((a, b) => Math.hypot(a[0] - bx, a[1] - by) - Math.hypot(b[0] - bx, b[1] - by));
   if (ch.ships) g.picks.forEach((id, k) => { // at sea every squad mans a ship
     const s = raise(0, ch.ships[k], [-1.5, 1.5, -4.5, 4.5, 0][k], true), m = g.company.members.find(o => o.id === id);
     enlist(s, m, `${nameOf(0, s.type)} ${m.hero ? CAST[m.hero].name.split(' ')[0] : m.leader}`).slot = k + 1;
   });
+  else if (chart.beach) g.picks.forEach((id, k) => sagaBoat(g.company.members.find(o => o.id === id), k)); // saga-land.js
   else g.picks.forEach((id, k) => {
     const m = g.company.members.find(o => o.id === id), tank = armored({ type: m.type }), aside = [-5, 5, 0, -8, 8][Math.max(0, k - places.length)] ?? 0, ahead = chart.out[0] - 2;
     const at = places[k] && !tank ? places[k] : [...freeNear(bx + Math.cos(face) * ahead - Math.sin(face) * aside, by + Math.sin(face) * ahead + Math.cos(face) * aside, tank ? tankNav : nav), face];
@@ -76,6 +80,8 @@ function beginSaga(n, company, picks, run = 0) { // right after newBattle(level)
   (ch.lend || []).forEach((type, k) => raise(0, type, [6, -6][k % 2]));
   (ch.foes || []).forEach((type, k) => raise(1, type, [4.5, -4.5, 0, 7][k % 4]));
   for (const [t, ...list] of ch.own || []) for (const k of list) Object.assign(POINTS[k], { owner: t, hold: 1, by: t });
+  if (ch.sink) g.prey = squads.find(s => s.team === 1 && s.type === ch.sink)?.id;
+  if (ch.guard) g.ward = squads.find(s => !s.team && s.type === ch.guard)?.id;
   for (const f of sagaStarts) f(g, g.company);
   supply(); resetFog();
 }
@@ -115,6 +121,8 @@ let sagaRadio = () => {}; // the lines of an act; set by sagascreen.js
       sagaRadio(act.say || []);
     });
     if (g.until && battle.time >= g.until) { battle.over = 'won'; battle.how = 'until'; }
+    const lostShip = id => id !== undefined && !squads.some(s => s.id === id && s.men.length);
+    if (lostShip(g.prey)) { battle.over = 'won'; battle.how = 'sunk'; } else if (lostShip(g.ward)) { battle.over = 'lost'; battle.how = 'sunk'; }
   };
 }
 
@@ -122,15 +130,16 @@ let sagaRadio = () => {}; // the lines of an act; set by sagascreen.js
 function sagaAfter(won) { // the company as this battle has left it, and what is worth telling. A lost battle changes nothing
   const g = battle.saga, c = sagaCopy(g.company), news = { up: [], fallen: [], back: [], joined: [], left: [], swam: [], more: [] }, ends = () => { for (const f of sagaEnds) f(c, news, won, g); return { company: c, news }; };
   if (!won) return ends();
-  for (const [id, squad] of g.sent) {
+  for (const [id, squad, aboard] of g.sent) {
     const m = c.members.find(o => o.id === id), s = squads.find(o => o.id === squad && o.men.length), note = battle.report?.squads[squad];
     m.fights++; m.down += note ? note.down + note.tanks : 0;
-    if (s) {
+    if (aboard) { if (!s) news.swam.push(m); } // never came ashore: picked up from the water, or still on board at the end
+    else if (s) {
       if (s.rank > m.rank) news.up.push({ ...m, rank: s.rank });
       m.rank = s.rank; m.xp = s.xp;
       if (!g.start.members.some(o => o.id === id)) news.joined.push(m);
     } else if (chapterOf(g).ships) news.swam.push(m); // the ship is lost, those aboard were picked up
-    else if (m.hero) { m.rank = 0; m.xp = 0; m.hurt++; news.back.push(m); } else { c.members.splice(c.members.indexOf(m), 1); m.chapter = g.chapter; m.placed = true; c.fallen.push(m); news.fallen.push(m); }
+    else if (m.hero) { m.rank = 0; m.xp = 0; m.hurt++; news.back.push(m); } else { c.members.splice(c.members.indexOf(m), 1); m.chapter = g.chapter; m.placed = SAGA.order; c.fallen.push(m); news.fallen.push(m); }
   }
   while (c.members.length > SAGA.most) { const m = c.members.filter(o => !o.hero).sort((a, b) => sagaWorth(a) - sagaWorth(b))[0]; c.members.splice(c.members.indexOf(m), 1); news.left.push(m); news.joined = news.joined.filter(o => o !== m); }
   const turn = taleOf(c).forks?.[g.chapter + 1];

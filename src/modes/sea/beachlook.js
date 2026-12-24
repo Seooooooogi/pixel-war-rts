@@ -1,7 +1,7 @@
 // The landing on the screen: what the attacker can raise, empty boats backing away from the beach, where boats run ashore, and the words. The rules are in landing.js.
 'use strict';
 const LANDING_BUYS = ['rifle', 'mg', 'assault', 'rocket', 'medic', 'tank'], LANDING_FLEET = [['destroyer', 'KeyZ', 'Z'], ['cruiser', 'KeyC', 'C'], ['battleship', 'KeyG', 'G'], ['flattop', 'KeyY', 'Y']];
-landedShip = (boat, squad) => { if (picked.delete(boat)) picked.add(squad); }; // whoever had the boat chosen has the squad chosen
+{ const noted = landedShip; landedShip = (boat, squad) => { noted(boat, squad); if (picked.delete(boat)) picked.add(squad); }; } // whoever had the boat chosen has the squad chosen
 {
   const water = drawSea, name = describeShip;
   drawSea = (left, top) => {

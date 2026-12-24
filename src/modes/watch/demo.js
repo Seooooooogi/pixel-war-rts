@@ -89,12 +89,21 @@ let stepDemo; // called from frame() in main.js, before drawing
       const k = 1.1; // a spring that does not swing
       for (const [a, v] of [['x', 'vx'], ['y', 'vy']]) { look[v] += ((to[a] - look[a]) * k * k - look[v] * 2 * k) * dt; look[a] += clamp(look[v], -90, 90) * dt; }
     }
-    cam.x = look.x; cam.y = look.y; hold();
+    cam.x = look.x; cam.y = look.y; hold(); glide();
+  }
+  // The picture is drawn on whole game pixels, each several pixels of the screen wide. A slow view that moves by whole ones is seen to jerk, so the
+  // canvas is pushed the rest of the way, by whole pixels of the screen, which keeps every game pixel sharp.
+  let pushed = '';
+  function push(x, y) { const v = x || y ? `translate(${x}px,${y}px)` : ''; if (v !== pushed) canvas.style.transform = pushed = v; }
+  function glide() {
+    const dpr = devicePixelRatio || 1, x = cam.x - VW / 2, y = cam.y - VH / 2, left = Math.floor(x), top = Math.floor(y), rest = v => -Math.round(v * scale * dpr) / dpr;
+    cam.x = left + VW / 2; cam.y = top + VH / 2;
+    push(rest(x - left), rest(y - top));
   }
 
   const shade = v => { canvas.style.opacity = v >= 1 ? '' : v.toFixed(2); };
   stepDemo = dt => {
-    if (!may()) { if (canvas.style.opacity) shade(1); fading = 0; return; }
+    if (!may()) { push(0, 0); if (canvas.style.opacity) shade(1); fading = 0; return; }
     if (screenCovered) return; // app.js: nobody could see it
     quiet = true;
     try {

@@ -78,7 +78,7 @@ function fillCalls() { // the calls of the player's commander, whenever he has c
   const list = callsOf(me), key = `${battle.boss || ''}${callsOf(me)}`;
   if (key === menuFor) return;
   menuFor = key; openCalls(false); makePanels(); // what he makes cheaper
-  callMenu.innerHTML = (bossOf(me) ? `<p class="who">${bossTitle(me)}${bossOf(1 - me) ? `<span>, 적은 ${bossOf(1 - me).name}</span>` : ''}</p>` : '') + list.map(kind => [kind, CALLS[kind]]).map(([kind, c]) => `<button type="button" data-call="${kind}"${MORE[kind] ? ' class="own"' : ''}><b>${c.name}<span class="mouse"> (${kind === learnedCall(me) ? "'" : c.letter})</span></b><span></span></button>`).join('');
+  callMenu.innerHTML = (bossOf(me) ? `<p class="who">${bossTitle(me)}${bossOf(1 - me) ? `<span>, 적은 ${bossOf(1 - me).name}</span>` : ''}</p>` : '') + list.map(kind => [kind, CALLS[kind]]).map(([kind, c]) => `<button type="button" data-call="${kind}"${MORE[kind] && !MORE[kind].common ? ' class="own"' : ''}><b>${c.name}<span class="mouse"> (${kind === learnedCall(me) ? "'" : c.letter})</span></b><span></span></button>`).join('');
 }
 callMenu.addEventListener('click', e => { const b = e.target.closest('button'); if (b && active()) { b.blur(); aimStrike(b.dataset.call); } });
 addEventListener('pointerdown', e => { if (callsOpen() && !e.target.closest?.('#calls, #strike')) openCalls(false); }, true);

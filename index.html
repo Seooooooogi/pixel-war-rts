@@ -93,6 +93,7 @@
   <fieldset id="levelpick" data-mode="stages free story survival zombie naval online"><legend>난이도</legend><label><input type="radio" name="level" value="0">쉬움</label><label><input type="radio" name="level" value="1" checked>보통</label><label><input type="radio" name="level" value="2">어려움</label></fieldset>
   <fieldset id="sidepick" data-mode="free stages survival online naval"><legend>진영</legend><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="allies" checked><span><b>연합군</b><small></small></span></label><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="axis"><span><b>추축군</b><small></small></span></label><p class="note"></p></fieldset>
   <fieldset id="bosspick" data-mode="free stages survival online"><legend>지휘관</legend><label><input type="radio" name="boss" value="bennett" checked><canvas width="56" height="56" aria-hidden="true"></canvas>베넷 대령<small>하늘에서 분대를 내립니다</small></label><label><input type="radio" name="boss" value="rowan"><canvas width="56" height="56" aria-hidden="true"></canvas>로언 소령<small>싸우는 전차를 고칩니다</small></label><label><input type="radio" name="boss" value="hart"><canvas width="56" height="56" aria-hidden="true"></canvas>하트 준장<small>포탄을 앞세우고 들어갑니다</small></label><label><input type="radio" name="boss" value="mason"><canvas width="56" height="56" aria-hidden="true"></canvas>메이슨 대령<small>싸우는 자리에서 병사를 채웁니다</small></label><label><input type="radio" name="boss" value="ashby"><canvas width="56" height="56" aria-hidden="true"></canvas>애시비 소령<small>한곳에 화력을 모읍니다</small></label><label><input type="radio" name="boss" value="burke"><canvas width="56" height="56" aria-hidden="true"></canvas>버크 중령<small>불길로 길을 끊습니다</small></label><label hidden><input type="radio" name="boss" value="lenz"><canvas width="56" height="56" aria-hidden="true"></canvas>렌츠 대령<small>보병을 한꺼번에 몰아붙입니다</small></label><label hidden><input type="radio" name="boss" value="vogel"><canvas width="56" height="56" aria-hidden="true"></canvas>포겔 장군<small>한 발도 물러서지 않습니다</small></label><label hidden><input type="radio" name="boss" value="brandt"><canvas width="56" height="56" aria-hidden="true"></canvas>브란트 소령<small>급강하 폭격기로 전차를 부숩니다</small></label><label hidden><input type="radio" name="boss" value="neumann"><canvas width="56" height="56" aria-hidden="true"></canvas>노이만 대령<small>로켓을 한꺼번에 쏟아붓습니다</small></label><label hidden><input type="radio" name="boss" value="richter"><canvas width="56" height="56" aria-hidden="true"></canvas>리히터 소령<small>목소리로 적을 얼어붙게 합니다</small></label><label hidden><input type="radio" name="boss" value="schneider"><canvas width="56" height="56" aria-hidden="true"></canvas>슈나이더 대령<small>전차를 앞세워 돌파합니다</small></label><p id="bossnote"></p></fieldset>
+  <fieldset id="startpick" data-mode="free watch"><legend>시작 방식</legend><label><input type="radio" name="start" value="base" checked>본부에서</label><label><input type="radio" name="start" value="jump">공중 강하</label><p class="note"></p></fieldset>
   <fieldset id="stylefoe" data-mode="free"><legend>적 성격</legend></fieldset>
   <fieldset id="styleyellow" data-mode="watch"><legend>연합군 성격</legend></fieldset>
   <fieldset id="styleblue" data-mode="watch"><legend>추축군 성격</legend></fieldset>
@@ -160,8 +161,11 @@
       <dt>지휘관</dt><dd>전투 전에 자기 진영의 지휘관 한 명을 고릅니다. 지휘관은 특별호위대와 함께 전장에 직접 나섭니다. 표시에 별이 있는 분대이고, 보통 분대보다 무기가 좋습니다. 호위병이 대신 맞아 지휘관은 마지막까지 남습니다. 호위대가 전멸하면 90초 뒤 본부에 새 호위대와 돌아오고, 그동안 전용 능력을 쓸 수 없습니다. 위험하면 본부로 물려 병사를 채우세요. 적 호위대를 쓰러뜨리면 적의 전용 능력도 막힙니다</dd>
       <dt>자라는 지휘관</dt><dd>스토리에서는 이야기 화면에서 지휘관을 한 명 고르고 끝까지 함께 갑니다. 1, 2, 4, 6번째로 이긴 뒤에 새 능력을 하나씩 고릅니다. 병사가 늘거나, 전용 능력이 싸지거나, 같은 진영 다른 지휘관 두 명 중 한 명의 능력을 배웁니다. 호위대의 계급도 이어집니다. 배운 능력의 단축키는 ' 입니다</dd>
       <dt>적 성격</dt><dd>돌격형은 초반부터 뭉쳐 밀고 오고, 방어형은 ★을 잡고 진지로 굳히고, 기갑형은 연료를 모아 전차를 빨리 보냅니다. 자유 전투와 AI끼리 대전에서는 시작 화면에서 고를 수 있습니다. 성격이 달라도 적의 수입과 사격 솜씨는 난이도를 따릅니다</dd>
-      <dt>지원 요청</dt><dd><span class="mouse">지원 단추나 단축키(지휘관 전용 능력 0, 폭격 B, 포병 H, 연막 N, 정찰 J)를 누르고 땅을 클릭합니다. 폭격, 이동 탄막, 화염 장막과 연막은 누른 채 끌면 방향이 바뀌고, 오른쪽 클릭으로 취소합니다. </span><span class="finger">지원 단추에서 하나를 고르고 땅에 손가락을 대면 표시가 따라옵니다. 떼면 부르고, 다른 손가락을 대면 취소합니다. </span>정찰기와 공수 분대는 보이지 않는 곳에도 부를 수 있고, 돌격 명령, 사수 명령, 긴급 수리, 긴급 충원, 전차 돌격은 원 안의 아군에게만 듣고, 나머지는 아군이 보는 곳만 됩니다. 폭격과 포격은 적 본부 가까이에 할 수 없습니다. 적도 지원을 부르니 붉은 표시가 뜨면 벗어나세요</dd>
-      <dt>공수 분대</dt><dd>베넷 대령의 능력입니다. 인력 280, 연료 30. 7초 뒤 소총 분대가 낙하산으로 내립니다. 적 본부 가까이와 물 위에는 내릴 수 없습니다. 비어 있는 ★을 노릴 때 좋습니다</dd>
+      <dt>지원 요청</dt><dd><span class="mouse">지원 단추나 단축키(지휘관 전용 능력 0, 폭격 B, 포병 H, 연막 N, 정찰 J, 공수부대 `)를 누르고 땅을 클릭합니다. 폭격, 이동 탄막, 화염 장막, 연막과 공수부대는 누른 채 끌면 방향이 바뀌고, 오른쪽 클릭으로 취소합니다. </span><span class="finger">지원 단추에서 하나를 고르고 땅에 손가락을 대면 표시가 따라옵니다. 떼면 부르고, 다른 손가락을 대면 취소합니다. </span>정찰기와 공수부대는 보이지 않는 곳에도 부를 수 있고, 돌격 명령, 사수 명령, 긴급 수리, 긴급 충원, 전차 돌격은 원 안의 아군에게만 듣고, 나머지는 아군이 보는 곳만 됩니다. 폭격과 포격은 적 본부 가까이에 할 수 없습니다. 적도 지원을 부르니 붉은 표시가 뜨면 벗어나세요</dd>
+      <dt>공수부대</dt><dd>인력 260, 연료 40. 4분부터 부를 수 있습니다. 9초 뒤 수송기가 날아와 정예 보병 한 분대를 낙하산으로 내립니다. 적 전선 뒤에도 내릴 수 있지만 적 본부 가까이, 물 위, 걸어서 닿지 않는 곳에는 안 됩니다. 떠 있는 4초 동안 가까운 적이 쏘고, 기관총과 장갑차가 특히 아프니 적이 없는 곳에 내리세요. 뇌우, 눈보라, 모래바람에서는 흩어집니다. 가까이서 강하고 건물에 들어갈 수 있으며, 본부에서 병사를 채웁니다. 한 번에 세 분대까지입니다. 적과 본부를 잇는 거점을 빼앗으면 그 너머 거점의 수입이 끊깁니다</dd>
+      <dt>적 공수부대 막기</dt><dd>적 수송기가 오면 붉은 원이 뜹니다. 기관총이나 소총 분대를 가까이 보내 떠 있을 때 쏘고, 내린 직후 흩어져 있을 때 치세요. 뒤쪽 거점에 한 분대를 남겨 두면 좋습니다</dd>
+      <dt>공수 분대</dt><dd>베넷 대령의 능력입니다. 인력 240, 연료 30. 공수부대를 1분 일찍 부르고, 7초 만에 한곳에 모여 내립니다</dd>
+      <dt>공중 강하로 시작</dt><dd>자유 전투와 AI끼리 대전의 시작 화면에서 시작 방식을 고를 수 있습니다. 양쪽 공수부대가 ★마다 내리며 전투가 시작됩니다</dd>
       <dt>돌격 명령</dt><dd>렌츠 대령의 능력입니다. 인력 95. 원 안의 보병이 10초 동안 25% 빠르게 움직이고 더 잘 맞히며, 제압을 절반만 받습니다. 이미 묶인 분대도 바로 풀립니다</dd>
       <dt>긴급 수리</dt><dd>로언 소령의 능력입니다. 인력 45, 연료 5. 원 안의 전차와 차량을 9초 동안 45%까지 고칩니다. 싸우거나 움직여도 됩니다</dd>
       <dt>이동 탄막</dt><dd>하트 준장의 능력입니다. 인력 140, 연료 40. 5초 뒤부터 포탄 열다섯 발이 다섯 줄로 앞으로 걸어갑니다. 아군은 다치지 않으니 바로 뒤를 따라가세요</dd>
@@ -224,6 +228,7 @@
 <script src="src/maps/maps-house.js"></script>
 <script src="src/maps/maps-front.js"></script>
 <script src="src/maps/maps-high.js"></script>
+<script src="src/modes/story/map-abbey.js"></script>
 <script src="src/modes/zombie/zombiemap.js"></script>
 <script src="src/modes/zombie/zombiemaps.js"></script>
 <script src="src/modes/sea/seamap.js"></script>
@@ -250,6 +255,7 @@
 <script src="src/modes/story/saga-script.js"></script>
 <script src="src/modes/story/saga-river.js"></script>
 <script src="src/modes/story/saga-forks.js"></script>
+<script src="src/modes/story/saga-summer.js"></script>
 <script src="src/modes/story/saga.js"></script>
 <script src="src/core/pause.js"></script>
 <script src="src/battle/wreck.js"></script>
@@ -258,6 +264,7 @@
 <script src="src/support/airdrop.js"></script>
 <script src="src/units/growth.js"></script>
 <script src="src/units/boss.js"></script>
+<script src="src/support/paratroop.js"></script>
 <script src="src/units/bossmore.js"></script>
 <script src="src/battle/cover.js"></script>
 <script src="src/support/fortify.js"></script>
@@ -268,9 +275,12 @@
 <script src="src/modes/sea/icesea.js"></script>
 <script src="src/modes/sea/flattop.js"></script>
 <script src="src/modes/sea/beachmap.js"></script>
+<script src="src/modes/story/map-cove.js"></script>
 <script src="src/modes/sea/landing.js"></script>
+<script src="src/modes/story/saga-land.js"></script>
 <script src="src/battle/indoor.js"></script>
 <script src="src/modes/campaign/missions-indoor.js"></script>
+<script src="src/modes/campaign/missions-jump.js"></script>
 <script src="src/battle/ambient.js"></script>
 <script src="src/core/main.js"></script>
 <script src="src/ui/controls.js"></script>
@@ -289,6 +299,7 @@
 <script src="src/ui/weatherselect.js"></script>
 <script src="src/ui/sidepick.js"></script>
 <script src="src/ui/bosspick.js"></script>
+<script src="src/ui/jumpstart.js"></script>
 <script src="src/modes/campaign/stages.js"></script>
 <script src="src/ui/styleselect.js"></script>
 <script src="src/audio/music.js"></script>

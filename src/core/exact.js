@@ -2,12 +2,13 @@
 // between two browsers that is enough for the two battlefields to drift apart. These use only + - * / and Math.sqrt, which are exact everywhere.
 // Has to be the first script: some places on the maps are worked out while the files load. Right to within the last digit or two; about as fast.
 'use strict';
+const ROUGH = { sin: Math.sin, exp: Math.exp }; // the browser's own, several times as fast: for sounds only, never for the battle
 {
   const HALF_PI = 1.5707963267948966, PI_A = 1.57079632673412561417, PI_B = 6.07710050650619224932e-11, LN2_A = 6.93147180369123816490e-01, LN2_B = 1.90821492927058770002e-10;
   const sinOf = (x, y) => { const z = x * x, v = z * x, r = 8.33333333332248946124e-03 + z * (-1.98412698298579493134e-04 + z * (2.75573137070700676789e-06 + z * (-2.50507602534068634195e-08 + z * 1.58969099521155010221e-10))); return x - ((z * (.5 * y - v * r) - y) + v * 1.66666666666666324348e-01); };
   const cosOf = (x, y) => { const z = x * x, r = z * (4.16666666666666019037e-02 + z * (-1.38888888888741095749e-03 + z * (2.48015872894767294178e-05 + z * (-2.75573143513906633035e-07 + z * (2.08757232129817482790e-09 + z * -1.13596475577881948265e-11))))), h = .5 * z, w = 1 - h; return w + (((1 - w) - h) + (z * r - x * y)); };
   const wave = (x, shift) => { // the quarter turn nearest to x, and what is left in two parts
-    const n = Math.round(x / HALF_PI), a = x - n * PI_A, b = n * PI_B, y = a - b, rest = (a - y) - b, q = ((n + shift) % 4 + 4) % 4;
+    const n = Math.round(x / HALF_PI), a = x - n * PI_A, b = n * PI_B, y = a - b, rest = (a - y) - b, q = n > -1e9 && n < 1e9 ? n + shift & 3 : ((n + shift) % 4 + 4) % 4; // the remainder of a fraction is slow
     return q === 0 ? sinOf(y, rest) : q === 1 ? cosOf(y, rest) : q === 2 ? -sinOf(y, rest) : -cosOf(y, rest);
   };
   const HI = [4.63647609000806093515e-01, 7.85398163397448278999e-01, 9.82793723247329054082e-01, 1.57079632679489655800e+00], LO = [2.26987774529616870924e-17, 3.06161699786838301793e-17, 1.39033110312309984516e-17, 6.12323399573676603587e-17];
@@ -21,15 +22,17 @@
     const r = k < 0 ? x - x * (s + t) : HI[k] - ((x * (s + t) - LO[k]) - x);
     return v < 0 ? -r : r;
   };
+  const TWOS = new Float64Array(2047); // 2 to the power of -1023 to 1023
+  for (let n = 0, v = 1; n < 1024; n++, v *= 2) { TWOS[1023 + n] = v; TWOS[1023 - n] = 1 / v; }
   const exp = x => {
     if (x !== x) return NaN;
     if (x > 709.7) return Infinity;
     if (x < -708) return 0;
     const n = Math.round(x / Math.LN2), r = (x - n * LN2_A) - n * LN2_B;
-    let sum = 1, k = 14;
-    for (; k > 0; k--) sum = 1 + sum * r / k;
-    for (let left = Math.abs(n), base = n < 0 ? .5 : 2; left; left >>= 1, base *= base) if (left & 1) sum *= base; // powers of two are exact
-    return sum;
+    let sum = 1 + r / 14; // written out, as a loop over these is much slower
+    sum = 1 + sum * r / 13; sum = 1 + sum * r / 12; sum = 1 + sum * r / 11; sum = 1 + sum * r / 10; sum = 1 + sum * r / 9; sum = 1 + sum * r / 8; sum = 1 + sum * r / 7;
+    sum = 1 + sum * r / 6; sum = 1 + sum * r / 5; sum = 1 + sum * r / 4; sum = 1 + sum * r / 3; sum = 1 + sum * r / 2; sum = 1 + sum * r;
+    return n > 1023 ? Infinity : sum * TWOS[n + 1023]; // powers of two are exact
   };
   const log = x => {
     if (!(x > 0)) return x === 0 ? -Infinity : NaN;
