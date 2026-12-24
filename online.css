@@ -1,0 +1,17 @@
+/* a match against a friend (online.js) */
+.guest{--us:#6f9bdc;--foe:#f4c44a} /* the one who leads the blue side sees it as the own one */
+#duel{width:100%;display:grid;gap:12px}#panel #duel p{margin:0}#duelsay{font-weight:700;word-break:keep-all}
+#dueldoor:not([hidden]),#duelroom:not([hidden]){display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+#dueldoor p{display:flex;gap:8px;align-items:center;white-space:nowrap}#duel button{min-height:48px}
+#duelcode{width:8.5em;min-height:48px;box-sizing:border-box;padding:0 12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 18px var(--px)}
+#duelnumber{font:700 28px/1.2 var(--px);margin-left:8px;user-select:all;-webkit-user-select:all}
+.duelpage:not(.duelin) #panel :is(#maps,#sky,#bosspick,#sidepick,#duelkind),.duelguest #panel :is(#maps,#sky,#sidepick,#duelkind),.nogo #go{display:none!important}
+.duelpage:not(.duel-land) #panel :is(#maps,#bosspick),.duelpage:not(.duel-naval) #panel :is(#seas,#fleet),.duelguest #panel #seas{display:none!important} /* each kind has its own battlefields */
+.dueling :is(#keep,#leave),body:not(.dueling) #duelleave{display:none!important}
+#duel{margin-bottom:18px}#duelleave{margin:14px 0 0;width:100%}#duelquit{width:100%}#duelsure:not([hidden]){padding:14px;background:var(--paper2);display:flex;flex-wrap:wrap;gap:12px}#panel #duelask{width:100%;margin:0;word-break:keep-all}#duelsure button{flex:1 1 30%}
+#duelwait{position:fixed;top:140px;left:50%;transform:translateX(-50%);margin:0;padding:8px 16px;background:var(--sun);color:var(--ink);font:700 14px var(--px);max-width:90vw;word-break:keep-all;pointer-events:none;z-index:2}#duelwait[hidden]{display:none}.atmenu #duelwait{display:none}
+/* nothing to choose on the left: one narrow column */
+.duelpage:is(:not(.duelin),.duelguest) #panel[data-page=setup] section{max-width:560px;grid-template-columns:minmax(0,1fr)}.duelpage:is(:not(.duelin),.duelguest) #panel[data-page=setup] :is(section>*,#levels>*,#sky>*){grid-column:1}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){[data-page=setup] #levels>:is(#duel,#duelkind){order:1;margin:0 0 16px}} /* the invitation comes before the maps */
+#duelmap{width:min(100%,260px);image-rendering:pixelated}#duelmap[hidden]{display:none} /* mapsend.js */
+.duel-land #maps .own{order:-1} /* in the room the drawn maps come first */

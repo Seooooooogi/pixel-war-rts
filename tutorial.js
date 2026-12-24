@@ -1,0 +1,146 @@
+// The first lesson: a short, guided match on the village map with one rifle squad.
+// Move, take a flag, use cover, go into a house, take a star and hold it until the enemy's score is gone.
+// It is an ordinary match with the computer player switched off; the few enemies are sent from here.
+'use strict';
+let stepLesson, drawLesson; // called from frame() and draw() in main.js
+let teaching = false; // true from the start of the lesson until its result has been shown
+{
+  const FOE_SCORE = 10, HOUSE = [-8, -8.8], WALL = [-4.4, -5.8], OVER = [11, -7.6];
+  const mouse = t => `<span class="mouse">${t}</span>`, finger = t => `<span class="finger">${t}</span>`;
+  const plaza = () => POINTS[2], bridge = () => POINTS[5], house = () => buildingAt(...HOUSE);
+  const near = (x, y, r) => mine().some(s => Math.hypot(s.x - x, s.y - y) < r);
+  const foes = () => squads.filter(s => s.team === 1 && s.men.length && s.state !== 'retreat');
+  const flagged = p => p.owner === 0 ? 100 : p.by === 0 ? Math.floor(p.hold * 100) : 0;
+  const safe = s => s.state === 'hold' && s.men.filter(m => coverFrom(m.x, m.y, ...OVER) >= 2).length >= s.men.length * .6;
+  // at: where the yellow sign stands. now: the line that keeps changing. done: when to go on. Texts for mouse and touch differ.
+  const LESSONS = [
+    { title: '분대 움직이기', at: () => ({ x: -12.6, y: -1.8 }),
+      text: mouse('<b>왼쪽 클릭</b>으로 분대를 고른 뒤, 노란 표시가 있는 곳을 <b>오른쪽 클릭</b>하세요.') + finger('분대를 <b>손가락으로 끌어</b> 노란 표시에 놓으세요. 빈 땅을 끌면 화면이 움직입니다.'),
+      done: () => near(-12.6, -1.8, 3) },
+    { title: '깃발 점령하기', at: () => ({ x: plaza().x, y: plaza().y, high: 5.6 }),
+      text: `깃발 둘레의 원 안으로 분대를 ${mouse('보내고')}${finger('끌어 놓고')} 점령될 때까지 기다리세요. 점령한 거점은 병력을 뽑을 인력이나 연료를 줍니다.`,
+      now: () => flagged(plaza()) && `점령 ${flagged(plaza())}%`, done: () => plaza().owner === 0 },
+    { title: '엄폐하기', at: () => ({ x: WALL[0], y: WALL[1] }), begin: () => enemy(...OVER, 3),
+      text: `개울 건너에 적이 보입니다. 분대를 돌담 뒤로 ${mouse('보내세요')}${finger('끌어 놓으세요')}. 병사가 설 자리에 뜨는 마름모가 <span class="key" style="background:#60ce5c"></span>초록이면 강한 엄폐입니다.`,
+      done: () => !foes().length || mine().some(s => safe(s) && Math.hypot(s.x - WALL[0], s.y - WALL[1]) < 5) },
+    { title: '엄폐한 채 싸우기', at: () => foes()[0] && { x: foes()[0].x, y: foes()[0].y, high: 6, bare: true },
+      text: `적이 다가옵니다. 담이 총알을 막아 주니 자리를 지키세요. 가까운 적은 분대가 알아서 쏩니다. ${mouse('적을 오른쪽 클릭하면')}${finger('분대를 적에게 끌어 놓으면')} 그 적을 쫓아가 공격합니다.`,
+      each: () => foes().forEach(chase), done: () => !foes().length },
+    { title: '건물에 들어가기', at: () => house() && ({ ...middle(house()), high: house().height, house: house() }),
+      text: `${mouse('분대를 고르고 표시된 집을 <b>오른쪽 클릭</b>하세요.')}${finger('분대를 표시된 <b>집 위에 끌어 놓으세요.</b>')} 창문에서 쏘는 분대는 돌담 뒤보다 안전하고 더 멀리 봅니다.`,
+      now: () => mine().some(s => s.enter) && '집으로 가는 중', done: () => !house() || mine().some(s => s.inside) },
+    { title: '★ 깃발 차지하기', at: () => ({ x: bridge().x, y: bridge().y, high: 8.6 }),
+      text: `이기려면 <b>★ 깃발</b>이 필요합니다. ${mouse('분대를 다리 위의 ★으로 보내')}${finger('분대나 아래 카드를 다리 위의 ★으로 끌어 놓아')} 점령하세요. 건물 안에서는 점령할 수 없고, 이동을 명령하면 밖으로 나옵니다.`,
+      now: () => flagged(bridge()) && `★ 점령 ${flagged(bridge())}%`, done: () => bridge().owner === 0 },
+    { title: '★을 지켜 이기기', at: () => ({ x: bridge().x, y: bridge().y, high: 8.6 }), begin: () => { raid = 5; },
+      text: '★을 적보다 많이 쥔 동안 <b>적 점수가 줄어듭니다.</b> 0이 되면 승리입니다. 적이 빼앗으러 오니 ★ 곁을 지키세요.',
+      now: () => bridge().owner === 0 ? `적 점수 ${Math.ceil(score[1])}` : '★을 되찾으세요',
+      each: dt => { if (raid > 0 && (raid -= dt) <= 0) { enemy(20.5, -.6, 3); say('적이 ★을 빼앗으러 옵니다'); } for (const s of foes()) if (s.state === 'hold' && !s.target) near(s.x, s.y, 16) ? chase(s) : sendTo(s, bridge().x + 1.5, bridge().y, Math.PI); },
+      done: () => false }, // the match itself ends this one
+  ];
+  let at = 0, raid = 0, beat = 0, wait = 0, pan = null;
+  const first = { title: $('title').textContent, story: $('story').textContent };
+
+  function enemy(x, y, count) { // a few riflemen who shoot badly
+    const s = addSquad(1, 'rifle', '소총 분대', x, y, Math.PI);
+    while (s.men.length > count) men.splice(men.indexOf(s.men.pop()), 1);
+    s.size = count; s.seenAt = battle.time;
+    return s;
+  }
+  function chase(s) {
+    if (s.men.length < 2) { orderRetreat(s); return; }
+    const prey = mine().sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
+    if (!prey || s.target) return;
+    prey.seenAt = battle.time; orderAttack(s, prey);
+  }
+  function show(n) {
+    at = n; wait = 0;
+    const l = LESSONS[n];
+    $('lessonstep').textContent = `${n + 1}/${LESSONS.length}`; $('lessontitle').textContent = l.title; $('lessontext').innerHTML = l.text; $('lessonnow').textContent = '';
+    if (l.begin) l.begin();
+    tidy(); look();
+  }
+  const tidy = () => document.documentElement.style.setProperty('--lesson', $('lesson').offsetHeight + 'px'); // short messages appear below the card
+  function look() { // bring the squad and the sign into view together
+    const s = mine()[0], t = LESSONS[at].at();
+    if (!s || !t) return;
+    const [ax, ay] = badgeAt(s), a = { sx: ax, sy: ay }, b = project(t.x, t.y, 0);
+    const card = $('lesson'), wide = phone.matches && VW > VH; // on a phone the card covers much of the ground: use the part beside or below it
+    pan = { x: (a.sx + b.sx) / 2 - (wide ? card.offsetWidth / 2 / scale : 0), y: (a.sy + b.sy) / 2 - (phone.matches && !wide ? card.offsetHeight / 2 / scale : 0), left: 1 };
+  }
+  function begin() {
+    if ($('go').disabled) return; // a battlefield is still being drawn
+    if (chart !== MAPS[0]) { // the lesson is written for the village
+      addEventListener('mapchange', () => setTimeout(begin), { once: true });
+      const input = document.querySelector('#maps input'); input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
+    beginSides('allies'); newBattle(0); before.clear(); picked.clear(); drop(); fresh = false; lead = warned = 0;
+    battle.lesson = true; robots[1] = false; squads = []; men = []; battle.names = {}; battle.aim = [1.15, .3]; score[1] = FOE_SCORE;
+    const s = raise(0, 'rifle'); // back at the headquarters, a short walk from the first sign
+    for (const m of s.men) { m.x -= 6; } s.x -= 6; s.dest = [s.x, s.y];
+    applySky({ night: false, fall: 'clear' }); resetFog();
+    $('levels').hidden = true; $('panel').hidden = true; $('learn').blur(); running = true; teaching = true;
+    document.body.classList.add('teaching');
+    focusOn(s); show(0);
+  }
+  function end() { teaching = false; robots[1] = true; document.body.classList.remove('teaching'); }
+  function quit() {
+    end(); running = false; if (halted) setHalted(false);
+    drop(); picked.clear(); newBattle(); fresh = true;
+    $('title').textContent = first.title; $('story').textContent = first.story;
+    $('goal').hidden = false; $('more').open = false; $('levels').hidden = false; $('panel').hidden = false;
+    campaign.rest();
+  }
+  stepLesson = dt => { // called every frame
+    if (!teaching) return;
+    if (battle.over) {
+      if ($('panel').hidden) return; // refreshPanels() opens the result first
+      end();
+      $('title').textContent = '승리. 이제 실제 전투입니다';
+      $('story').textContent = '★을 적보다 많이 지켜 적 점수를 0으로 만들었습니다. 실제 전투도 똑같이 이기며, 점수는 양쪽 300점에 ★은 세 곳입니다. 적 본부를 점령하면 점수와 상관없이 바로 이기고, 아군 본부를 뺏기면 바로 집니다. 모은 인력과 연료로 병력을 더 뽑고, 병사가 많이 쓰러진 분대는 후퇴시켜 본부에서 채우세요.';
+      campaign.rest(); $('learn').firstChild.textContent = '안내 판 다시 하기';
+      return;
+    }
+    if (pan) {
+      if (act || down.size) pan = null;
+      else { const k = Math.min(1, dt * 5); cam.x += (pan.x - cam.x) * k; cam.y += (pan.y - cam.y) * k; hold(); if ((pan.left -= dt) < 0) pan = null; }
+    }
+    if (!running || halted) return;
+    const l = LESSONS[at];
+    score[0] = MATCH.score; // the lesson cannot be lost
+    if (at < LESSONS.length - 1) { // a star taken early does not end the lesson, and the enemy takes no flags yet
+      score[1] = FOE_SCORE;
+      for (const p of POINTS) if (p.kind !== 'base' && p.owner !== 0 && p.by === 1) { p.owner = p.by = NONE; p.hold = 0; }
+    }
+    for (const s of squads) if (s.team && atBase(s) && s.state === 'hold') { men = men.filter(m => m.squad !== s); s.men = []; } // fled for good
+    if (l.each) l.each(dt);
+    if ((beat -= dt) > 0) return;
+    beat = .2;
+    if (!mine().length && !queues[0].length) { raise(0, 'rifle'); say('본부에 새 분대가 왔습니다'); look(); }
+    const idle = !chosen().length && !document.body.classList.contains('touch') && !(l.now && l.now());
+    const text = idle && at !== 3 ? '먼저 분대를 왼쪽 클릭으로 고르세요' : l.now && l.now() || '';
+    if ($('lessonnow').textContent !== text) $('lessonnow').textContent = text;
+    tidy();
+    if (wait) { if ((wait -= .2) <= 0) show(at + 1); } // a moment to see what was achieved
+    else if (l.done()) { wait = 1; hear('taken'); $('lessonnow').textContent = ''; }
+  };
+  drawLesson = (left, top) => { // a bouncing arrow, a ring on the ground, and a pointer at the edge when the place is out of sight
+    if (!teaching || battle.over || wait) return;
+    const t = LESSONS[at].at();
+    if (!t) return;
+    const p = project(t.x, t.y, t.high || 0), hop = STILL ? 0 : Math.round(Math.abs(Math.sin(clock * 4)) * 5), sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top - 5 - hop, m = 16;
+    if (t.house) ringHouse(t.house, YELLOW, left, top);
+    else if (!t.high) for (let a = 0; a < 6.283; a += .05) groundDot(t.x + Math.cos(a) * 1.8, t.y + Math.sin(a) * 1.8, YELLOW, left, top);
+    if (sx > 4 && sy > 14 && sx < VW - 4 && sy < VH) arrow(sx, sy, 0, 1);
+    else { const cx = clamp(sx, m, VW - m), cy = clamp(sy, m, VH - m), d = Math.hypot(sx - VW / 2, sy - VH / 2) || 1; arrow(cx, cy, (sx - VW / 2) / d, (sy - VH / 2) / d); }
+  };
+  function arrow(x, y, ux, uy) { // its tip at x, y, pointing along u
+    for (const [grow, color] of [[1.6, INK], [0, YELLOW]]) for (let j = -18; j <= 18; j++) for (let i = -18; i <= 18; i++) {
+      const back = -(i * ux + j * uy), side = Math.abs(i * uy - j * ux);
+      if (back > -grow && back < 14 + grow && side < (back < 8 + grow ? Math.min(back, 8) * .95 + grow : 2.6 + grow)) flat(x + i, y + j, 1, 1, color);
+    }
+  }
+  $('learn').addEventListener('click', begin);
+  $('lessonquit').addEventListener('click', quit);
+}

@@ -1,0 +1,4 @@
+/* the game as an app (app.js): the end of the settings page */
+:is(#app,#demoset) h2{font:700 16px/1.3 var(--px);margin:22px 0 8px}#panel #app p{margin:0 0 10px;font-size:14px}#app #full{margin-bottom:10px}
+#carrycode{display:block;width:100%;margin:0 0 12px;padding:8px 10px;border:0;border-radius:0;box-shadow:var(--edge);background:#fff;color:var(--ink);font:16px/1.4 ui-monospace,Menlo,monospace;resize:none;word-break:break-all}
+#panel #app #carrytold{margin:12px 0 0;font-weight:700}

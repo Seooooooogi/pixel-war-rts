@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>픽셀 전쟁 RTS</title>
+<meta name="claude:search" content="A pixel-art real-time strategy war game in the browser. The player leads rifle, assault, machine-gun, sniper, rocket, flamethrower, medic, mortar and anti-tank squads, scout cars, troop-carrying half-tracks and tanks, knocks down buildings, captures supply-linked sectors for manpower and fuel, raises new squads and wins by holding three star flags or by taking the enemy headquarters, on one of three maps, under fog of war with garrisoned houses, tactical pause and its own music, against a computer opponent in matches of about ten to fifteen minutes. Isometric WW2-style village drawn in code. Style after pixel-plays, rules inspired by Company of Heroes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="픽셀 전쟁">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#2a2b22">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="cloud.css">
+<link rel="stylesheet" href="saga.css">
+<link rel="stylesheet" href="online.css">
+<link rel="stylesheet" href="records.css">
+<link rel="stylesheet" href="editor.css">
+<style>
+/* The look of everything is in ui.css. A feature may keep its own few lines here, in a commented block of its own. */
+/* weapons for a squad (gear.js, gearpick.js) */
+.teaching #gear{display:none!important}
+#gearmenu:not([hidden]){position:fixed;display:grid;grid-template-columns:repeat(2,212px);gap:6px;padding:8px;left:312px;bottom:calc(var(--digup,80px) + 8px);background:var(--deck);box-shadow:var(--edge);z-index:1}.watching #gearmenu{display:none!important}
+#hud #gearmenu button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:3px;align-content:start;text-align:left;padding:9px 10px;box-shadow:none}#hud #gearmenu button::before{grid-row:1/4;width:24px;height:24px}
+#gearmenu b{font:700 12px var(--px)}#gearmenu span{font:12px/1.35 var(--text);color:var(--dim);word-break:keep-all}#gearmenu b .mouse{font:12px var(--px)}#gearmenu .cost{font-family:var(--px)}#hud #gearmenu .no{background:#303126;color:#a8a48f}
+.gearmark{display:inline-block;margin-left:4px;vertical-align:-2px}.gearmark:empty:not([data-icon]){display:none}.gearmark::before{width:12px!important;height:12px!important}.tiny .gearmark{display:none}
+@media(max-width:1320px) and (min-width:901px){#gearmenu:not([hidden]){left:268px}}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){#gearmenu:not([hidden]){left:0;right:0;bottom:var(--dock);grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:0 -2px var(--ink)}}
+@media(max-height:500px) and (min-width:560px){#gearmenu:not([hidden]){left:auto;width:440px}}
+/* inside a building (indoor.js): what cannot come in is not offered */
+body:not(.indoors) #digmenu [data-kind=charge],.indoors #digmenu [data-kind=bunker],.indoors #gearmenu [data-kind=tube],.indoors #buys :is([data-type=tank],[data-type=heavy],[data-type=scout],[data-type=carrier],[data-type=mortar],[data-type=at],[data-type=rocket]){display:none!important}
+/* survival: the button that calls the next attack, and the record on the setup page */
+#nextwave{position:absolute;top:calc(var(--ground,0px) + 64px);right:14px;display:grid;justify-items:center;gap:1px;padding:7px 14px;line-height:1.25}#nextwave[hidden],body:not(.mission) #nextwave{display:none}#nextwave span{font-size:13px;font-weight:400}
+#survivalbest{padding:10px 14px;background:#fff3b0}#panel #survivalbest p{margin:0;display:flex;flex-wrap:wrap;gap:2px 18px}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){#nextwave{top:calc(var(--ground) + 88px);right:8px;padding:6px 10px;font-size:13px}#nextwave span{font-size:12px}}
+/* ---------- the sea battle: seascreen.js ---------- */
+.atsea :is(#dig,#gear,#unload){display:none!important}.atsea #sidepick :is(small,.note){display:none}@media(max-height:500px){.atsea canvas.face{width:42px;height:42px}}
+#panel #fleet{display:grid;gap:6px}#panel #fleet[hidden]{display:none}#fleet div{display:grid;grid-template-columns:92px 1fr;gap:0 12px;align-items:center;padding:6px 10px;background:#e9dfc3}#fleet canvas{grid-row:span 2;width:92px;height:56px;image-rendering:pixelated;object-fit:contain}#fleet b{align-self:end}#fleet small{align-self:start}#fleet div.spot{display:block;padding:8px 12px}#fleet .spot small{display:block;margin-top:2px}
+@media(min-width:901px){[data-page=setup] #levels>#seas{grid-row:2/4;grid-template-columns:1fr 1fr}#seas canvas{max-height:120px;object-fit:contain}[data-page=setup] #levels>#fleet{grid-column:1;grid-row:4/26;grid-template-columns:1fr 1fr;gap:12px;align-content:start}#fleet div{grid-template-columns:1fr;padding:12px 16px 14px;gap:4px}#fleet canvas{grid-row:auto;width:100%;height:112px}#fleet div.spot{padding:14px 16px}#fleet .spot small{line-height:1.6;margin-top:8px}}
+@media(max-width:900px){#panel #levels>#fleet{order:4;grid-template-columns:1fr 1fr}#fleet div{grid-template-columns:52px 1fr;padding:5px 8px;gap:0 8px}#fleet canvas{width:52px;height:44px}#fleet small{font-size:12px;line-height:1.35}}
+/* ---------- the zombie defence: zombiescreen.js ---------- */
+.undead :is(#strike,#gear){display:none!important}#hud #raid[hidden]{display:none!important}
+#raid{text-align:left;line-height:1.2;--full:0%;background:linear-gradient(90deg,#8d3a2c var(--full),transparent 0)}#raid>span{font-size:12px;font-weight:400}#hud #raid.ready{background:var(--sun);color:var(--ink)}
+#padmenu:not([hidden]){position:fixed;display:grid;grid-template-columns:repeat(3,190px);gap:6px;padding:8px;left:312px;bottom:calc(var(--digup,80px) + 8px);background:var(--deck);box-shadow:var(--edge);z-index:1}
+#padmenu header{grid-column:1/-1;display:flex;align-items:center;gap:10px;font:12px/1.4 var(--text);color:var(--dim)}#padmenu header b{font:700 13px var(--px);color:var(--sun)}#padmenu header p{margin:0;flex:1;word-break:keep-all}#hud #padmenu header button{min-width:44px;min-height:40px;padding:4px 10px}
+#hud #padmenu>button{display:grid;align-content:start;gap:3px;text-align:left;padding:8px 10px;box-shadow:none}#padmenu>button b{font:700 13px var(--px)}#padmenu>button span{font:12px/1.35 var(--text);color:var(--dim);word-break:keep-all}#padmenu>button .cost{font:12px var(--px);color:var(--sun)}
+#hud #padmenu>button.no{background:#303126;color:#a8a48f}#hud #padmenu>button.no .cost{color:#e08a78}
+#zombiebest{padding:10px 14px;background:#fff3b0}#panel #zombiebest p{margin:0;display:flex;flex-wrap:wrap;gap:2px 18px}
+@media(max-width:1320px) and (min-width:901px){#padmenu:not([hidden]){left:268px}}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){#padmenu:not([hidden]){left:0;right:0;bottom:var(--dock);grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:0 -2px var(--ink)}}
+@media(max-height:720px) and (max-width:900px){#hud #padmenu>button{padding:5px 8px;gap:1px}#padmenu:not([hidden]){gap:4px;padding:6px 8px}}
+@media(max-height:500px) and (min-width:560px){#padmenu:not([hidden]){left:auto;width:560px;grid-template-columns:repeat(3,minmax(0,1fr))}#padmenu>button span:not(.cost){display:none}}
+</style>
+</head>
+<body class="atmenu">
+<canvas id="c" aria-label="위에서 비스듬히 내려다본 마을 전장"></canvas>
+<p id="loading"><b>픽셀 전쟁</b><span>전장을 그리는 중</span></p>
+<div id="box"></div>
+<div id="still"><span>멈춤<b class="order">. 명령을 내리세요</b><b class="look">. 두 편의 명령 표시</b></span></div>
+<div id="hud">
+  <div id="top">
+    <div id="stock"><p data-icon="man" title="인력"><span class="name">인력</span> <b id="mp"></b><small id="mpg"></small></p><p data-icon="fuel" title="연료"><span class="name">연료</span> <b id="fu"></b><small id="fug"></small></p><p data-icon="helmet" title="병력"><span class="name">병력</span> <b id="pop"></b></p></div>
+    <div id="score"><div id="tally"><span id="usname">아군 점수</span><b id="us"></b><i class="gauge" aria-hidden="true"><i id="usbar"></i></i><span id="stars"></span><i class="gauge foe" aria-hidden="true"><i id="thembar"></i></i><b id="them"></b><span id="themname">적 점수</span></div><button id="mission" type="button" title="누르면 목표를 봅니다"><b id="missionname"></b><i><i id="missionbar"></i></i><b id="missionamount"></b><span>남은 시간</span><b id="missionleft"></b></button><span id="now"></span></div>
+    <div id="tools"><button id="sound" type="button" title="M"></button><button id="halt" type="button" data-icon="pause" aria-pressed="false">일시정지<span class="mouse"> (Space)</span></button><button id="help" type="button" data-icon="menu">메뉴</button></div>
+    <p id="fps" hidden></p>
+  </div>
+  <p id="toast" role="status"></p>
+  <p id="duelwait" role="status" hidden></p>
+  <div id="squads"><div id="watch"></div><div id="bar"><button id="open" type="button" data-icon="make" aria-expanded="false" aria-controls="make">생산</button><button id="strike" type="button" data-icon="air" aria-pressed="false" aria-expanded="false" aria-controls="calls"><b>지원</b><span></span></button><button id="raid" type="button" data-icon="air" aria-pressed="false" hidden><b>폭격</b><span></span></button><button id="dig" type="button" data-icon="dig" aria-expanded="false" aria-controls="digmenu">진지<span class="mouse"> (I)</span></button><button id="gear" type="button" data-icon="gear" aria-expanded="false" aria-controls="gearmenu" hidden>장비</button><button id="back" type="button" data-icon="back">후퇴<span class="mouse"> (R)</span></button><button id="unload" type="button" data-icon="unload" hidden>하차<span class="mouse"> (O)</span></button><button id="multi" type="button" data-icon="multi" aria-pressed="false">여러 분대</button><button id="all" type="button" data-icon="all">전체</button></div><div id="cards"></div></div>
+  <button id="nextwave" type="button" hidden><b>다음 공격 부르기</b><span></span></button>
+  <div id="zoom"><button id="nearer" type="button" aria-label="확대" title="확대 (+)">+</button><button id="wider" type="button" aria-label="축소" title="축소 (-)">−</button></div>
+  <div id="make"><p id="queue">병력 생산</p><i id="queuebar" aria-hidden="true"><i></i></i><div id="buys"></div></div>
+  <div id="calls"></div>
+  <div id="digmenu" hidden></div>
+  <div id="gearmenu" hidden></div>
+  <div id="padmenu" role="group" aria-label="포좌" hidden></div>
+  <div id="digput"><button id="digyes" type="button">여기에 짓기</button><button id="digturn" type="button">돌리기</button><button id="digno" type="button">취소</button></div>
+  <canvas id="mini" aria-label="작은 지도. 누르면 그곳으로 이동합니다."></canvas>
+</div>
+<div id="lesson" role="status"><p><b id="lessonstep"></b><b id="lessontitle"></b></p><p id="lessontext"></p><p id="lessonnow"></p><button id="lessonquit" type="button">안내 그만하기</button></div>
+<div id="sagaradio" role="status" hidden></div>
+<div id="saga" hidden></div>
+<!-- One panel, several pages. ui.js picks the page; data-on names the pages an element belongs to, data-mode the game modes. -->
+<div id="panel" data-page="home"><section>
+  <div id="home" data-on="home">
+    <p id="logo">픽셀 전쟁</p>
+    <p id="resumenote" role="status" hidden></p>
+    <div id="menu"><button id="resume" type="button" data-icon="play" hidden><b>하던 판 이어하기</b><span></span><small>새 판을 시작하면 이 판은 지워집니다</small></button>
+      <button id="learn" type="button" data-icon="flag"><b>처음이라면 안내 판부터 (3분)</b><span>분대 하나로 직접 해보며 이기는 법까지 익힙니다</span></button></div>
+    <div class="pair"><button type="button" data-go="records" data-icon="medal">전적</button><button type="button" data-go="help" data-icon="book">조작법</button><button type="button" data-go="settings" data-icon="sound">설정</button></div>
+  </div>
+  <div id="crumb" data-on="setup help settings records forge"><button id="prev" type="button" data-icon="left" aria-label="뒤로">뒤로</button><h2 id="pagename"></h2></div>
+  <h1 id="title" data-on="setup pause result">★을 지키거나 적 본부를 점령하세요</h1>
+  <p id="story" data-on="setup pause result">양쪽 모두 300점으로 시작합니다. 적 점수를 먼저 0으로 만들거나, 적 본부를 점령하면 승리입니다.</p>
+  <ol id="missiongoal" data-on="setup pause"></ol>
+  <div id="levels" data-on="setup"><fieldset id="mode"><legend>방식</legend><label data-icon="book" data-about="연합군과 추축군, 두 중대의 이야기. 살아남은 분대가 다음 전투로 이어집니다"><input type="radio" name="mode" value="story">스토리</label><label data-icon="flag" data-about="전투와 임무를 차례로 깨며 점점 강한 적을 만납니다"><input type="radio" name="mode" value="stages" checked>스테이지 진행</label><label data-icon="swords" data-about="전장, 난이도, 날씨를 마음대로 고릅니다"><input type="radio" name="mode" value="free">자유 전투</label><label data-icon="bunker" data-about="끝없이 몰려오는 적을 막고 최고 기록에 도전합니다"><input type="radio" name="mode" value="survival">생존전</label><label data-icon="skull" data-about="묘지의 벙커를 지키며 끝없이 일어나는 좀비를 화력으로 쓸어버립니다"><input type="radio" name="mode" value="zombie">좀비 디펜스</label><label data-icon="anchor" data-about="구축함, 잠수함, 전함을 몰고 바다에서 싸웁니다"><input type="radio" name="mode" value="naval">해상전</label><label data-icon="eye" data-about="두 AI의 싸움을 지켜봅니다"><input type="radio" name="mode" value="watch">AI끼리 대전</label><label data-icon="duo" data-about="방을 만들어 주소를 보내면 친구와 일대일로 겨룹니다"><input type="radio" name="mode" value="online">친구와 대전</label></fieldset>
+  <div id="duel" data-mode="online"><p id="duelsay" role="status"></p>
+    <div id="dueldoor"><button id="duelmake" type="button">방 만들기</button><p><label for="duelcode">방 번호</label><input id="duelcode" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="숫자 6자리"><button id="dueljoin" type="button">들어가기</button></p></div>
+    <div id="duelroom" hidden><p>방 번호 <b id="duelnumber"></b></p><button id="duelshare" type="button">초대 주소 보내기</button><button id="duelout" type="button">방 나가기</button></div></div>
+  <fieldset id="duelkind" data-mode="online"><legend>대전 종류</legend><label><input type="radio" name="duelkind" value="land" checked>지상전</label><label><input type="radio" name="duelkind" value="naval">해상전</label></fieldset>
+  <fieldset id="maps"><legend>전장</legend></fieldset>
+  <fieldset id="seas" data-mode="naval online"><legend>바다</legend></fieldset>
+  <fieldset id="stagelist"><legend>스테이지</legend></fieldset>
+  <p id="brief" hidden></p>
+  <p id="watchnote" data-mode="watch">두 AI가 같은 조건으로 싸우고, 직접 명령하지 않고 지켜봅니다. 안개 없이 전장 전체가 보이고 속도를 4배까지 올릴 수 있습니다.</p>
+  <fieldset id="talepick" data-mode="story"><legend>이야기</legend></fieldset>
+  <div id="sagabrief" data-mode="story"></div>
+  <div id="survivalbest" data-mode="survival"></div>
+  <div id="zombiebest" data-mode="zombie"></div>
+  <div id="fleet" data-mode="naval online"></div>
+  <fieldset data-mode="stages free story survival zombie naval"><legend>난이도</legend><label><input type="radio" name="level" value="0">쉬움</label><label><input type="radio" name="level" value="1" checked>보통</label><label><input type="radio" name="level" value="2">어려움</label></fieldset>
+  <fieldset id="sidepick" data-mode="free stages survival online naval"><legend>진영</legend><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="allies" checked><span><b>연합군</b><small></small></span></label><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="axis"><span><b>추축군</b><small></small></span></label><p class="note"></p></fieldset>
+  <fieldset id="bosspick" data-mode="free stages survival online"><legend>지휘관</legend><label><input type="radio" name="boss" value="bennett" checked><canvas width="56" height="56" aria-hidden="true"></canvas>베넷 대령<small>하늘에서 분대를 내립니다</small></label><label><input type="radio" name="boss" value="rowan"><canvas width="56" height="56" aria-hidden="true"></canvas>로언 소령<small>싸우는 전차를 고칩니다</small></label><label><input type="radio" name="boss" value="hart"><canvas width="56" height="56" aria-hidden="true"></canvas>하트 준장<small>포탄을 앞세우고 들어갑니다</small></label><label hidden><input type="radio" name="boss" value="lenz"><canvas width="56" height="56" aria-hidden="true"></canvas>렌츠 대령<small>보병을 한꺼번에 몰아붙입니다</small></label><label hidden><input type="radio" name="boss" value="vogel"><canvas width="56" height="56" aria-hidden="true"></canvas>포겔 장군<small>한 발도 물러서지 않습니다</small></label><label hidden><input type="radio" name="boss" value="brandt"><canvas width="56" height="56" aria-hidden="true"></canvas>브란트 소령<small>급강하 폭격기로 전차를 부숩니다</small></label><p id="bossnote"></p></fieldset>
+  <fieldset id="stylefoe" data-mode="free"><legend>적 성격</legend></fieldset>
+  <fieldset id="styleyellow" data-mode="watch"><legend>연합군 성격</legend></fieldset>
+  <fieldset id="styleblue" data-mode="watch"><legend>추축군 성격</legend></fieldset>
+  <div id="sky"><fieldset><legend>시간</legend><label><input type="radio" name="hour" value="day" checked>낮</label><label><input type="radio" name="hour" value="night">밤</label></fieldset>
+  <fieldset><legend>날씨</legend><label><input type="radio" name="fall" value="clear" checked>맑음</label><label><input type="radio" name="fall" value="rain">비</label><label><input type="radio" name="fall" value="snow">눈</label><label><input type="radio" name="fall" value="mist">짙은 안개</label><label><input type="radio" name="fall" value="storm">뇌우</label><label><input type="radio" name="fall" value="blizzard">눈보라</label><label><input type="radio" name="fall" value="sand">모래바람</label></fieldset>
+  <p id="skynote" hidden></p></div></div>
+  <div id="medalnews" data-on="result" hidden></div>
+  <div id="report" data-on="result" hidden></div>
+  <div id="start" data-on="setup pause result"><button id="next" type="button" hidden></button><button id="go" type="button">전투 시작</button><button id="keep" type="button" data-on="pause">저장하고 나가기</button><button id="tohome" type="button" data-on="result">시작 화면으로</button></div>
+  <div class="pair" data-on="pause"><button type="button" data-go="help" data-icon="book">조작법</button><button type="button" data-go="settings" data-icon="sound">설정</button></div>
+  <div id="duelleave" data-on="pause"><button id="duelquit" type="button">포기하고 나가기</button><div id="duelsure" role="group" aria-labelledby="duelask" hidden><p id="duelask"><b>이 대전을 포기할까요?</b> 상대가 이긴 것으로 끝납니다.</p><button id="duelyes" type="button">포기하기</button><button id="duelstay" type="button">취소</button></div></div>
+  <div id="leave" data-on="pause"><button id="giveup" type="button" aria-expanded="false" aria-controls="sure">포기하고 새 게임</button>
+    <div id="sure" role="group" aria-labelledby="suretext" hidden><p id="suretext"><b>이 판을 포기할까요?</b> 하던 판은 저장도 지워져 되돌릴 수 없습니다. 이미 깬 스테이지 기록은 그대로입니다.</p>
+    <button id="again" type="button">같은 판 처음부터</button><button id="other" type="button">다른 판 고르기</button><button id="stay" type="button">취소</button></div></div>
+  <div id="more" data-on="help"><div id="tabs" role="group" aria-label="조작법 갈래"></div>
+    <div data-tab="이기는 법">
+  <ol id="goal">
+    <li>★ 깃발은 세 곳에 있습니다. <span id="starnames"></span>입니다</li>
+    <li>깃발 둘레의 원 안에 분대를 세워 두면 점령합니다</li>
+    <li>적보다 ★을 많이 쥔 동안 적 점수가 계속 줄어듭니다. 한 곳 차이면 1분에 20점, 세 곳 모두면 60점입니다</li>
+    <li>적을 모두 없앨 필요는 없습니다. ★이 적보다 적으면 아군 점수가 줄어듭니다</li>
+    <li><b>적 본부를 점령</b>하면 점수와 상관없이 바로 이깁니다. 시작하고 3분이 지난 뒤, 본부 둘레의 원 안에 보병을 25초 세워 두세요. 아군 본부를 뺏기면 바로 집니다</li>
+  </ol>
+  <p class="mouse hint">왼쪽 클릭으로 분대를 고르고 오른쪽 클릭으로 보냅니다.</p><p class="finger hint"><b>분대를 손가락으로 끌어 갈 곳에 놓으면 이동합니다.</b> 적에게 놓으면 공격합니다. 빈 땅을 끌면 화면이 움직입니다.</p></div>
+    <dl data-tab="기본">
+      <dt>선택</dt><dd><span class="mouse">왼쪽 클릭, 끌어서 여러 분대, 숫자 키, F는 전체</span><span class="finger">분대나 아래 카드를 누릅니다. 여러 분대를 켜고 차례로 누르면 함께 고릅니다</span></dd>
+      <dt>이동과 공격</dt><dd><span class="mouse">오른쪽 클릭. 누른 채 끌면 바라볼 방향을 정합니다</span><span class="finger">분대나 카드를 끌어 놓습니다. 화면 끝으로 끌면 화면이 따라가고, 작은 지도에 놓으면 멀리 보냅니다. 다른 손가락을 대면 취소합니다. 고른 뒤 갈 곳을 눌러도 됩니다</span></dd>
+      <dt>생산</dt><dd><span class="mouse">소총 Q, 기관총 E, 돌격 T, 저격수 C, 박격포 G, 대전차포 Z, 로켓조 V, 화염방사조 쉼표(,), 의무반 마침표(.), 정찰차 Y, 장갑차 U, 전차 X, 중화기 빗금(/). </span><span class="finger">아래 생산 단추를 눌러 고릅니다. </span>병력이 많을수록 인력이 천천히 모입니다</dd>
+      <dt>일시정지</dt><dd><span class="mouse">Space. </span><span class="finger">왼쪽 아래 단추. </span>전투를 멈춘 채 여러 분대에 명령하고 생산도 할 수 있습니다. 다시 누르면 모두 함께 움직입니다</dd>
+      <dt>자원 거점</dt><dd>★이 없는 깃발은 인력이나 연료를 줍니다. 본부와 이어진 구역만 해당합니다</dd>
+      <dt>본부 점령</dt><dd>집 표시가 있는 곳이 본부이고, 시작하고 3분이 지나면 점령할 수 있습니다. 원 안에 지키는 분대가 있으면 점령이 멈추니 먼저 몰아내야 합니다. 두 분대 이상이면 18초로 줄어듭니다. 전차와 건물 안의 분대는 점령도 방어도 하지 못합니다. 적이 원 안에 있는 동안에는 본부에서 병사를 채우거나 치료할 수 없습니다</dd>
+      <dt>후퇴</dt><dd><span class="mouse">R. </span>본부로 빠르게 물러나 인력으로 병사를 채웁니다</dd>
+      <dt>화면</dt><dd><span class="mouse">WASD, 방향키, 트랙패드 두 손가락, 작은 지도로 움직입니다. 마우스 휠이나 트랙패드 확대 동작, +와 - 키로 크기를 바꿉니다.</span><span class="finger">빈 땅을 끌면 움직이고 두 손가락을 벌리거나 오므리면, 또는 오른쪽 아래 + − 단추로 크기가 바뀝니다.</span> 점수 옆 ★을 누르면 그 깃발로 갑니다</dd>
+      <dt>이어하기</dt><dd>전투는 10초마다, 그리고 화면을 떠날 때 이 브라우저에 저장됩니다. 다시 열면 시작 화면에서 이어할 수 있습니다. 한 판만 저장되고, 안내 판은 저장되지 않습니다</dd>
+      <dt>생존전</dt><dd>가운데 ★ 거점을 지키며 몇 번째 공격까지 버티는지 겨룹니다. ★을 빼앗기고 45초 안에 되찾지 못하면 끝납니다. 다음 공격의 병과와 방향, 올 길이 미리 보입니다. 5번째마다 기갑 부대, 10번째마다 총공격이 옵니다. 공격을 막으면 인력과 연료를 받고, 다음 공격을 앞당겨 부르면 남은 시간만큼 인력을 더 받습니다. 적 본부는 점령할 수 없습니다. 기록은 전장과 난이도마다 이 브라우저에 남습니다</dd>
+      <dt>좀비 디펜스</dt><dd>묘지 한가운데의 무전 벙커를 지키는 판입니다. 벙커가 부서지면 끝나고, 버틴 시간이 난이도마다 기록으로 남습니다. 좀비를 처치하면 자금이 들어오고, 포좌를 눌러 무기를 놓거나 강화하거나 방향을 바꿉니다. 생산에서는 같은 자금으로 분대와 전차를 30명까지 뽑습니다. 전차는 6명으로 칩니다. 문의 바리케이드가 부서지면 분대를 곁에 세워 고칩니다. 연달아 처치하면 폭격이 차오르고, 가득 차면 원하는 곳에 부를 수 있습니다<span class="mouse"> (B)</span>. 2분 뒤 질주형, 4분 뒤 철모형, 6분 뒤 자폭형, 8분 뒤 장교가 나타나고 5분마다 좀비 티거가 옵니다. 쓰러진 아군은 8초 뒤 좀비로 일어나니 불로 태우세요. 철조망과 지뢰도 자금으로 놓을 수 있습니다</dd>
+      <dt>해상전</dt><dd>배로 바위 해협의 ★ 세 곳을 다툽니다. 점수를 깎아 이기는 방식은 같고, 배를 잃어도 점수가 깎입니다. 배는 관성이 있어 천천히 돌고, 옆으로 서야 포탑이 모두 쏩니다. 맞은 자리에 따라 포탑, 키, 기관이 멈추고 불이 나거나 물이 찹니다. 물이 많이 차면 기울다가 가라앉으니 위험하면 항구로 돌려 고치세요</dd>
+      <dt>배의 종류</dt><dd>어뢰정은 붙어서 어뢰를 쏘고, 구축함은 잠수함을 잡고 기뢰를 치웁니다. 잠수함은 숨어 있다가 큰 배를 노립니다. 순양함과 전함은 멀리서 포로 싸우고, 얕은 여울은 지나지 못합니다. 전함은 전투가 3분 반 지나면 한 척만 부를 수 있습니다</dd>
+      <dt>어뢰</dt><dd><span class="mouse">지원 단추나 G를 누르고 바다를 클릭하면</span><span class="finger">지원 단추에서 어뢰를 고르고 바다를 누르면</span> 가까운 배가 그쪽으로 쏩니다. 적을 공격하라고 시킨 배는 때가 되면 스스로 쏩니다. 느리게 가니 적이 갈 곳을 겨누세요. 흰 물줄기가 다가오면 배를 돌려 피합니다</dd>
+      <dt>바다의 시설</dt><dd>유전은 연료를 주지만 포로 쏘면 폭발해 둘레의 배까지 태우고, 한동안 연료가 끊깁니다. 해안 포대는 점령한 쪽을 도와 쏩니다. 등대는 둘레를 넓게 비춥니다. 검은 기뢰에 닿으면 배 밑이 뚫립니다. 바다 안개 속에서는 서로 보이지 않습니다. 구명정에 배를 대면 인력을 얻습니다</dd>
+      <dt>친구와 대전</dt><dd>한 사람이 방을 만들어 초대 주소나 방 번호를 보내고, 다른 사람이 들어옵니다. 방을 만든 사람이 지상전과 해상전 가운데 하나와 전장, 날씨를 고릅니다. 직접 만든 지도를 고르면 친구에게 저절로 전해집니다. 지상전에서는 지휘관을 각자 고릅니다. 메뉴를 열어도 전투는 멈추지 않으며, 일시정지는 두 사람 모두에게 걸리고 누구나 풀 수 있습니다. 연결이 끊기거나 새로고침해도 같은 방으로 돌아와 이어집니다. 한 번 더 하면 진영이 바뀝니다</dd>
+      <dt>포기하고 새 게임</dt><dd>전투 중에 메뉴를 열고 누릅니다. 같은 판을 처음부터 다시 하거나, 시작 화면에서 다른 판을 고릅니다</dd>
+      <dt>병사 음성</dt><dd>명령을 받거나 위험할 때 병사가 짧게 외칩니다. 설정에서 음량을 따로 바꾸고, 0으로 두면 꺼집니다. 실제 사람의 녹음이 아니라 음성 합성으로 만든 목소리입니다</dd>
+      <dt>스토리 더빙</dt><dd>스토리의 해설과 대사를 소리 내어 읽어 줍니다. 설정에서 음량을 따로 바꾸고, 0으로 두면 꺼집니다. 이 목소리도 모두 음성 합성입니다</dd>
+      <dt class="mouse">소리</dt><dd class="mouse">M으로 끄고 켭니다</dd>
+    </dl>
+    <dl data-tab="병과">
+      <dt>병과</dt><dd>기관총은 부채꼴 안을 묶고, 돌격은 가까이서 강하고, 박격포는 숨은 적을 멀리서 때립니다</dd>
+      <dt>저격수</dt><dd>가장 멀리서 한 명씩 쓰러뜨리고, 엄폐한 적도 잘 맞힙니다. 건물에 들어가면 더 멀리 보고 쏩니다. 노란 원이 닿는 거리입니다. 쏠 때 잠깐 드러나고, 가까이 붙은 적과 전차에는 약합니다</dd>
+      <dt>로켓조</dt><dd>전차만 노리는 보병입니다. 로켓은 한 명이 쏘고 나머지는 소총으로 엄호합니다. 전차보다 사거리가 짧으니 건물 창문이나 모퉁이에서 기다렸다가 옆과 뒤를 쏘세요. 노란 원이 닿는 거리입니다</dd>
+      <dt>화염방사조</dt><dd>몇 걸음 앞까지만 닿지만 엄폐, 참호, 건물이 소용없습니다. 한 명이 불을 뿜고 나머지는 소총으로 엄호합니다. 노란 원이 닿는 거리입니다. 멀리서 맞으면 약하니 연막이나 기관총의 도움을 받아 옆으로 붙이세요. 연료통을 멘 병사가 쓰러지면 가끔 터져 옆의 병사도 다칩니다. 전차에는 거의 통하지 않습니다</dd>
+      <dt>의무반</dt><dd>노란 원 안의 다친 아군을 치료하고, 쓰러진 지 얼마 안 된 병사를 일으켜 분대로 돌려보냅니다. 멈춰 서 있고 총격이 잠깐 멎어야 일합니다. 권총뿐이라 싸움에는 약합니다. 차량과 건물 안에서 쓰러진 병사는 돕지 못합니다</dd>
+      <dt>정찰차</dt><dd>가장 빠르고 가장 멀리 봅니다. 기관포로 저격수, 박격포반, 기관총반의 옆과 뒤를 치기 좋습니다. 로켓과 포에는 한두 발이면 부서지고, 모여 쏘는 총알에도 조금씩 상합니다. 거점은 점령하지 못합니다</dd>
+      <dt>장갑차</dt><dd>소총, 기관총, 돌격 분대와 저격수, 로켓조, 화염방사조, 의무반 가운데 한 분대를 태웁니다. <span class="mouse">분대를 고르고 장갑차를 오른쪽 클릭하면 타고, 장갑차를 고르고 O를 누르면 내립니다. </span><span class="finger">분대를 장갑차에 끌어 놓으면 타고, 장갑차를 고르고 하차를 누르면 내립니다. </span>탄 분대의 카드로 이동을 명령해도 내립니다. 총알을 거의 막지만 로켓과 포에는 약합니다. 부서지면 안의 병사도 다칩니다. 거점은 점령하지 못합니다</dd>
+      <dt>전차</dt><dd>총알이 통하지 않습니다. 대전차포나 로켓조로 옆이나 뒤를 노리거나, 소총과 돌격 분대를 바짝 붙이면 수류탄을 던집니다. 거점은 점령하지 못합니다</dd>
+      <dt>중화기</dt><dd>전투가 6분 지나면 부를 수 있고, 한 대만 둘 수 있습니다. 잃으면 2분 30초 뒤에 다시 부릅니다. 연합군의 프리스트 자주포는 멀리 뒤에 멈춰 서서 아군이 보는 적에게 큰 포탄을 넘겨 쏩니다. 움직인 뒤에는 준비할 시간이 필요하고, 가까이 붙은 적은 쏘지 못합니다. 추축군의 티거 중전차는 앞이 매우 단단하고 포가 세지만 느립니다. 옆과 뒤를 노리세요. 거점은 점령하지 못합니다</dd>
+      <dt>수류탄</dt><dd>소총과 돌격 분대는 가까운 적과 싸우다가 가끔 스스로 수류탄을 던집니다. 엄폐물 뒤에 있어도 다치니, 적이 바짝 붙으면 물러나거나 먼저 제압하세요</dd>
+      <dt>백병전</dt><dd>소총, 돌격 분대와 호위대는 적 보병이 몇 걸음 안으로 붙으면 스스로 총검과 칼로 맞붙습니다. 뒤엉켜 싸우는 병사에게는 아무도 총을 쏘지 않습니다. 제압된 적이나 기관총반, 포반을 공격하라고 하면 바짝 달려들어 백병전을 벌이니, 먼저 묶고 덮치세요. 엄폐는 소용없지만 건물 안의 적에게는 할 수 없습니다. 불리하면 다른 곳으로 이동하거나 후퇴하면 빠져나옵니다</dd>
+      <dt>장비 강화</dt><dd>소총 분대는 자동화기나 대전차 무기 가운데 하나를, 돌격 분대는 대전차 무기를 전투 중에 받을 수 있습니다. 본부와 이어진 아군 구역에서 분대를 고르고 장비 단추<span class="mouse">나 [ (자동화기), ] (대전차 무기) 키</span>를 누르세요. 6초 뒤에 받고, 공격받는 동안은 멈춥니다. 연합군은 자동소총과 바주카, 추축군은 경기관총과 판처파우스트입니다. 든 병사가 쓰러지면 옆의 병사가 이어받고, 분대가 전멸하면 사라집니다. 스토리에서는 그 전투 동안만 씁니다</dd>
+      <dt>계급</dt><dd>적에게 피해를 주거나 제압한 분대는 경험이 쌓여 숙련, 고참, 정예로 진급합니다. 숙련은 더 잘 맞히고, 고참은 제압과 피해를 덜 받고, 정예는 더 빨리 쏩니다. 카드 아래 줄이 다 차면 진급합니다. 병사를 채워도 계급은 남지만 전멸하면 사라지니, 위험하면 후퇴하세요</dd>
+    </dl>
+    <dl data-tab="진영" id="sidehelp"></dl>
+    <dl data-tab="지원과 진지">
+      <dt>지휘관</dt><dd>전투 전에 자기 진영의 지휘관 한 명을 고릅니다. 지휘관은 특별호위대와 함께 전장에 직접 나섭니다. 표시에 별이 있는 분대이고, 보통 분대보다 무기가 좋습니다. 호위병이 대신 맞아 지휘관은 마지막까지 남습니다. 호위대가 전멸하면 90초 뒤 본부에 새 호위대와 돌아오고, 그동안 전용 능력을 쓸 수 없습니다. 위험하면 본부로 물려 병사를 채우세요. 적 호위대를 쓰러뜨리면 적의 전용 능력도 막힙니다</dd>
+      <dt>자라는 지휘관</dt><dd>스토리에서는 이야기 화면에서 지휘관을 한 명 고르고 끝까지 함께 갑니다. 1, 2, 4, 6번째로 이긴 뒤에 새 능력을 하나씩 고릅니다. 병사가 늘거나, 전용 능력이 싸지거나, 같은 진영 다른 지휘관의 능력을 배웁니다. 호위대의 계급도 이어집니다. 배운 능력의 단축키는 ' 입니다</dd>
+      <dt>적 성격</dt><dd>돌격형은 초반부터 뭉쳐 밀고 오고, 방어형은 ★을 잡고 진지로 굳히고, 기갑형은 연료를 모아 전차를 빨리 보냅니다. 자유 전투와 AI끼리 대전에서는 시작 화면에서 고를 수 있습니다. 성격이 달라도 적의 수입과 사격 솜씨는 난이도를 따릅니다</dd>
+      <dt>지원 요청</dt><dd><span class="mouse">지원 단추나 단축키(지휘관 전용 능력 0, 폭격 B, 포병 H, 연막 N, 정찰 J)를 누르고 땅을 클릭합니다. 폭격, 탄막과 연막은 누른 채 끌면 방향이 바뀌고, 오른쪽 클릭으로 취소합니다. </span><span class="finger">지원 단추에서 하나를 고르고 땅에 손가락을 대면 표시가 따라옵니다. 떼면 부르고, 다른 손가락을 대면 취소합니다. </span>정찰기와 공수 분대는 보이지 않는 곳에도 부를 수 있고, 돌격 명령, 사수 명령, 긴급 수리는 원 안의 아군에게만 듣고, 나머지는 아군이 보는 곳만 됩니다. 폭격과 포격은 적 본부 가까이에 할 수 없습니다. 적도 지원을 부르니 붉은 표시가 뜨면 벗어나세요</dd>
+      <dt>공수 분대</dt><dd>베넷 대령의 능력입니다. 인력 280, 연료 30. 7초 뒤 소총 분대가 낙하산으로 내립니다. 적 본부 가까이와 물 위에는 내릴 수 없습니다. 비어 있는 ★을 노릴 때 좋습니다</dd>
+      <dt>돌격 명령</dt><dd>렌츠 대령의 능력입니다. 인력 95. 원 안의 보병이 10초 동안 25% 빠르게 움직이고 더 잘 맞히며, 제압을 절반만 받습니다. 이미 묶인 분대도 바로 풀립니다</dd>
+      <dt>긴급 수리</dt><dd>로언 소령의 능력입니다. 인력 45, 연료 5. 원 안의 전차와 차량을 9초 동안 45%까지 고칩니다. 싸우거나 움직여도 됩니다</dd>
+      <dt>이동 탄막</dt><dd>하트 준장의 능력입니다. 인력 140, 연료 40. 5초 뒤부터 포탄 열다섯 발이 다섯 줄로 앞으로 걸어갑니다. 아군은 다치지 않으니 바로 뒤를 따라가세요</dd>
+      <dt>사수 명령</dt><dd>포겔 장군의 능력입니다. 인력 70. 원 안의 보병이 14초 동안 38% 덜 다치고 제압을 3분의 1만 받습니다. 대신 걸음이 느려집니다</dd>
+      <dt>급강하 폭격</dt><dd>브란트 소령의 능력입니다. 인력 75, 연료 20. 3초 조금 넘어 큰 폭탄 하나가 표시한 곳에 떨어집니다. 멈춰 있는 전차와 벙커에 좋습니다</dd>
+      <dt>공중 폭격</dt><dd>인력 120, 연료 50. 6초 뒤 폭탄 다섯 발이 한 줄로 떨어집니다</dd>
+      <dt>포병 사격</dt><dd>인력 130, 연료 35. 5초 뒤부터 약 8초 동안 원 안에 포탄 열 발이 흩어져 떨어집니다. 모여서 버티는 적을 흩어 놓습니다</dd>
+      <dt>연막탄</dt><dd>인력 50. 18초 동안 연기 벽을 칩니다. 양쪽 모두 연기 너머를 보거나 쏠 수 없지만, 박격포와 포격은 연기를 넘어갑니다. 기관총 앞을 지나거나 물러날 때 씁니다</dd>
+      <dt>정찰기</dt><dd>인력 40, 연료 15. 16초 동안 넓은 원 안을 비춥니다. 건물 뒤와 건물 안의 적도 보이고, 연기 속은 보이지 않습니다</dd>
+      <dt>공중 보급품</dt><dd>2분쯤마다 수송기가 두 본부의 가운데쯤에 상자를 떨어뜨립니다. 흰 표시가 뜨고 14초 뒤에 땅에 닿고, 먼저 닿은 보병이 챙깁니다. 인력 상자는 120, 연료 상자는 35를 주고, 구급 상자는 챙긴 분대의 빈자리를 채우고 가까운 분대까지 치료합니다. 75초 안에 아무도 챙기지 않으면 사라집니다. 적도 노리고, 전차와 차량은 챙기지 못합니다</dd>
+      <dt>진지 구축</dt><dd>소총이나 돌격 분대를 고르고 <span class="mouse">I 또는 K, L, P, ;를 누른 뒤 땅을 클릭합니다. 누른 채 끌면 방향이 바뀌고 오른쪽 클릭으로 취소합니다. </span><span class="finger">진지 단추에서 고른 뒤, 땅을 끌어 자리를 맞추고 여기에 짓기를 누릅니다. </span>모래주머니는 강한 엄폐물, 철조망은 보병을 느리게 하는 장애물입니다. 지뢰는 적에게 보이지 않다가 밟으면 터집니다. 공격받으면 일을 멈추고 싸웁니다. 전차는 모래주머니와 철조망을 뭉갭니다</dd>
+      <dt>벙커</dt><dd>인력 120, 연료 15. 두 개까지 둡니다. 다 지은 분대가 바로 안에 들어가고, 건물처럼 다른 보병을 넣을 수도 있습니다. 앞과 양옆으로만 쏘고 뒤에는 문만 있으니 뒤를 지키세요. 비어 있으면 적도 들어갑니다. 전차 포탄 네 발쯤이면 무너지고, 보병은 뒤로 돌아가 수류탄으로 몰아냅니다</dd>
+      <dt>실내 전장</dt><dd>정부청사 같은 실내에서는 보병끼리만 싸웁니다. 차량, 포, 폭격이 들어오지 못하고, 날씨도 없습니다. <b>닫힌 문</b>은 시야와 총알을 막고 사람이 다가가면 열립니다. 문 곁에서 폭발이 나면 문이 부서집니다. 깃발은 <b>같은 방 안</b>에 있어야 점령합니다. 지휘관은 하늘에서 부르던 능력 대신 돌격 명령이나 사수 명령을 씁니다</dd>
+      <dt>폭약</dt><dd>인력 30, 연료 5. 실내에서만 씁니다. 소총이나 돌격 분대를 고르고 진지 단추<span class="mouse">나 \ 키</span>로 폭약을 고른 뒤 안쪽 벽을 누르세요. 붙이고 3초 뒤 벽에 구멍이 나고, 그 너머의 적은 다치고 묶입니다. 문을 겨누고 있는 기관총을 옆에서 칠 때 좋습니다. 바깥벽은 뚫리지 않습니다</dd>
+      <dt>적 진지</dt><dd>저격수는 숨은 지뢰를 찾아냅니다. 찾은 지뢰와 철조망은 소총이나 돌격 분대를 옆에 세워 두면 걷어내고, 박격포나 전차 포탄으로도 없앱니다</dd>
+    </dl>
+    <dl data-tab="전장">
+      <dt>엄폐</dt><dd><span class="key" style="background:#60ce5c"></span>강함 <span class="key" style="background:#ffce3c"></span>약함 <span class="key" style="background:#faf6e2"></span>없음 <span class="key" style="background:#de4a3a"></span>노출. 바라보는 쪽만 막아줍니다. 포격과 폭발에 부서집니다. 돌담과 모래주머니는 먼저 약한 엄폐로 무너지고, 그 뒤에는 사라집니다. 전차는 나무, 울타리, 상자와 무너진 담을 밀고 지나갑니다</dd>
+      <dt>건물 진입</dt><dd>소총, 기관총, 돌격 분대와 저격수, 로켓조를 <span class="mouse">고르고 건물을 오른쪽 클릭하면</span><span class="finger">건물에 끌어 놓으면</span> 들어가 창문에서 쏩니다. 강한 엄폐보다 안전하고 멀리 보지만 거점은 점령하지 못합니다. 한 채에 한 분대가 들어가고, 이동을 명령하면 나옵니다. 안의 적은 포로 건물을 치거나 보병을 붙여 수류탄으로 몰아냅니다</dd>
+      <dt>건물 파괴</dt><dd>전차, 대전차포, 박격포를 <span class="mouse">고르고 건물을 오른쪽 클릭하면</span><span class="finger">건물에 끌어 놓으면</span> 무너뜨립니다. 잔해는 강한 엄폐물이 됩니다</dd>
+      <dt>안개</dt><dd>어두운 땅은 아군이 보지 못하는 곳입니다. 그곳의 적은 보이지 않고 쏠 수도 없습니다. 건물은 시야를 가리고, 쏘는 적은 잠깐 드러납니다</dd>
+      <dt>밤과 날씨</dt><dd>모두 양쪽에 똑같이 적용되고, 정확한 수치는 날씨를 고를 때 나옵니다. 밤에는 시야가 짧아집니다. 비는 총소리를 가리고 차량을 늦춥니다. 눈은 보병을 늦추지만 밤을 조금 밝힙니다. 짙은 안개는 시야를 가장 많이 가리지만 총소리는 그대로 들립니다. 뇌우는 총소리를 가장 많이 가리고 번개가 칠 때 잠깐 멀리까지 보입니다. 눈보라는 보병과 차량을 모두 늦춥니다. 모래바람은 명중률을 떨어뜨립니다. 본부와 점령한 깃발 둘레는 언제나 그대로 보입니다</dd>
+    </dl>
+  </div>
+  <div id="records" data-on="records"></div>
+  <div id="mix" data-on="settings"><fieldset><legend>전체 소리</legend><input id="volume" type="range" min="0" max="100" aria-label="전체 음량"></fieldset>
+  <fieldset><legend>음악</legend><input id="tune" type="range" min="0" max="100" aria-label="음악 음량"></fieldset>
+  <fieldset><legend>병사 음성</legend><input id="shout" type="range" min="0" max="100" aria-label="병사 음성 음량"></fieldset>
+  <fieldset><legend>스토리 더빙</legend><input id="dub" type="range" min="0" max="100" aria-label="스토리 더빙 음량"></fieldset></div>
+  <div id="demoset" data-on="settings"><h2>메인 화면</h2><button id="demoswitch" type="button"></button></div>
+  <div id="cloud" class="none" data-on="settings"><h2>어디서나 이어하기</h2>
+    <div id="cloudopen"><p>Face ID나 지문으로 만드는 패스키 하나로, 어느 기기에서나 하던 진행을 이어 합니다. 스토리, 스테이지, 전적, 만든 전장이 저장됩니다. 이름이나 이메일은 받지 않습니다.</p>
+      <div class="pair"><button id="cloudin" type="button">이어하기</button><button id="cloudnew" type="button">처음이면 패스키 만들기</button></div></div>
+    <div id="cloudsigned" hidden><p id="cloudwho"></p><div class="pair"><button id="cloudout" type="button">로그아웃</button><button id="cloudforget" type="button">서버에서 지우기</button></div></div><p id="cloudtold" role="status" hidden></p></div>
+  <div id="app" data-on="settings"><div class="screen"><h2>전체 화면</h2><button id="full" type="button" hidden></button><p id="appnote" role="status" hidden></p><p id="apphow" hidden></p></div>
+    <h2>기록 옮기기</h2><p>깬 스테이지, 스토리 진행, 설정을 글자로 복사해 다른 기기나 홈 화면 앱으로 옮깁니다. 하던 전투 한 판은 옮겨지지 않습니다.</p>
+    <textarea id="carrycode" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="기록 글자" placeholder="복사한 기록을 여기에 붙여 넣으세요"></textarea>
+    <div class="pair"><button id="carryout" type="button">기록 복사</button><button id="carryin" type="button">불러오기</button></div><p id="carrytold" role="status" hidden></p></div>
+</section></div>
+<script src="exact.js"></script>
+<script src="engine.js"></script>
+<script src="sprites.js"></script>
+<script src="battlefield.js"></script>
+<script src="savestate.js"></script>
+<script src="sound.js"></script>
+<script src="combat.js"></script>
+<script src="match.js"></script>
+<script src="styles.js"></script>
+<script src="maps.js"></script>
+<script src="maps-more.js"></script>
+<script src="maps-war.js"></script>
+<script src="maps-indoor.js"></script>
+<script src="maps-front.js"></script>
+<script src="zombiemap.js"></script>
+<script src="seamap.js"></script>
+<script src="mapforge.js"></script>
+<script src="fog.js"></script>
+<script src="weather.js"></script>
+<script src="garrison.js"></script>
+<script src="sniper.js"></script>
+<script src="rocket.js"></script>
+<script src="flame.js"></script>
+<script src="medic.js"></script>
+<script src="cars.js"></script>
+<script src="heavy.js"></script>
+<script src="faction.js"></script>
+<script src="gear.js"></script>
+<script src="veteran.js"></script>
+<script src="grenades.js"></script>
+<script src="melee.js"></script>
+<script src="hq.js"></script>
+<script src="missions.js"></script>
+<script src="missions-war.js"></script>
+<script src="survival.js"></script>
+<script src="saga-script.js"></script>
+<script src="saga-river.js"></script>
+<script src="saga.js"></script>
+<script src="pause.js"></script>
+<script src="wreck.js"></script>
+<script src="airstrike.js"></script>
+<script src="support.js"></script>
+<script src="airdrop.js"></script>
+<script src="growth.js"></script>
+<script src="boss.js"></script>
+<script src="cover.js"></script>
+<script src="fortify.js"></script>
+<script src="bunker.js"></script>
+<script src="terrain.js"></script>
+<script src="terrain-more.js"></script>
+<script src="sea.js"></script>
+<script src="icesea.js"></script>
+<script src="indoor.js"></script>
+<script src="ambient.js"></script>
+<script src="main.js"></script>
+<script src="controls.js"></script>
+<script src="zombie.js"></script>
+<script src="zombielook.js"></script>
+<script src="sealook.js"></script>
+<script src="report.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+<script src="airaim.js"></script>
+<script src="fortplace.js"></script>
+<script src="gearpick.js"></script>
+<script src="mapselect.js"></script>
+<script src="weatherselect.js"></script>
+<script src="sidepick.js"></script>
+<script src="bosspick.js"></script>
+<script src="stages.js"></script>
+<script src="styleselect.js"></script>
+<script src="music.js"></script>
+<script src="tutorial.js"></script>
+<script src="watch.js"></script>
+<script src="voicebank.js"></script>
+<script src="voices.js"></script>
+<script src="dub.js"></script>
+<script src="save.js"></script>
+<script src="sagafaces.js"></script>
+<script src="bossfaces.js"></script>
+<script src="facepics.js"></script>
+<script src="growpick.js"></script>
+<script src="sagascreen.js"></script>
+<script src="survivalscreen.js"></script>
+<script src="zombiescreen.js"></script>
+<script src="seascreen.js"></script>
+<script src="records.js"></script>
+<script src="editor.js"></script>
+<script src="lockstep.js"></script>
+<script src="wires.js"></script>
+<script src="ui.js"></script>
+<script src="mapsend.js"></script>
+<script src="online.js"></script>
+<script src="cloud.js"></script>
+<script src="recordpage.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+/* The story: its own layer (#saga) over everything, the radio during a battle, and what the start and result pages show of it. Colours and edges are those of ui.css. */
+#panel section:has([value=story]:checked) :is(#maps,#stagelist,#brief,#sky){display:none!important}
+#panel[data-page=setup] section:has([value=story]:checked){max-width:560px;display:block}
+#talepick label{flex:1 1 230px;display:flex;align-items:center;gap:8px;text-align:left}#talepick canvas{width:48px;height:48px;image-rendering:pixelated;flex:none;background:#8f9a5b;box-shadow:0 0 0 2px var(--ink)}#talepick label span{display:grid;gap:2px}
+#sagabrief{margin-bottom:16px;padding:12px 14px;background:#fff3b0}#panel #sagabrief p{margin:0}#panel #sagabrief p+p{margin-top:4px}
+#panel #next.second{background:var(--paper2)!important}
+#saganews{margin:0 0 16px;padding:12px 14px;background:var(--paper2)}#panel #saganews p{margin:0}#panel #saganews p+p{margin-top:5px}
+.insaga :is(#hud,#toast,#still){visibility:hidden}
+#saga{position:fixed;inset:0;z-index:5;-webkit-tap-highlight-color:transparent;word-break:keep-all}#saga p{margin:0}#saga.page{display:grid;place-items:center;padding:20px;overflow:auto;background:#1c1b1999}
+#saga .where{position:absolute;left:18px;top:16px;background:var(--deck);color:var(--cream);box-shadow:var(--edge);padding:7px 14px;font:700 14px/1.4 var(--px)}#saga .where span{font-weight:400;color:var(--dim)}
+#saga .sheet{background:var(--paper);box-shadow:var(--edge),0 0 0 6px var(--paper2),0 -8px var(--ink),0 8px var(--ink),-8px 0 var(--ink),8px 0 var(--ink);width:100%;max-width:1040px;max-height:100%;display:flex;flex-direction:column;min-height:0}
+#saga .body{overflow:auto;padding:26px 30px;display:grid;gap:20px;min-height:0}#saga .foot{display:flex;gap:12px;padding:14px 30px 16px;background:var(--paper2);align-items:center;flex-wrap:wrap}
+#saga h2{margin:0 0 10px;font:700 16px/1.3 var(--px)}#saga h1{margin:0}#saga .sub{font-size:14px;color:#5d594f}
+#saga .main{background:var(--sun);font-size:16px;padding:10px 22px}@media(hover:hover){#saga .main:hover{background:#ffe45c}}#saga .foot .count{margin-left:auto;font:700 14px var(--px)}
+#saga .two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:start}
+#saga ol.chapters{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#saga .chapters li>button{display:grid;grid-template-columns:2.8em minmax(0,1fr) auto;gap:2px 8px;width:100%;background:var(--paper2);box-shadow:none;text-align:left;padding:8px 12px;align-items:center;font-weight:400}@media(hover:hover){#saga .chapters li>button:not(:disabled):hover{background:#fff}}
+#saga .chapters b{font-size:15px}#saga .chapters small{grid-column:2;font:13px/1.35 var(--text)}#saga .chapters .state{font-size:12px;grid-row:1/3;grid-column:3;text-align:right}
+#saga .chapters .now>button{background:var(--sun)}#saga .chapters button:disabled{color:#7a7565}#saga .more{padding:10px 12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--paper2)}#saga .more p{width:100%}
+#saga .crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+#saga .man{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 10px;align-items:center;text-align:left;width:100%;padding:7px;min-height:64px;background:var(--paper2);box-shadow:none;font:14px/1.35 var(--text)}#saga .man::before{display:none}
+#saga .man canvas{width:48px;height:48px;image-rendering:pixelated;background:#8f9a5b;box-shadow:0 0 0 2px var(--ink)}#saga .man span{display:grid;gap:1px;min-width:0}#saga .man small{font-size:13px}#saga .man b{font:700 14px/1.25 var(--px)}
+#saga button.man[aria-pressed=true]{background:var(--sun);box-shadow:var(--edge)}#saga button.man:disabled{color:inherit}#saga .man .rank svg{vertical-align:middle}
+#saga .names{columns:2;margin:0;padding:0;list-style:none}#saga .names li{break-inside:avoid;padding:2px 0}
+#saga .goals{margin:0;padding:12px 14px 12px 34px;background:#fff3b0;display:grid;gap:5px}
+#saga .card{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:var(--deck);color:var(--cream);box-shadow:var(--edge);padding:24px 44px;text-align:center;width:max-content;max-width:calc(100vw - 32px);font-family:var(--px)}#saga .card h1{margin:6px 0 8px;font-size:36px;color:var(--sun)}#saga .card .main{margin:0 auto}
+#saga.talk{cursor:pointer}#saga .talkbox{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(860px,calc(100vw - 32px));background:var(--paper);box-shadow:var(--edge);display:grid;grid-template-columns:auto minmax(0,1fr);min-height:176px}
+#saga .talkbox canvas{width:176px;height:176px;image-rendering:pixelated;background:#8f9a5b;align-self:stretch;object-fit:cover}#saga .talkbox.foe canvas{background:#7f97b8}
+#saga .talkbox>div{padding:14px 18px 12px;display:flex;flex-direction:column;gap:6px}#saga .talkbox .who b{font:700 17px var(--px);margin-right:8px}#saga .talkbox .said{font-size:18px;line-height:1.55;flex:1}#saga .talkbox.told{grid-template-columns:1fr}#saga .talkbox.told .said{font-size:17px}
+#saga .row{display:flex;gap:12px;justify-content:flex-end;align-items:center}#saga .row .sub{margin-right:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sagaradio{position:fixed;left:16px;top:76px;width:340px;background:var(--paper);box-shadow:var(--edge);display:grid;grid-template-columns:auto minmax(0,1fr);word-break:keep-all;cursor:pointer}#sagaradio canvas{width:72px;height:72px;image-rendering:pixelated;background:#8f9a5b}#sagaradio.foe canvas{background:#7f97b8}#sagaradio p{margin:0;padding:7px 11px;font-size:15px;line-height:1.4}#sagaradio b{display:block;font:700 13px var(--px)}
+.atmenu #sagaradio{display:none}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+#panel[data-page=setup] section:has([value=story]:checked){max-width:none;display:flex}
+#saga.page{padding:0;place-items:stretch}#saga .sheet{max-width:none!important;box-shadow:none;height:100%}#saga .body{flex:1;align-content:start;padding:max(14px,env(safe-area-inset-top)) 16px 14px}#saga .foot{padding:10px 16px max(12px,env(safe-area-inset-bottom));gap:10px}#saga .foot button{flex:1;padding:8px}#saga .two{grid-template-columns:minmax(0,1fr);gap:20px}
+#saga .crew{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px}#saga .man{grid-template-columns:40px minmax(0,1fr);gap:0 8px;padding:6px}#saga .man canvas{width:40px;height:40px}#saga .man b{font-size:13px}#saga .man small{font-size:12px}#saga .foot .count{margin:0;width:100%}
+#saga .talkbox{width:calc(100vw - 20px);bottom:max(10px,env(safe-area-inset-bottom));min-height:0}#saga .talkbox canvas{width:104px;height:104px;align-self:start}#saga .talkbox>div{padding:10px 12px}#saga .talkbox .said{font-size:16px;line-height:1.5;min-height:6em}
+#saga .where{left:0;right:0;top:0;padding:max(12px,env(safe-area-inset-top)) 16px 12px;text-align:center}#saga .card{padding:18px 26px}#saga .card h1{font-size:28px}
+#sagaradio{top:calc(var(--ground) + 10px);left:max(8px,env(safe-area-inset-left));width:min(340px,calc(100vw - 156px))}#sagaradio canvas{width:48px;height:48px}#sagaradio p{font-size:13px;padding:5px 8px}#sagaradio b{font-size:12px}
+.radioing #toast{top:calc(var(--ground) + var(--radio,80px) + 18px)}}
+@media(max-height:500px) and (min-width:560px){#saga .talkbox .said{min-height:3em}#saga .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#saga .foot .count{width:auto;margin-left:auto}#saga .foot button{flex:none;padding:8px 16px}}
+/* the commander who grows (growpick.js) */
+#sagaboss{margin-bottom:22px}#sagaboss .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#sagaboss .three button,#sagaboss .skills button{display:grid;justify-items:center;align-content:start;gap:2px;padding:8px 6px;background:var(--paper2);box-shadow:none;text-align:center;font:14px/1.3 var(--px);word-break:keep-all}#sagaboss small{font:13px/1.4 var(--text)}
+#sagaboss canvas{width:min(84px,100%);image-rendering:pixelated;background:#cfc8b4}#sagaboss .chief{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--paper2);padding:10px}#sagaboss .chief p{margin:0;font:13px/1.45 var(--text)}#sagaboss .chief b{font:700 16px var(--px)}#sagaboss .rank{display:inline}
+#sagaboss .skills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#sagaboss .skills p{grid-column:1/-1;margin:0;font:700 14px var(--px)}#sagaboss .skills button{background:var(--sun);min-height:64px}#sagaboss .again{margin-top:8px;padding:6px 10px;font-size:13px}
+@media(hover:hover){#sagaboss .three button:hover{background:#fff}#sagaboss .skills button:hover{background:#ffe45c}}
+/* one column: whoever has something to choose sees it before the chapters */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){#saga .two:has(#sagaboss [data-boss],#sagaboss [data-skill])>:last-child{order:-1}}
+/* the drawn portraits (facepics.js) are scaled smoothly, unlike everything made of pixels */
+:is(#saga,#sagaradio,#sagaboss,#talepick,#bosspick) canvas.drawn{image-rendering:auto}
