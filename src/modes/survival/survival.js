@@ -8,7 +8,7 @@ Object.assign(MISSION, {
     point: 5, held: [[2, 5], []], pull: [5, 6], mercy: 45,          // the star, who has what at the start, how much each side wants the star, seconds the enemy may have it
     first: 75, gap: 100, longer: 2, rest: 28,                       // seconds before the first attack and between two, more for each attack, and what is left of it once an attack is beaten
     start: [170, 35],                                               // manpower and fuel on top of the usual start
-    force: { from: 2.6, more: 1.4, grow: 1.04, level: [.75, 1, 1.25] }, // size of attack n in THREAT: (from + more x n) x grow^n x level x EASE (match.js)
+    force: { from: 2.6, more: 1.4, grow: 1.04, level: [.75, 1, 1.25, 1.56] }, // size of attack n in THREAT: (from + more x n) x grow^n x level x EASE (match.js)
     field: 46,                                                      // enemy men in the field at once, a tank counting as several; the others follow when there is room
     prize: [50, 6, 130], fuel: [10, 1.5, 30],                       // manpower and fuel for an attack withstood: this, more for each attack, at most
     early: 1.5,                                                     // manpower for each second given away by calling the next attack

@@ -4,7 +4,7 @@
 'use strict';
 const matchSave = (() => {
   const KEY = 'pixelwar-match', EVERY = 10, GUARD = 5; // seconds of fighting between two saves; and how long a match just taken up is watched for errors
-  const LEVELS = ['쉬움', '보통', '어려움'], button = $('resume'), note = $('resumenote'), picks = name => document.querySelector(`input[name=${name}]:checked`);
+  const LEVELS = ['쉬움', '보통', '어려움', '매우 어려움'], button = $('resume'), note = $('resumenote'), picks = name => document.querySelector(`input[name=${name}]:checked`);
   const first = { title: $('title').textContent, story: $('story').textContent, go: $('go').textContent };
   let kept = null, at = 0, guard = 0, whole = true; // kept: the save on offer. whole: the last attempt to write worked
 

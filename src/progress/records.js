@@ -17,7 +17,7 @@ const MEDALS = (() => {
     { id: 'ten', icon: 'flag', name: '믿음직한 지휘관', about: '전투에서 10번 이기기', count: c => c.won.length, goal: 10 },
     { id: 'fifty', icon: 'flag', name: '백전노장', about: '전투에서 50번 이기기', count: c => c.won.length, goal: 50 },
     { id: 'streak', icon: 'swords', name: '파죽지세', about: '5번 연달아 이기기', count: c => c.streak, goal: 5 },
-    { id: 'hard', icon: 'helmet', name: '어려운 길', about: '어려움 난이도에서 이기기', count: some(g => g.level === 2), goal: 1 },
+    { id: 'hard', icon: 'helmet', name: '어려운 길', about: '어려움 이상에서 이기기', count: some(g => g.level >= 2), goal: 1 },
     { id: 'stages', icon: 'flag', name: '전선 돌파', about: '모든 스테이지 완료하기', count: c => c.stages, goal: () => STAGES.length },
     { id: 'story', icon: 'book', name: '집으로 가는 길', about: '연합군 스토리를 끝까지 마치기', count: c => c.chapters, goal: () => CHAPTERS.length },
     { id: 'river', icon: 'book', name: '강 건너에서', about: '추축군 스토리를 끝까지 마치기', count: c => c.river, goal: () => SAGAS.river.chapters.length },
@@ -42,7 +42,7 @@ const MEDALS = (() => {
   ] },
   { part: '두루 겪기', list: [
     { id: 'maps', icon: 'scout', name: '어디서든', about: '모든 전장에서 이기기', count: c => kinds(c.won.filter(g => c.maps.includes(g.map)), g => g.map), goal: c => c.maps.length },
-    { id: 'hardmaps', icon: 'scout', name: '전장의 주인', about: '모든 전장에서 어려움으로 이기기', count: c => kinds(c.won.filter(g => g.level === 2 && c.maps.includes(g.map)), g => g.map), goal: c => c.maps.length },
+    { id: 'hardmaps', icon: 'scout', name: '전장의 주인', about: '모든 전장에서 어려움 이상으로 이기기', count: c => kinds(c.won.filter(g => g.level >= 2 && c.maps.includes(g.map)), g => g.map), goal: c => c.maps.length },
     { id: 'bosses', icon: 'air', name: '모든 지휘관', about: '지휘관마다 한 번씩 이기기', count: c => kinds(c.won.filter(g => g.boss in BOSSES), g => g.boss), goal: () => Object.keys(BOSSES).length },
     { id: 'sides', icon: 'swords', name: '양쪽의 전쟁', about: '연합군과 추축군으로 한 번씩 이기기', count: c => kinds(c.won.filter(g => g.side !== 'soviet'), g => g.side), goal: 2, when: () => typeof FACTIONS !== 'undefined' },
     { id: 'soviet', icon: 'flag', name: '세 번째 깃발', about: '소련군으로 이기기', count: some(g => g.side === 'soviet'), goal: 1 },
@@ -64,7 +64,7 @@ const recordBook = (() => {
   function entry(g) {
     if (!g || typeof g !== 'object' || !text(g.id) || !(g.at > 0 && g.at < 8e15) || !text(g.map)) return null;
     return { id: text(g.id), at: g.at, won: g.won === true, how: text(g.how, 12), time: number(g.time), mode: text(g.mode, 20), name: text(g.name), title: text(g.title), note: text(g.note, 80), rates: g.rates !== false, map: text(g.map), mission: text(g.mission, 20),
-      level: [0, 1, 2].includes(g.level) ? g.level : 1, side: text(g.side, 20), boss: text(g.boss, 20), bossName: text(g.bossName), style: text(g.style, 20), night: g.night === true, fall: text(g.fall, 12),
+      level: [0, 1, 2, 3].includes(g.level) ? g.level : 1, side: text(g.side, 20), boss: text(g.boss, 20), bossName: text(g.bossName), style: text(g.style, 20), night: g.night === true, fall: text(g.fall, 12),
       score: [number(g.score?.[0]), number(g.score?.[1])], behind: number(g.behind), down: number(g.down), tanks: number(g.tanks), flags: number(g.flags), wiped: number(g.wiped), lost: number(g.lost), cars: number(g.cars), top: [number(g.top?.[0]), number(g.top?.[1]), number(g.top?.[2], 3)],
       best: (Array.isArray(g.best) ? g.best : []).slice(0, 3).filter(s => s && text(s.type, 20)).map(s => ({ type: text(s.type, 20), name: text(s.name), rank: Math.round(number(s.rank, 3)), down: number(s.down), tanks: number(s.tanks), flags: number(s.flags), lost: number(s.lost), worth: number(s.worth), gone: s.gone === true })) };
   }

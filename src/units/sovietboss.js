@@ -50,7 +50,7 @@ const cloaks = s => canRush(s) && s.type !== 'mortar' && s.type !== 'at';       
 const sprang = s => battle.time - (s.sprang ?? -99) < SUPPORT.cloak.burst;
 const cloakHides = (s, t) => cloaked(s) && !men.some(m => m.team === t && Math.hypot(m.x - s.x, m.y - s.y) < SUPPORT.cloak.found);           // from lookAround()
 const cloakHolds = (s, d) => cloaked(s) && d > SUPPORT.cloak.hold && !s.target;                                                             // from pickTarget(): not yet
-const wreckStay = () => battle.boss?.some(b => BOSSES[b]?.call === 'salvage') ? SUPPORT.salvage.stays : 45;                                 // from step()
+const wreckStay = () => everyBoss().some(b => BOSSES[b]?.call === 'salvage') ? SUPPORT.salvage.stays : 45;                                 // from step()
 const raided = p => !!battle.support && battle.support.list.some(a => a.kind === 'raid' && a.live && POINTS[a.point] === p);                 // from supply()
 const wreckAt = (x, y) => wrecks.filter(k => (SUPPORT.salvage.tank.includes(k.type) || k.type in CARS) && battle.time - k.at > 2 && !k.taken).map(k => [Math.hypot(k.x - x, k.y - y), k]).filter(q => q[0] < SUPPORT.salvage.radius).sort((a, b) => a[0] - b[0])[0]?.[1];
 const revived = k => SUPPORT.salvage.tank.includes(k.type) ? 'tank' : k.type;

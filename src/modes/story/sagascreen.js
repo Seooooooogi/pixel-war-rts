@@ -3,7 +3,7 @@
 // From outside only the mode's radio button is needed: with [name=mode][value=story] chosen, #go opens the layer.
 'use strict';
 const saga = (() => {
-  const KEYS = { home: 'pixelwar-saga' }, CHOICE = 'pixelwar-saga-tale', keyOf = t => KEYS[t] || `pixelwar-saga-${t}`, layer = $('saga'), box = $('sagaradio'), LEVELS = ['쉬움', '보통', '어려움'], first = { title: $('title').textContent, story: $('story').textContent };
+  const KEYS = { home: 'pixelwar-saga' }, CHOICE = 'pixelwar-saga-tale', keyOf = t => KEYS[t] || `pixelwar-saga-${t}`, layer = $('saga'), box = $('sagaradio'), LEVELS = ['쉬움', '보통', '어려움', '매우 어려움'], first = { title: $('title').textContent, story: $('story').textContent };
   const blank = () => ({ order: SAGA.order, run: Date.now(), at: 0, company: newCompany(tale), starts: {}, marks: {}, after: null, ends: [] });
   // at: the next chapter; starts: the company before each one that has been played; marks: how each was won; after: the chapter whose last words are still to be read; ends: the ends that have been seen, they outlast going back
   let tale = 'home', saved, next = null, open = -1, asking = false; // tale: the story whose progress is in `saved`
@@ -139,7 +139,7 @@ const saga = (() => {
     page(`<div class="sheet" style="max-width:760px"><div class="body"><div><h1>${end.title}</h1><p style="margin-top:8px">${end.text}</p></div>
       <div><h2>${end.back}</h2><ul class="crew">${men.map(m => `<li class="man">${manWords(m)}</li>`).join('')}</ul></div>
       ${c.fallen.length ? `<div><h2>${end.book}</h2><ul class="names">${c.fallen.map(m => `<li>${m.rank ? VET.names[m.rank] + ' ' : ''}${safe(m.name)} <span class="sub">${at(m.chapter).title}</span></li>`).join('')}</ul></div>` : `<p>${end.clean}</p>`}
-      <p>전투 ${all.length}번에 모두 ${clockOf(all.reduce((a, m) => a + m.time, 0))}가 걸렸습니다.${all.every(m => m.level === 2) ? ' 모두 어려움으로 이겼습니다.' : ''}</p>
+      <p>전투 ${all.length}번에 모두 ${clockOf(all.reduce((a, m) => a + m.time, 0))}가 걸렸습니다.${all.every(m => m.level >= 2) ? ` 모두 ${LEVELS[Math.min(...all.map(m => m.level))]}${all.some(m => m.level === 2) && all.some(m => m.level > 2) ? ' 이상으로' : '으로'} 이겼습니다.` : ''}</p>
       <div><h2>결말 ${saved.ends.length} / ${SAGAS[tale].ends.length}</h2>${endList()}<p class="sub" style="margin-top:8px">목록에서 지난 장을 누르고 "이 장부터 다시"를 고르면 다른 길로 갈 수 있습니다. 본 결말은 지워지지 않습니다.</p></div></div>
       <div class="foot"><button type="button" class="main" data-do="home">이야기 목록으로</button></div></div>`);
     drawMen(layer, men);

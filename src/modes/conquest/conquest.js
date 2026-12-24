@@ -21,6 +21,7 @@ const WAR = {
   post: .92,                                                       // times the enemy's aim in a region next to an observation post of the player
   tire: [.06, .18],                                                // every attack that fails takes this much off his aim and pay in that region until it is taken, at most the second
   raid: { aim: 1.2, pay: 1.3, squads: 2 },                         // when he strikes back: times his aim and pay, and squads he has from the start besides one for every step of his strength
+  fourth: .9,                                                      // times the enemy's aim and pay on the level above hard: one lost battle leads to the next here, so the whole step would be too much
   peace: 2, strike: [.34, .46, .56, .64],                          // turns without a counter-attack; the chance of one in a turn, by level
   odds: { base: .24, guard: .2, power: .1, level: [.08, 0, -.05, -.1], least: .05, most: .88 }, // for a region left to its guards
 };
@@ -175,6 +176,7 @@ function beginConquest(s, job) { // right after newBattle(level), which has to k
   if (!attack) { power[1].aim *= WAR.raid.aim; power[1].men *= WAR.raid.pay; }
   const g = battle.conquest = { run: s.run, turn: s.turn, kind: job.kind, region: r.id, picks: (job.picks || warPicks(s, r)).filter(id => s.army.some(m => m.id === id && warFits(m, r))).slice(0, warSlots(s)), power, sent: [], tanks: [0, 0], until: attack || here.naval ? 0 : WAR.until };
   for (const t of [0, 1]) { battle.pay[t] *= power[t].men; battle.aim[t] *= power[t].aim; }
+  if (battle.level > 2) { battle.aim[1] *= WAR.fourth; battle.pay[1] *= WAR.fourth; }
   score = score.map(() => WAR.score);
   if (here.naval) { for (const t of [0, 1]) for (let k = 0; k < power[t].ports; k++) raise(t, 'destroyer', [4.5, -4.5][k], true); return g; }
   if (!here.indoor) battle.jumps = power.map(p => p.air); // paratroopers need an airfield too, see paratroop.js

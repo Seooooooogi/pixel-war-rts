@@ -12,7 +12,7 @@ const ZOMBIE = {
   tide: { rise: 90, ebb: 20, low: .55, high: 1.35, calm: .28 }, // the pressure grows for so long and eases for so long: times the usual flow at the start and end of the rise, and in the ebb
   flow: [.6, .0135, .000011],                                // of them a second: at the start, more for each second, more for each second squared
   tough: [300, .0018, 1200, .000006],                         // from this second on their health grows by this share a second; and from the third number on by this share more for each second squared, or a post with every weapon at its best would stand for ever
-  level: { flow: [.72, 1, 1.3], health: [.9, 1, 1.12], pay: [1.15, 1, .92] },
+  level: { flow: [.72, 1, 1.3, 1.62], health: [.9, 1, 1.12, 1.4], pay: [1.15, 1, .92, .74] },
   gate: 700, crew: 280, mend: 7,                              // health of a barricade and of a weapon's crew; what one man repairs a second
   rise: 8, back: 45,                                          // seconds until a fallen man of ours gets up again, and until a lost squad is replaced
   tiger: 300, warn: 45,                                       // seconds between two of the big ones, and how long before it is announced

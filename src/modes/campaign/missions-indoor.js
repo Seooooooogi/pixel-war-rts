@@ -12,17 +12,17 @@ Object.assign(MISSION, {
       { name: '국무회의실', at: [-23, -28], room: [-30, -30, -16.5, -16.5], point: 4 }, { name: '문서보관소', at: [28, 23], room: [16.5, 16.5, 30, 30], point: 6 },
       { name: '외무과', at: [-7.5, -28], room: [-12, -30, 4, -16.5], point: 7 }, { name: '통신실', at: [28, 7.5], room: [16.5, -4, 30, 12], point: 9 },
     ],
-    grace: [75, 60, 50], again: 25,  // by level: seconds the guards need to drag them away once alarmed; at least so many when they are seized once more
+    grace: [75, 60, 50, 50], again: 25,  // by level: seconds the guards need to drag them away once alarmed; at least so many when they are seized once more
     free: 2,                         // seconds in a cleared room until they stand up
     follow: 16, seize: 3.5, guard: 8, pace: 2.3, // how far they see a squad to follow; an enemy this close seizes them unless a squad of ours is within `guard`; their walk
     more: [['assault', 26.5, 20, -2.4]], // on the hard level: further guards
-    hunt: ['rifle', 'assault'], most: [0, 1, 1], // who comes after them when they are freed, and by level how many of these
+    hunt: ['rifle', 'assault'], most: [0, 1, 1, 1], // who comes after them when they are freed, and by level how many of these
   },
   sweep: {
     limit: 1500, start: [240, 40], gift: [[120, 15], [160, 20], [240, 30]], // manpower and fuel at the door and on every further storey
     loot: [50, 8], drip: .9,                       // what lies in every room that is taken, and the little that comes in by itself each second
     mend: .6, climb: 2.5, reach: 2.6,              // share of their health the men get back on the stairs, seconds until all go up, how close to the stairs one squad has to be
-    alarm: [35, 24, 14], every: [16, 12, 9],      // by level: seconds after the first contact until the roving guards come, and between two orders to them
+    alarm: [35, 24, 14, 14], every: [16, 12, 9, 9],      // by level: seconds after the first contact until the roving guards come, and between two orders to them
   },
 });
 Object.assign(MISSIONS, {
@@ -90,7 +90,7 @@ MISSION_PLAY.hostages = {
   late: '시간 안에 인질을 충분히 구하지 못했습니다.',
   begin(m, rule) {
     m.whole = rule.need;
-    if (battle.level === 2) for (const f of rule.more) missionSquad(1, ...f);
+    if (battle.level >= 2) for (const f of rule.more) missionSquad(1, ...f);
     m.guards = squads.filter(s => s.team && rule.rooms.some(r => insideRoom(r.room, s.x, s.y))); // they stay where they are, whatever the enemy's commander plans
     m.held = rule.rooms.map((r, n) => {
       const g = { name: r.name, room: r.room, point: r.point, state: 'held', alarmed: false, clear: 0, left: rule.grace[battle.level], whole: rule.grace[battle.level], look: 0, way: null, lead: null };

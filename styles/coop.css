@@ -1,5 +1,5 @@
 /* the zombie defence for two friends (coopscreen.js, online.js) */
-body:not(.duel-zombie) :is(#coopnote,#coopbest),.duelpage:not(.duel-zombie) #levelpick,.duelguest #levelpick,.duel-zombie #panel :is(#sidepick,#zombiebest),.cooping .versus,body:not(.cooping) .together,#panel #duelalone[hidden],#hud #pal[hidden]{display:none!important}
+body:not(.duel-zombie) :is(#coopnote,#coopbest),.duelpage:not(.duel-zombie,.duel-ally) #levelpick,.duelguest #levelpick,.duel-zombie #panel :is(#sidepick,#zombiebest),.cooping .versus,body:not(.cooping) .together,#panel #duelalone[hidden],#hud #pal[hidden]{display:none!important}
 #panel #coopnote{margin:0;word-break:keep-all}#coopbest{padding:10px 14px;background:#fff3b0}#panel #coopbest p{margin:0;display:flex;flex-wrap:wrap;gap:2px 18px}
 #coopgo{min-height:48px;width:100%}#duelalone{width:100%;margin-bottom:10px}
 .pinging #c{cursor:crosshair!important}#hud #pal{color:#a6e3a1}

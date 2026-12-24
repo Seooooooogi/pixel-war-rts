@@ -4,7 +4,7 @@
 MISSION.jump = {
   limit: 720, guns: [7, 8, 9], fuse: 35, wake: 14, more: 6,      // points the guns stand at; seconds a squad needs at one, in all; when the guns begin to fire; seconds until the squad sent for a fallen gun lands
   drops: [[25, -27, 7, 4], [25, 5, 8, 5.5], [24, 27, 9, 7]],     // x, y, the point it is meant for, seconds to the landing
-  hunt: [0, 0, 0, 1], call: 45,                                  // by level, squads that set out from the enemy headquarters at once; when the first drop can be called
+  hunt: [0, 0, 0, 0], call: 45,                                  // by level, squads that set out from the enemy headquarters at once; when the first drop can be called
   held: [[2], [7, 8, 9]], pull: [3, .8],
 };
 MISSIONS.jump = {

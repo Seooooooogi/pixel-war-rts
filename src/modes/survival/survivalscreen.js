@@ -3,9 +3,9 @@
 // Records are kept in this browser: for each map, by its name, the most attacks withstood on each level.
 'use strict';
 const survival = (() => {
-  const KEY = 'pixelwar-survival', LEVELS = ['쉬움', '보통', '어려움'], button = $('nextwave'), box = $('survivalbest');
+  const KEY = 'pixelwar-survival', LEVELS = ['쉬움', '보통', '어려움', '매우 어려움'], button = $('nextwave'), box = $('survivalbest');
   let saved = {};
-  try { const v = JSON.parse(localStorage.getItem(KEY)); for (const m of MAPS) if (Array.isArray(v?.[m.name])) saved[m.name] = [0, 1, 2].map(l => Number.isInteger(v[m.name][l]) && v[m.name][l] > 0 ? v[m.name][l] : 0); } catch { /* private window or damaged: no records yet */ }
+  try { const v = JSON.parse(localStorage.getItem(KEY)); for (const m of MAPS) if (Array.isArray(v?.[m.name])) saved[m.name] = LEVELS.map((_, l) => l).map(l => Number.isInteger(v[m.name][l]) && v[m.name][l] > 0 ? v[m.name][l] : 0); } catch { /* private window or damaged: no records yet */ }
   const best = (level, name = chart.name) => saved[name]?.[level] || 0;
 
   /* ---------- the record ---------- */
@@ -13,12 +13,12 @@ const survival = (() => {
     const level = battle.level;
     m.before ??= best(level); // what there was to beat when this battle began
     if (m.held <= best(level)) return;
-    saved[chart.name] = [0, 1, 2].map(l => l === level ? m.held : best(l));
+    saved[chart.name] = LEVELS.map((_, l) => l).map(l => l === level ? m.held : best(l));
     try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* not kept */ }
     if (m.before && m.held === m.before + 1) setTimeout(() => { if (surviving() && !battle.over) say(`새 기록입니다. 지금까지 ${m.before}번째가 최고였습니다`); }, 2700); // after the news of the attack itself
   };
   function show() {
-    const all = MAPS.map(m => [m.name, Math.max(...[0, 1, 2].map(l => best(l, m.name)))]).filter(q => q[1]).sort((a, b) => b[1] - a[1])[0];
+    const all = MAPS.map(m => [m.name, Math.max(...LEVELS.map((_, l) => l).map(l => best(l, m.name)))]).filter(q => q[1]).sort((a, b) => b[1] - a[1])[0];
     box.innerHTML = `<p><b>${chart.name} 최고 기록</b></p><p>${LEVELS.map((name, l) => `<span>${name} <b>${best(l) ? `${best(l)}번째` : '없음'}</b></span>`).join('')}</p>${all && all[0] !== chart.name ? `<p>모든 전장에서 가장 오래 버틴 기록은 ${all[0]} ${all[1]}번째 공격입니다.</p>` : ''}`;
   }
   for (const name of ['mapchosen', 'battlefieldready']) addEventListener(name, show);

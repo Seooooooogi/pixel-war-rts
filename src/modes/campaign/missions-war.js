@@ -9,13 +9,13 @@
 // Everything in m is plain data or a squad, so a saved match keeps it.
 'use strict';
 Object.assign(MISSION, {
-  raid: { route: [[2, 30], [3, 17], [8, 3], [16, -5], [25, -4]], trucks: [70, 145, 220, 290, 360, 430], need: 4, slip: 3, speed: [.95, .95, 1.15], block: 4.5, shield: 2.2, held: [[], [7, 8, 9]], pull: [4, 1.5] },
+  raid: { route: [[2, 30], [3, 17], [8, 3], [16, -5], [25, -4]], trucks: [70, 145, 220, 290, 360, 430], need: 4, slip: 3, speed: [.95, .95, 1.15, 1.15], block: 4.5, shield: 2.2, held: [[], [7, 8, 9]], pull: [4, 1.5] },
   // trucks: when each sets off; speed: by level; need: how many must be destroyed; slip: how many getting through loses it; block: they stop for men this close ahead; shield: times the damage they take
-  rescue: { limit: 720, spots: [['rifle', 9, -23], ['rifle', -6, -23], ['assault', -13, -13], ['rifle', -22, -3]], need: 3, reach: 6, foe: 9, aid: 10, hunt: ['assault', 'rifle', 'assault', 'mg'], most: [0, 3, 4], shield: .03, held: [[2], [4, 7, 8, 9]], pull: [3, .5] },
+  rescue: { limit: 720, spots: [['rifle', 9, -23], ['rifle', -6, -23], ['assault', -13, -13], ['rifle', -22, -3]], need: 3, reach: 6, foe: 9, aid: 10, hunt: ['assault', 'rifle', 'assault', 'mg'], most: [0, 3, 4, 4], shield: .03, held: [[2], [4, 7, 8, 9]], pull: [3, .5] },
   // reach: how close help must come; aid: seconds it takes to get them on their feet, with no enemy closer than foe; hunt: who sets out after them each time, and by level how many of these
   sabotage: { limit: 840, points: [7, 8, 9], fuse: 15, held: [[1, 2, 3], [7, 8, 9]], pull: [2.5, .5] },          // fuse: seconds a squad needs at a depot, in all
   breach: { limit: 330, points: [5, 8, 9], keep: 20, more: 240, held: [[2], [5, 7, 8, 9]], pull: [4, 2.5] }, // keep: seconds to hold each line; more: seconds gained by it
-  armour: { limit: 780, need: 5, help: 2, every: [120, 80, 50], most: [2, 2, 3], held: [[], []] },           // every: by level, seconds between enemy tanks sent from the rear, while fewer than `most` are on the field; help: a tank of our own comes for every so many destroyed
+  armour: { limit: 780, need: 5, help: 2, every: [120, 80, 50, 50], most: [2, 2, 3, 3], held: [[], []] },           // every: by level, seconds between enemy tanks sent from the rear, while fewer than `most` are on the field; help: a tank of our own comes for every so many destroyed
 });
 Object.assign(MISSIONS, {
   raid: {

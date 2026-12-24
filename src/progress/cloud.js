@@ -30,8 +30,8 @@ const cloud = (() => {
   const better = { // changed on both sides: nothing of either is lost
     stages(a, b) { const done = { ...b.done }; for (const k in a.done) { const x = a.done[k], y = done[k]; if (!y || x.level > y.level || x.level === y.level && x.time < y.time) done[k] = x; } return { done }; },
     records(a, b) { const got = { ...a.got }; for (const k in b.got) got[k] = Math.min(b.got[k], got[k] ?? Infinity); return { ...a, list: [...new Map([...(a.list || []), ...(b.list || [])].map(g => [g.id, g])).values()].sort((x, y) => x.at - y.at).slice(-1000), got }; },
-    survival(a, b) { const out = { ...b }; for (const k in a) out[k] = [0, 1, 2].map(l => Math.max(a[k]?.[l] || 0, b[k]?.[l] || 0)); return out; },
-    zombie: (a, b) => [0, 1, 2].map(l => (a[l]?.time || 0) >= (b[l]?.time || 0) ? a[l] ?? null : b[l]),
+    survival(a, b) { const out = { ...b }; for (const k in a) out[k] = [0, 1, 2, 3].map(l => Math.max(a[k]?.[l] || 0, b[k]?.[l] || 0)); return out; },
+    zombie: (a, b) => [0, 1, 2, 3].map(l => (a[l]?.time || 0) >= (b[l]?.time || 0) ? a[l] ?? null : b[l]),
     maps(a, b) { // the same map changed in both places becomes two maps
       const mine = new Map(a.maps.map(m => [m.id, JSON.stringify(m)])), more = b.maps.filter(m => mine.get(m.id) !== JSON.stringify(m)).map(m => mine.has(m.id) ? { ...m, id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: `${m.name} 2` } : m);
       return a.maps.length + more.length > 20 ? null : { ...a, maps: [...a.maps, ...more] };

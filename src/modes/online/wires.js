@@ -1,6 +1,7 @@
 // How the two machines of an online match reach each other. openWire(code, hear) gives { say(object), close(), state() } or throws an Error to show.
 // Messages are small plain objects (under 4 KB as text). They may be lost, doubled or late: lockstep.js and online.js repeat what matters.
 //   normally     a small relay next to the page (relay.py), under DUEL_PATH. The game link on claude.ai has none, so there is no online match there
+// openWire.most is how many can be in one room at a time, as far as the relay has told.
 //   ?net=local   two tabs of one browser, for trying things out; &lag=80&loss=.1 make the line slow and leaky
 'use strict';
 const DUEL_PATH = 'duel';
@@ -10,9 +11,10 @@ let openWire, wireKind;
   let kind = null;
   wireKind = () => kind || (kind = find().catch(() => null)); // 'local', 'relay' or null
   async function find() {
-    if (asked.get('net') === 'local') return 'local';
+    if (asked.get('net') === 'local') { openWire.most = 9; return 'local'; }
     if (!location.protocol.startsWith('http')) return null;
     const answer = await fetch(new URL(DUEL_PATH, document.baseURI), { cache: 'no-store' });
+    openWire.most = +answer.headers.get('X-People') || 3; // one of before 2v2 does not say, and takes three
     return answer.ok && (await answer.text()).trim() === 'pixelwar relay' ? 'relay' : null;
   }
 

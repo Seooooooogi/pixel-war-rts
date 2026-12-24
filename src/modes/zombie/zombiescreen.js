@@ -5,11 +5,11 @@
 const yardPicked = () => graveMapOf($('yards')?.querySelector('input:checked')?.value) || GRAVEYARD; // the map chosen for this mode; read by stages.js
 let padOpen = () => -1, tapPad = () => false; // which pit's sheet is open; tapPad(place in the view, the press) from released() in controls.js: true when it was for a pit
 const graveyard = (() => {
-  const KEY = 'pixelwar-', LAST = 'pixelwar-yard', LEVELS = ['쉬움', '보통', '어려움'], menu = $('padmenu'), raid = $('raid'), box = $('zombiebest'), body = document.body.classList;
-  const kept = {}; // for each map, by its key: [easy, normal, hard]
+  const KEY = 'pixelwar-', LAST = 'pixelwar-yard', LEVELS = ['쉬움', '보통', '어려움', '매우 어려움'], menu = $('padmenu'), raid = $('raid'), box = $('zombiebest'), body = document.body.classList;
+  const kept = {}; // for each map, by its key, a record for each level
   let open = -1, turning = -1, drawn = '', openedAt = 0;
   for (const { key } of GRAVE_MAPS) {
-    kept[key] = [null, null, null];
+    kept[key] = LEVELS.map(() => null);
     try { const v = JSON.parse(localStorage.getItem(KEY + key)); kept[key] = kept[key].map((_, l) => v?.[l]?.time > 0 && v[l].kills >= 0 ? { time: +v[l].time, kills: +v[l].kills } : null); } catch { /* private window or damaged: no records yet */ }
   }
   const pads = () => battle.mission.pads, playing = () => undead() && active(), put = (el, text) => { if (el.textContent !== text) el.textContent = text; };

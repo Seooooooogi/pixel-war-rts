@@ -48,6 +48,12 @@ function newBattle(level = 1) {
   for (const t of [0, 1]) { raise(t, 'rifle', -2); raise(t, 'rifle', 2); }
   supply(); resetFog();
 }
+const FIERCE = 1.25; // the level above hard: this many times the hard enemy's aim and income, which is what hard was before EASE
+{
+  const plain = newBattle;
+  newBattle = (level = 1) => { plain(Math.min(level, 2)); if (level > 2) { battle.aim[1] *= FIERCE; battle.pay[1] *= FIERCE; } };
+  newBattle.toString = () => String(plain); // saveStamp() reads it: a battle is made as before, so older saves still fit
+}
 function raise(team, type, off = 0) {
   const key = team + type, n = battle.names[key] = (battle.names[key] || 0) + 1, [x, y] = BASES[team], face = chart.front[team], ahead = chart.out[team];
   const s = addSquad(team, type, `${nameOf(team, type)} ${n}`, x + Math.cos(face) * ahead - Math.sin(face) * off, y + Math.sin(face) * ahead + Math.cos(face) * off, face);

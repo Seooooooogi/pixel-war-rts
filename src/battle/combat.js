@@ -177,7 +177,7 @@ function chooseSlots(squad, cx, cy, face, count) {
 /* ---------- squads and orders ---------- */
 let squads = [], men = [], fallen = [], shots = [], puffs = [], shells = [], rounds = [], blasts = [], wrecks = [], lost = [0, 0], battle = { over: null, time: 0 };
 let squadId = 0;
-let seat = 0; const isOwn = s => s.seat === undefined || s.seat === seat; // which of two friends on one side this screen belongs to, and whether a squad is his (coop.js). Rules never ask
+let seat = 0; const isOwn = s => s.team === 1 - me || s.seat === undefined || s.seat === seat; // which of two friends on one side this screen belongs to, and whether a squad is his (coop.js). Rules never ask
 let me = 0; // the side of whoever looks at this screen: always 0 but for the guest of an online match. Rules never ask for it, only pictures, sounds, words and the player's own orders
 const didWin = () => battle.over === (me ? 'lost' : 'won'); // battle.over is told from side 0
 function addSquad(team, type, name, x, y, face) {

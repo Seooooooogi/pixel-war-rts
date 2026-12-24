@@ -1,0 +1,13 @@
+/* two people on one side (teamscreen.js, online.js) */
+.duelpage:not(.duel-ally,.duel-duo) #pairnote,.duelpage:not(.duel-ally) #stylefoe,.duelguest #stylefoe,.pairing #duelask>:is(.versus,.together),body:not(.pairing) .beside,#duelturn[hidden]{display:none!important}
+#panel #pairnote{margin:0;word-break:keep-all}
+#duelname{width:9em;min-height:48px;box-sizing:border-box;padding:0 12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:16px var(--text)}
+#duelfolk:not([hidden]){flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+#panel #duelfolk p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 12px;background:var(--paper2);border-left:8px solid #f4c44a;white-space:normal}#panel #duelfolk .side1{border-color:#6f9bdc}#panel #duelfolk .side2{border-color:#a8a48f}
+#duelfolk b{font:700 13px var(--px)}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){.duelpage #panel[data-page=setup] #levels>#pairnote{order:1;margin:0 0 16px}.duel-ally #panel[data-page=setup] #levels>#levelpick{order:1;margin:0 0 16px}}
+#panel #duelroom p:has(#duelname){display:flex;align-items:center;gap:10px}
+/* one more button in the row of a phone */
+@media(max-width:900px) and (max-aspect-ratio:1){.pairing #bar{gap:4px}.pairing #hud #bar button{font-size:11px;letter-spacing:-.08em}.pairing #hud #bar #multi{letter-spacing:-.15em}.pairing #hud #strike>span{font-size:11px;letter-spacing:-.1em}}
+@media(max-width:480px){.pairing #hud #bar #multi,.pairing #hud #strike>span{white-space:normal;word-break:keep-all;text-align:center;line-height:1}}
+.pairing #palmenu>[data-act=ping]{grid-column:1/-1}

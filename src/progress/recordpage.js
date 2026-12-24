@@ -2,7 +2,7 @@
 // The page is #records in index.html; ui.js opens it like the help. Everything is drawn anew each time it is opened.
 'use strict';
 {
-  const box = $('records'), news = $('medalnews'), panel = $('panel'), TABS = { medals: '업적', rates: '승률', squads: '최고 분대', list: '지난 전투' }, LEVELS = ['쉬움', '보통', '어려움'];
+  const box = $('records'), news = $('medalnews'), panel = $('panel'), TABS = { medals: '업적', rates: '승률', squads: '최고 분대', list: '지난 전투' }, LEVELS = ['쉬움', '보통', '어려움', '매우 어려움'];
   const FALLS = { rain: '비', snow: '눈', mist: '짙은 안개', storm: '뇌우', blizzard: '눈보라', sand: '모래바람' }, PAGE = 20, BEST = 10;
   const safe = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const clock = t => t < 60 ? `${Math.round(t)}초` : `${Math.floor(t / 60)}분 ${Math.round(t) % 60}초`, long = t => t < 3600 ? `${Math.round(t / 60)}분` : `${Math.floor(t / 3600)}시간 ${Math.floor(t % 3600 / 60)}분`;
@@ -29,7 +29,7 @@
     const quick = won.filter(g => !g.mission).sort((a, b) => a.time - b.time)[0], sum = of => list.reduce((n, g) => n + of(g), 0);
     const tiles = [['전투', `${list.length}판`, `${won.length}승 ${list.length - won.length}패`], ['승률', list.length ? `${Math.round(won.length / list.length * 100)}%` : '-', level < 0 ? `최고 ${c.streak}연승` : `${LEVELS[level]} 난이도`],
       ['쓰러뜨린 적', `${sum(g => g.down)}명`, `차량 ${sum(g => g.tanks)}대`], ['가장 빠른 승리', quick ? clock(quick.time) : '-', quick ? quick.map : '임무는 빼고 셉니다'], ['싸운 시간', long(sum(g => g.time)), `거점 ${sum(g => g.flags)}번 점령`]];
-    return `<div class="pick" role="group" aria-label="난이도">${[-1, 0, 1, 2].map(k => button('level', k, k < 0 ? '전체' : LEVELS[k], k === level)).join('')}</div>
+    return `<div class="pick" role="group" aria-label="난이도">${[-1, 0, 1, 2, 3].map(k => button('level', k, k < 0 ? '전체' : LEVELS[k], k === level)).join('')}</div>
       <dl class="tiles">${tiles.map(([name, value, more]) => `<div><dt>${name}</dt><dd><b>${safe(value)}</b><span>${safe(more)}</span></dd></div>`).join('')}</dl>
       <div class="rates">${typeof FACTIONS === 'undefined' ? '' : group('진영', g => [g.side, g.side], Object.entries(FACTIONS).map(([k, f]) => [k, f.name]))}
       ${group('지휘관', g => [g.boss, g.bossName], Object.entries(BOSSES).map(([k, b]) => [k, b.name]), '지휘관을 고른 전투만 셉니다.')}

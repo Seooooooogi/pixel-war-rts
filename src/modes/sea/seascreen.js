@@ -4,7 +4,7 @@
 const FLEET_WORDS = { title: '해상전: 바위 해협', story: '함대를 이끌고 ★ 세 곳을 지키세요. 적보다 ★을 많이 쥐면 적 점수가 줄고, 배를 격침하면 더 크게 줄어듭니다.' };
 function beginFleet() { // right after newBattle()
   battle.record = { mode: 'naval', name: `해상전: ${chart.name}`, rates: false, note: '' };
-  const [aim, pay] = [[1, 1], [.96, .96], [1.04, 1.05]][battle.level]; battle.aim[1] *= aim; battle.pay[1] *= pay; // at sea the levels alone lie too close together
+  const [aim, pay] = [[1, 1], [.96, .96], [1.04, 1.05], [1.04, 1.05]][battle.level]; battle.aim[1] *= aim; battle.pay[1] *= pay; // at sea the levels alone lie too close together
   say('배를 골라 바다로 내보내세요');
 }
 {

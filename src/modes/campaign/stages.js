@@ -21,15 +21,15 @@ const STAGES = [
 ];
 const stageMap = s => HOUSES[s.map] || MAPS[s.map];
 const campaign = (() => {
-  const LEVELS = ['쉬움', '보통', '어려움'], KEY = 'pixelwar-stages', maps = $('maps'), list = $('stagelist'), go = $('go'), next = $('next');
+  const LEVELS = ['쉬움', '보통', '어려움', '매우 어려움'], KEY = 'pixelwar-stages', maps = $('maps'), list = $('stagelist'), go = $('go'), next = $('next');
   // done: for each cleared stage, the hardest level it was won on and the shortest time on that level
   const saved = { mode: 'stages', level: 1, done: {} };
   try {
     const v = JSON.parse(localStorage.getItem(KEY));
     if (v) {
       if (['free', 'conquest', 'watch', 'story', 'survival', 'zombie', 'naval'].includes(v.mode)) saved.mode = v.mode;
-      if ([0, 1, 2].includes(v.level)) saved.level = v.level;
-      for (const { id } of STAGES) { const d = v.done?.[id]; if (d && [0, 1, 2].includes(d.level) && d.time > 0) saved.done[id] = { level: d.level, time: d.time }; }
+      if ([0, 1, 2, 3].includes(v.level)) saved.level = v.level;
+      for (const { id } of STAGES) { const d = v.done?.[id]; if (d && [0, 1, 2, 3].includes(d.level) && d.time > 0) saved.done[id] = { level: d.level, time: d.time }; }
     }
   } catch { /* private window or damaged: start from the beginning */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* not kept */ } };
@@ -100,7 +100,7 @@ const campaign = (() => {
     if (!on()) return;
     const s = STAGES[cur];
     battle.stage = cur; battle.level = level;
-    const [aim, pay] = level === 2 && s.hard || [1, 1]; // hard: further factors on the hard level, for missions that hardly feel it otherwise
+    const [aim, pay] = level >= 2 && s.hard || [1, 1]; // hard: further factors on the hard level and above, for missions that hardly feel it otherwise
     battle.aim[1] *= s.aim * aim; battle.pay[1] *= s.pay * pay;
     if (s.mission) beginMission(s.mission);
     say(`스테이지 ${cur + 1}. ${nameOf(s)}`);
@@ -116,7 +116,7 @@ const campaign = (() => {
       if (!d || battle.level > d.level || (battle.level === d.level && battle.time < d.time)) saved.done[s.id] = { level: battle.level, time: battle.time };
       save();
       const to = STAGES.findIndex((q, n) => n > k && !saved.done[q.id]), then = to >= 0 ? to : k + 1 < STAGES.length ? k + 1 : goal();
-      if (STAGES.every(q => saved.done[q.id])) { $('title').textContent = '모든 스테이지 완료'; $('story').textContent += battle.level < 2 ? ' 난이도를 올려 다시 도전할 수 있습니다.' : ''; }
+      if (STAGES.every(q => saved.done[q.id])) { $('title').textContent = '모든 스테이지 완료'; $('story').textContent += battle.level < 3 ? ' 난이도를 올려 다시 도전할 수 있습니다.' : ''; }
       else { next.value = then; next.textContent = `다음 스테이지: ${nameOf(STAGES[then])}`; next.hidden = false; go.classList.add('second'); next.focus({ preventScroll: true }); }
     }
     show();
