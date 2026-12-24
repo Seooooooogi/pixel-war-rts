@@ -6,56 +6,22 @@
 <meta name="claude:search" content="A pixel-art real-time strategy war game in the browser. The player leads rifle, assault, machine-gun, sniper, rocket, flamethrower, medic, mortar and anti-tank squads, scout cars, troop-carrying half-tracks and tanks, knocks down buildings, captures supply-linked sectors for manpower and fuel, raises new squads and wins by holding three star flags or by taking the enemy headquarters, on one of three maps, under fog of war with garrisoned houses, tactical pause and its own music, against a computer opponent in matches of about ten to fifteen minutes. Isometric WW2-style village drawn in code. Style after pixel-plays, rules inspired by Company of Heroes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="픽셀 전쟁">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#2a2b22">
-<link rel="stylesheet" href="font.css">
-<link rel="stylesheet" href="ui.css">
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="cloud.css">
-<link rel="stylesheet" href="saga.css">
-<link rel="stylesheet" href="online.css">
-<link rel="stylesheet" href="records.css">
-<link rel="stylesheet" href="editor.css">
-<style>
-/* The look of everything is in ui.css. A feature may keep its own few lines here, in a commented block of its own. */
-/* weapons for a squad (gear.js, gearpick.js) */
-.teaching #gear{display:none!important}
-#gearmenu:not([hidden]){position:fixed;display:grid;grid-template-columns:repeat(2,212px);gap:6px;padding:8px;left:312px;bottom:calc(var(--digup,80px) + 8px);background:var(--deck);box-shadow:var(--edge);z-index:1}.watching #gearmenu{display:none!important}
-#hud #gearmenu button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:3px;align-content:start;text-align:left;padding:9px 10px;box-shadow:none}#hud #gearmenu button::before{grid-row:1/4;width:24px;height:24px}
-#gearmenu b{font:700 12px var(--px)}#gearmenu span{font:12px/1.35 var(--text);color:var(--dim);word-break:keep-all}#gearmenu b .mouse{font:12px var(--px)}#gearmenu .cost{font-family:var(--px)}#hud #gearmenu .no{background:#303126;color:#a8a48f}
-.gearmark{display:inline-block;margin-left:4px;vertical-align:-2px}.gearmark:empty:not([data-icon]){display:none}.gearmark::before{width:12px!important;height:12px!important}.tiny .gearmark{display:none}
-@media(max-width:1320px) and (min-width:901px){#gearmenu:not([hidden]){left:268px}}
-@media(max-width:900px),(pointer:coarse) and (max-height:500px){#gearmenu:not([hidden]){left:0;right:0;bottom:var(--dock);grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:0 -2px var(--ink)}}
-@media(max-height:500px) and (min-width:560px){#gearmenu:not([hidden]){left:auto;width:440px}}
-/* inside a building (indoor.js): what cannot come in is not offered */
-body:not(.indoors) #digmenu [data-kind=charge],.indoors #digmenu [data-kind=bunker],.indoors #gearmenu [data-kind=tube],.indoors #buys :is([data-type=tank],[data-type=heavy],[data-type=scout],[data-type=carrier],[data-type=mortar],[data-type=at],[data-type=rocket]){display:none!important}
-/* survival: the button that calls the next attack, and the record on the setup page */
-#nextwave{position:absolute;top:calc(var(--ground,0px) + 64px);right:14px;display:grid;justify-items:center;gap:1px;padding:7px 14px;line-height:1.25}#nextwave[hidden],body:not(.mission) #nextwave{display:none}#nextwave span{font-size:13px;font-weight:400}
-#survivalbest{padding:10px 14px;background:#fff3b0}#panel #survivalbest p{margin:0;display:flex;flex-wrap:wrap;gap:2px 18px}
-@media(max-width:900px),(pointer:coarse) and (max-height:500px){#nextwave{top:calc(var(--ground) + 88px);right:8px;padding:6px 10px;font-size:13px}#nextwave span{font-size:12px}}
-/* ---------- the sea battle: seascreen.js ---------- */
-.atsea :is(#dig,#gear,#unload){display:none!important}.atsea #sidepick :is(small,.note){display:none}@media(max-height:500px){.atsea canvas.face{width:42px;height:42px}}
-#panel #fleet{display:grid;gap:6px}#panel #fleet[hidden]{display:none}#fleet div{display:grid;grid-template-columns:92px 1fr;gap:0 12px;align-items:center;padding:6px 10px;background:#e9dfc3}#fleet canvas{grid-row:span 2;width:92px;height:56px;image-rendering:pixelated;object-fit:contain}#fleet b{align-self:end}#fleet small{align-self:start}#fleet div.spot{display:block;padding:8px 12px}#fleet .spot small{display:block;margin-top:2px}
-@media(min-width:901px){[data-page=setup] #levels>#seas{grid-row:2/4;grid-template-columns:1fr 1fr}#seas canvas{max-height:120px;object-fit:contain}[data-page=setup] #levels>#fleet{grid-column:1;grid-row:4/26;grid-template-columns:1fr 1fr;gap:12px;align-content:start}#fleet div{grid-template-columns:1fr;padding:12px 16px 14px;gap:4px}#fleet canvas{grid-row:auto;width:100%;height:112px}#fleet div.spot{padding:14px 16px}#fleet .spot small{line-height:1.6;margin-top:8px}}
-@media(max-width:900px){#panel #levels>#fleet{order:4;grid-template-columns:1fr 1fr}#fleet div{grid-template-columns:52px 1fr;padding:5px 8px;gap:0 8px}#fleet canvas{width:52px;height:44px}#fleet small{font-size:12px;line-height:1.35}}
-/* ---------- the zombie defence: zombiescreen.js ---------- */
-.undead :is(#strike,#gear){display:none!important}#hud #raid[hidden]{display:none!important}
-#raid{text-align:left;line-height:1.2;--full:0%;background:linear-gradient(90deg,#8d3a2c var(--full),transparent 0)}#raid>span{font-size:12px;font-weight:400}#hud #raid.ready{background:var(--sun);color:var(--ink)}
-#padmenu:not([hidden]){position:fixed;display:grid;grid-template-columns:repeat(3,190px);gap:6px;padding:8px;left:312px;bottom:calc(var(--digup,80px) + 8px);background:var(--deck);box-shadow:var(--edge);z-index:1}
-#padmenu header{grid-column:1/-1;display:flex;align-items:center;gap:10px;font:12px/1.4 var(--text);color:var(--dim)}#padmenu header b{font:700 13px var(--px);color:var(--sun)}#padmenu header p{margin:0;flex:1;word-break:keep-all}#hud #padmenu header button{min-width:44px;min-height:40px;padding:4px 10px}
-#hud #padmenu>button{display:grid;align-content:start;gap:3px;text-align:left;padding:8px 10px;box-shadow:none}#padmenu>button b{font:700 13px var(--px)}#padmenu>button span{font:12px/1.35 var(--text);color:var(--dim);word-break:keep-all}#padmenu>button .cost{font:12px var(--px);color:var(--sun)}
-#hud #padmenu>button.no{background:#303126;color:#a8a48f}#hud #padmenu>button.no .cost{color:#e08a78}
-#zombiebest{padding:10px 14px;background:#fff3b0}#panel #zombiebest p{margin:0;display:flex;flex-wrap:wrap;gap:2px 18px}
-@media(max-width:1320px) and (min-width:901px){#padmenu:not([hidden]){left:268px}}
-@media(max-width:900px),(pointer:coarse) and (max-height:500px){#padmenu:not([hidden]){left:0;right:0;bottom:var(--dock);grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:0 -2px var(--ink)}}
-@media(max-height:720px) and (max-width:900px){#hud #padmenu>button{padding:5px 8px;gap:1px}#padmenu:not([hidden]){gap:4px;padding:6px 8px}}
-@media(max-height:500px) and (min-width:560px){#padmenu:not([hidden]){left:auto;width:560px;grid-template-columns:repeat(3,minmax(0,1fr))}#padmenu>button span:not(.cost){display:none}}
-</style>
+<link rel="stylesheet" href="styles/font.css">
+<link rel="stylesheet" href="styles/ui.css">
+<link rel="stylesheet" href="styles/app.css">
+<link rel="stylesheet" href="styles/cloud.css">
+<link rel="stylesheet" href="styles/saga.css">
+<link rel="stylesheet" href="styles/online.css">
+<link rel="stylesheet" href="styles/records.css">
+<link rel="stylesheet" href="styles/editor.css">
+<link rel="stylesheet" href="styles/features.css">
 </head>
 <body class="atmenu">
 <canvas id="c" aria-label="위에서 비스듬히 내려다본 마을 전장"></canvas>
@@ -223,101 +189,101 @@ body:not(.indoors) #digmenu [data-kind=charge],.indoors #digmenu [data-kind=bunk
     <textarea id="carrycode" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="기록 글자" placeholder="복사한 기록을 여기에 붙여 넣으세요"></textarea>
     <div class="pair"><button id="carryout" type="button">기록 복사</button><button id="carryin" type="button">불러오기</button></div><p id="carrytold" role="status" hidden></p></div>
 </section></div>
-<script src="exact.js"></script>
-<script src="engine.js"></script>
-<script src="sprites.js"></script>
-<script src="battlefield.js"></script>
-<script src="savestate.js"></script>
-<script src="sound.js"></script>
-<script src="combat.js"></script>
-<script src="match.js"></script>
-<script src="styles.js"></script>
-<script src="maps.js"></script>
-<script src="maps-more.js"></script>
-<script src="maps-war.js"></script>
-<script src="maps-indoor.js"></script>
-<script src="maps-front.js"></script>
-<script src="zombiemap.js"></script>
-<script src="seamap.js"></script>
-<script src="mapforge.js"></script>
-<script src="fog.js"></script>
-<script src="weather.js"></script>
-<script src="garrison.js"></script>
-<script src="sniper.js"></script>
-<script src="rocket.js"></script>
-<script src="flame.js"></script>
-<script src="medic.js"></script>
-<script src="cars.js"></script>
-<script src="heavy.js"></script>
-<script src="faction.js"></script>
-<script src="gear.js"></script>
-<script src="veteran.js"></script>
-<script src="grenades.js"></script>
-<script src="melee.js"></script>
-<script src="hq.js"></script>
-<script src="missions.js"></script>
-<script src="missions-war.js"></script>
-<script src="survival.js"></script>
-<script src="saga-script.js"></script>
-<script src="saga-river.js"></script>
-<script src="saga.js"></script>
-<script src="pause.js"></script>
-<script src="wreck.js"></script>
-<script src="airstrike.js"></script>
-<script src="support.js"></script>
-<script src="airdrop.js"></script>
-<script src="growth.js"></script>
-<script src="boss.js"></script>
-<script src="cover.js"></script>
-<script src="fortify.js"></script>
-<script src="bunker.js"></script>
-<script src="terrain.js"></script>
-<script src="terrain-more.js"></script>
-<script src="sea.js"></script>
-<script src="icesea.js"></script>
-<script src="indoor.js"></script>
-<script src="ambient.js"></script>
-<script src="main.js"></script>
-<script src="controls.js"></script>
-<script src="zombie.js"></script>
-<script src="zombielook.js"></script>
-<script src="sealook.js"></script>
-<script src="report.js"></script>
-<script src="view.js"></script>
-<script src="app.js"></script>
-<script src="airaim.js"></script>
-<script src="fortplace.js"></script>
-<script src="gearpick.js"></script>
-<script src="mapselect.js"></script>
-<script src="weatherselect.js"></script>
-<script src="sidepick.js"></script>
-<script src="bosspick.js"></script>
-<script src="stages.js"></script>
-<script src="styleselect.js"></script>
-<script src="music.js"></script>
-<script src="tutorial.js"></script>
-<script src="watch.js"></script>
-<script src="voicebank.js"></script>
-<script src="voices.js"></script>
-<script src="dub.js"></script>
-<script src="save.js"></script>
-<script src="sagafaces.js"></script>
-<script src="bossfaces.js"></script>
-<script src="facepics.js"></script>
-<script src="growpick.js"></script>
-<script src="sagascreen.js"></script>
-<script src="survivalscreen.js"></script>
-<script src="zombiescreen.js"></script>
-<script src="seascreen.js"></script>
-<script src="records.js"></script>
-<script src="editor.js"></script>
-<script src="lockstep.js"></script>
-<script src="wires.js"></script>
-<script src="ui.js"></script>
-<script src="mapsend.js"></script>
-<script src="online.js"></script>
-<script src="cloud.js"></script>
-<script src="recordpage.js"></script>
-<script src="demo.js"></script>
+<script src="src/core/exact.js"></script>
+<script src="src/core/engine.js"></script>
+<script src="src/core/sprites.js"></script>
+<script src="src/battle/battlefield.js"></script>
+<script src="src/progress/savestate.js"></script>
+<script src="src/audio/sound.js"></script>
+<script src="src/battle/combat.js"></script>
+<script src="src/battle/match.js"></script>
+<script src="src/battle/styles.js"></script>
+<script src="src/maps/maps.js"></script>
+<script src="src/maps/maps-more.js"></script>
+<script src="src/maps/maps-war.js"></script>
+<script src="src/maps/maps-indoor.js"></script>
+<script src="src/maps/maps-front.js"></script>
+<script src="src/modes/zombie/zombiemap.js"></script>
+<script src="src/modes/sea/seamap.js"></script>
+<script src="src/maps/mapforge.js"></script>
+<script src="src/battle/fog.js"></script>
+<script src="src/battle/weather.js"></script>
+<script src="src/battle/garrison.js"></script>
+<script src="src/units/sniper.js"></script>
+<script src="src/units/rocket.js"></script>
+<script src="src/units/flame.js"></script>
+<script src="src/units/medic.js"></script>
+<script src="src/units/cars.js"></script>
+<script src="src/units/heavy.js"></script>
+<script src="src/battle/faction.js"></script>
+<script src="src/units/gear.js"></script>
+<script src="src/battle/veteran.js"></script>
+<script src="src/battle/grenades.js"></script>
+<script src="src/battle/melee.js"></script>
+<script src="src/battle/hq.js"></script>
+<script src="src/modes/campaign/missions.js"></script>
+<script src="src/modes/campaign/missions-war.js"></script>
+<script src="src/modes/survival/survival.js"></script>
+<script src="src/modes/story/saga-script.js"></script>
+<script src="src/modes/story/saga-river.js"></script>
+<script src="src/modes/story/saga.js"></script>
+<script src="src/core/pause.js"></script>
+<script src="src/battle/wreck.js"></script>
+<script src="src/support/airstrike.js"></script>
+<script src="src/support/support.js"></script>
+<script src="src/support/airdrop.js"></script>
+<script src="src/units/growth.js"></script>
+<script src="src/units/boss.js"></script>
+<script src="src/battle/cover.js"></script>
+<script src="src/support/fortify.js"></script>
+<script src="src/support/bunker.js"></script>
+<script src="src/battle/terrain.js"></script>
+<script src="src/battle/terrain-more.js"></script>
+<script src="src/modes/sea/sea.js"></script>
+<script src="src/modes/sea/icesea.js"></script>
+<script src="src/battle/indoor.js"></script>
+<script src="src/battle/ambient.js"></script>
+<script src="src/core/main.js"></script>
+<script src="src/ui/controls.js"></script>
+<script src="src/modes/zombie/zombie.js"></script>
+<script src="src/modes/zombie/zombielook.js"></script>
+<script src="src/modes/sea/sealook.js"></script>
+<script src="src/ui/report.js"></script>
+<script src="src/core/view.js"></script>
+<script src="src/ui/app.js"></script>
+<script src="src/ui/airaim.js"></script>
+<script src="src/ui/fortplace.js"></script>
+<script src="src/ui/gearpick.js"></script>
+<script src="src/ui/mapselect.js"></script>
+<script src="src/ui/weatherselect.js"></script>
+<script src="src/ui/sidepick.js"></script>
+<script src="src/ui/bosspick.js"></script>
+<script src="src/modes/campaign/stages.js"></script>
+<script src="src/ui/styleselect.js"></script>
+<script src="src/audio/music.js"></script>
+<script src="src/modes/tutorial/tutorial.js"></script>
+<script src="src/modes/watch/watch.js"></script>
+<script src="src/audio/voicebank.js"></script>
+<script src="src/audio/voices.js"></script>
+<script src="src/audio/dub.js"></script>
+<script src="src/progress/save.js"></script>
+<script src="src/modes/story/sagafaces.js"></script>
+<script src="src/modes/story/bossfaces.js"></script>
+<script src="src/modes/story/facepics.js"></script>
+<script src="src/modes/story/growpick.js"></script>
+<script src="src/modes/story/sagascreen.js"></script>
+<script src="src/modes/survival/survivalscreen.js"></script>
+<script src="src/modes/zombie/zombiescreen.js"></script>
+<script src="src/modes/sea/seascreen.js"></script>
+<script src="src/progress/records.js"></script>
+<script src="src/modes/editor/editor.js"></script>
+<script src="src/modes/online/lockstep.js"></script>
+<script src="src/modes/online/wires.js"></script>
+<script src="src/ui/ui.js"></script>
+<script src="src/modes/online/mapsend.js"></script>
+<script src="src/modes/online/online.js"></script>
+<script src="src/progress/cloud.js"></script>
+<script src="src/progress/recordpage.js"></script>
+<script src="src/modes/watch/demo.js"></script>
 </body>
 </html>

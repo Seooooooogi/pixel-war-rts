@@ -1,4 +1,4 @@
-// Pixel renderer. Adapted from pixel-plays (MIT, Copyright (c) 2026 Amir Mushich, see LICENSE-pixel-plays.txt).
+// Pixel renderer. Adapted from pixel-plays (MIT, Copyright (c) 2026 Amir Mushich, see licenses/LICENSE-pixel-plays.txt).
 // Change from the original: the drawing buffers can be any size, so the same functions draw
 // the battlefield, and each soldier, tank and tree frame, into their own buffers. The finishing
 // passes can also work on one rectangle, so a collapsing house redraws only its own corner.

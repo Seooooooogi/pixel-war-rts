@@ -1,4 +1,4 @@
-// The story read aloud. Every line of saga-script.js and saga-river.js has a recording, in one file per chapter: dub/<chapter id>.js, fetched when the chapter is opened.
+// The story read aloud. Every line of saga-script.js and saga-river.js has a recording, in one file per chapter: assets/dub/<chapter id>.js, fetched when the chapter is opened.
 // A recording is found by who speaks and the exact words, so a line that is reworded falls silent until it is recorded again; nothing else breaks. dubMissing collects such lines.
 // Lines that contain the name of a squad or a number are kept in two halves, the changing beginning and the rest (tails).
 // How the recordings are made: the notes folder of this step.
@@ -17,7 +17,7 @@ const dubMissing = new Set(), dubLog = []; // for testing
     if (packs.has(id)) return Promise.resolve(packs.get(id));
     if (!waiting.has(id)) waiting.set(id, new Promise(done => {
       const s = document.createElement('script'), end = () => { waiting.delete(id); s.remove(); done(packs.get(id)); };
-      s.src = `dub/${id}.js`; s.onload = s.onerror = end; document.head.append(s);
+      s.src = `assets/dub/${id}.js`; s.onload = s.onerror = end; document.head.append(s);
     }));
     return waiting.get(id);
   }

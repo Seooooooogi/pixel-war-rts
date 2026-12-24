@@ -1,11 +1,11 @@
-// The drawn portraits (faces/<name>.webp, transparent) of the people in the story and of the commanders. How they were made: the notes folder of this step.
+// The drawn portraits (assets/faces/<name>.webp, transparent) of the people in the story and of the commanders. How they were made: the notes folder of this step.
 // showFace(canvas, name, px): px is how wide the canvas stands on the page. Until the picture is there the canvas is empty; if it cannot be had, the modelled face of sagafaces.js is shown.
 'use strict';
 let showFace;
 {
   const pics = new Map();
   const load = name => { // a promise of the picture, or of null; a failed one is asked for again the next time
-    if (!pics.has(name)) pics.set(name, new Promise(done => { const i = new Image(); i.onload = () => done(i); i.onerror = () => { pics.delete(name); done(null); }; i.src = `faces/${name}.webp`; }));
+    if (!pics.has(name)) pics.set(name, new Promise(done => { const i = new Image(); i.onload = () => done(i); i.onerror = () => { pics.delete(name); done(null); }; i.src = `assets/faces/${name}.webp`; }));
     return pics.get(name);
   };
   showFace = async (canvas, name, px) => {
