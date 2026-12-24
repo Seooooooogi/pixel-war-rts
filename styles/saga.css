@@ -39,6 +39,9 @@
 #sagaradio{top:calc(var(--ground) + 10px);left:max(8px,env(safe-area-inset-left));width:min(340px,calc(100vw - 156px))}#sagaradio canvas{width:48px;height:48px}#sagaradio p{font-size:13px;padding:5px 8px}#sagaradio b{font-size:12px}
 .radioing #toast{top:calc(var(--ground) + var(--radio,80px) + 18px)}}
 @media(max-height:500px) and (min-width:560px){#saga .talkbox .said{min-height:3em}#saga .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#saga .foot .count{width:auto;margin-left:auto}#saga .foot button{flex:none;padding:8px 16px}}
+/* where the story parts (saga-forks.js) */
+#saga .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}#saga .ways button{display:grid;align-content:start;gap:6px;padding:14px 16px;text-align:left;font:15px/1.5 var(--text)}#saga .ways b{font:700 18px/1.3 var(--px)}#saga .ways small{font:700 13px/1.3 var(--px);color:#5d594f}@media(hover:hover){#saga .ways button:hover{background:var(--sun)}}
+#saga .ends{margin:0;padding:0;list-style:none;display:grid;gap:4px}
 /* the commander who grows (growpick.js) */
 #sagaboss{margin-bottom:22px}#sagaboss .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#sagaboss .three button,#sagaboss .skills button{display:grid;justify-items:center;align-content:start;gap:2px;padding:8px 6px;background:var(--paper2);box-shadow:none;text-align:center;font:14px/1.3 var(--px);word-break:keep-all}#sagaboss small{font:13px/1.4 var(--text)}
 #sagaboss canvas{width:min(84px,100%);image-rendering:pixelated;background:#cfc8b4}#sagaboss .chief{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--paper2);padding:10px}#sagaboss .chief p{margin:0;font:13px/1.45 var(--text)}#sagaboss .chief b{font:700 16px var(--px)}#sagaboss .rank{display:inline}

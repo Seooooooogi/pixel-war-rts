@@ -1,0 +1,15 @@
+/* the zombie defence for two friends (coopscreen.js, online.js) */
+body:not(.duel-zombie) :is(#coopnote,#coopbest),.duelpage:not(.duel-zombie) #levelpick,.duelguest #levelpick,.duel-zombie #panel :is(#sidepick,#zombiebest),.cooping .versus,body:not(.cooping) .together,#panel #duelalone[hidden],#hud #pal[hidden]{display:none!important}
+#panel #coopnote{margin:0;word-break:keep-all}#coopbest{padding:10px 14px;background:#fff3b0}#panel #coopbest p{margin:0;display:flex;flex-wrap:wrap;gap:2px 18px}
+#coopgo{min-height:48px;width:100%}#duelalone{width:100%;margin-bottom:10px}
+.pinging #c{cursor:crosshair!important}#hud #pal{color:#a6e3a1}
+#palmenu:not([hidden]){position:fixed;display:grid;grid-template-columns:repeat(2,212px);gap:6px;padding:8px;left:312px;bottom:calc(var(--digup,80px) + 8px);background:var(--deck);box-shadow:var(--edge);z-index:1}
+#palmenu header{grid-column:1/-1;display:flex;align-items:center;gap:10px;font:13px/1.4 var(--text)}#palmenu header b{font:700 13px var(--px);color:#a6e3a1}#palmenu header p{margin:0;flex:1}#hud #palmenu header button{min-width:44px;min-height:40px;padding:4px 10px}
+#hud #palmenu>button{display:grid;align-content:start;gap:3px;text-align:left;padding:9px 10px;box-shadow:none}#palmenu>button b{font:700 13px var(--px)}#palmenu>button span{font:12px/1.35 var(--text);color:var(--dim);word-break:keep-all}#hud #palmenu>button.no{background:#303126;color:#a8a48f}
+@media(max-width:1320px) and (min-width:901px){#palmenu:not([hidden]){left:268px}}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){#palmenu:not([hidden]){left:0;right:0;bottom:var(--dock);grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:0 -2px var(--ink)}}
+@media(max-height:500px) and (min-width:560px){#palmenu:not([hidden]){left:auto;width:440px}}
+/* in the room: what is chosen comes before how it is played, which on a wide page stands where the maps are otherwise */
+@media(min-width:901px) and (min-height:501px){.duel-zombie:not(.duelguest) #panel[data-page=setup] #missiongoal{grid-column:1;grid-row:2/26;margin:0}}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){.duel-zombie #panel[data-page=setup] #levels>:is(#levelpick,#coopnote,#coopbest){order:1;margin:0 0 16px}}
+@media(min-width:901px) and (min-height:501px){.duel-zombie:not(.duelguest) #panel[data-page=setup] #story{display:none}}

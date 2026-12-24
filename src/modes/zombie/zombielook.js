@@ -86,7 +86,7 @@ function padSign(p, x, y, m) { // over a pit: a cross where a weapon can go, str
   }
   const up = p.type === 'how' ? 46 : 36;
   if (p.hp <= 0) { flat(x - 4, y - up - 6, 9, 13, blink ? RED : INK); flat(x - 1, y - up - 4, 3, 6, WHITE); flat(x - 1, y - up + 3, 3, 2, WHITE); return; }
-  const w = p.level * 5 + 1; flat(x - (w >> 1), y - up, w, 5, INK); for (let k = 0; k < p.level; k++) flat(x - (w >> 1) + 1 + k * 5, y - up + 1, 4, 3, chosenOne ? WHITE : YELLOW);
+  const w = p.level * 5 + 1; flat(x - (w >> 1), y - up, w, 5, INK); for (let k = 0; k < p.level; k++) flat(x - (w >> 1) + 1 + k * 5, y - up + 1, 4, 3, chosenOne ? WHITE : isOwn(p) ? YELLOW : PAL);
   const bar = (row, share, c) => { flat(x - 8, y - up + row, 17, 4, INK); flat(x - 7, y - up + row + 1, Math.round(15 * clamp(share, 0, 1)), 2, c); };
   if (p.hp < ZOMBIE.crew) bar(5, p.hp / ZOMBIE.crew, p.hp < ZOMBIE.crew * .4 ? RED : WHITE);
   if (p.type === 'mg' && p.heat > .45) bar(9, p.heat, p.hot && blink ? RED : AMBER);

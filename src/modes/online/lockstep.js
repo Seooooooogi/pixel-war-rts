@@ -36,7 +36,7 @@ const DUEL = {
 const relays = new Map();
 const onMap = v => typeof v === 'number' && Number.isFinite(v) ? clamp(v, -34, 34) : undefined;
 const CARRY = {
-  own: { put: s => s.id, take: (v, t) => squads.find(s => s.id === v && s.team === t && s.men.length) },
+  own: { put: s => s.id, take: (v, t) => squads.find(s => s.id === v && (coop() ? s.seat : s.team) === t && s.men.length) },
   squad: { put: s => s.id, take: v => squads.find(s => s.id === v && s.men.length) },
   house: { put: h => h.rect.slice(0, 2), take: v => Array.isArray(v) ? things.find(h => (h.hp > 0 || h.oil && !h.stage) && h.rect[0] === v[0] && h.rect[1] === v[1]) : undefined }, // not by number: things come and go while the order is on its way
   post: { put: o => [o.rig ? 'rigs' : 'forts', o.point], take: v => Array.isArray(v) && atSea() && (v[0] === 'rigs' || v[0] === 'forts') ? sea()[v[0]].find(o => o.hp > 0 && o.point === v[1]) : undefined }, // an oil rig or a coastal gun
@@ -45,7 +45,7 @@ const CARRY = {
   'turn?': { put: v => v, take: v => CARRY.turn.take(v) }, // may be left out
   word: { put: v => v, take: v => typeof v === 'string' && v.length < 24 ? v : undefined },
   flag: { put: v => v ? 1 : 0, take: v => !!v },
-  side: { put: () => 0, take: (v, t) => t },
+  side: { put: () => 0, take: (v, t) => coop() ? 0 : t }, // two friends are on one side
 };
 // relayOrder(name, how each argument travels, does it look possible right now?): the function keeps its name and its use; in an online match
 // it is sent, and carried out on both machines a moment later. The answer the caller gets is only a guess from what is on the screen
@@ -60,6 +60,7 @@ function relayOrder(name, kinds, likely = s => s.state !== 'retreat') {
     return true;
   };
 }
+const chair = () => coop() ? seat : me; // which of the two this page is; `team` below is the sender's
 function carryOut(order, team) { // inside the simulation; an order that no longer makes sense is dropped, on both machines alike
   if (!Array.isArray(order)) return;
   const [name, ...sent] = order;
@@ -68,7 +69,7 @@ function carryOut(order, team) { // inside the simulation; an order that no long
   if (!r || battle.over) return;
   const args = r.kinds.map((k, n) => sent[n] === null || sent[n] === undefined ? undefined : CARRY[k].take(sent[n], team));
   if (r.kinds.some((k, n) => args[n] === undefined && !k.endsWith('?'))) return;
-  try { r.plain(...args); } catch (e) { console.error('order failed', name, e); }
+  try { withSeat(team, () => r.plain(...args)); } catch (e) { console.error('order failed', name, e); }
 }
 relayOrder('orderMove', ['own', 'spot', 'spot', 'turn']);
 relayOrder('orderAttack', ['own', 'squad']);
@@ -81,6 +82,9 @@ relayOrder('orderUnload', ['own'], car => !!riderOf(car));
 relayOrder('orderDig', ['own', 'word', 'spot', 'spot', 'turn', 'flag'], s => s.state !== 'retreat' && digs(s));
 relayOrder('buy', ['side', 'word'], (t, type) => !whyNot(t, type));
 relayOrder('callSupport', ['side', 'word', 'spot', 'spot', 'turn?'], (t, kind, x, y) => !whyNoCall(t, kind) && !whyNotHere(t, kind, x, y));
+relayOrder('padOrder', ['turn', 'word', 'turn?'], (k, act) => act === 'turn' || !whyNotPad(k, act)); // the zombie defence for two: coop.js
+relayOrder('giveFunds', ['turn'], sum => coop() && funds() >= sum);
+relayOrder('sendPing', ['spot', 'spot'], coop);
 relayOrder('orderGear', ['own', 'word'], (s, kind) => !whyNotGear(s, kind)); // gear.js, from step18
 for (const [name, table] of [['buy', () => UNITS], ['orderDig', () => FORT], ['callSupport', () => CALLS], ['orderGear', () => GEAR.types]]) { // words from the other machine: only those the table has
   const r = relays.get(name), plain = r?.plain;
@@ -96,6 +100,8 @@ function duelSum() {
   add(battle.time); add(diceAt); add(squadId); add(men.length); add(things.length); add(score[0]); add(score[1]);
   for (const s of stock) { add(s.manpower); add(s.fuel); }
   for (const p of POINTS) { add(p.owner); add(p.hold); }
+  if (coop()) for (const p of battle.mission.purses) add(p.manpower);
+  if (undead()) { const m = battle.mission; add(m.gauge); add(m.kills); for (const p of m.pads) { add(p.hp); add(p.level); add(p.yaw); add(p.shot); } for (const g of m.gates) add(g.hp); }
   for (const s of squads) { add(s.id); add(s.fear); add(s.setup); add(s.men.length); add(s.face); add(s.seenAt); }
   for (const m of men) { add(m.x); add(m.y); add(m.hp); add(m.yaw); }
   for (const t of things) if (t.hp !== undefined && t.hp !== t.full) add(t.hp);
@@ -156,9 +162,9 @@ function stepTurn() { // one step of the battle, when its turn has arrived from 
   const d = duel;
   if (d.step === 0) {
     if (!d.got.has(d.turn)) return false;
-    if (d.turn % DUEL.check === 0) { d.sums.set(d.turn, duelSum()); if (d.sums.size > 12) d.sums.delete(d.sums.keys().next().value); compare(d.turn); if (d.done) return false; }
+    if (d.turn % DUEL.check === 0) { d.sums.set(d.turn, withPurse(0, duelSum)); if (d.sums.size > 12) d.sums.delete(d.sums.keys().next().value); compare(d.turn); if (d.done) return false; }
     const lists = [d.sent.get(d.turn) || [], d.got.get(d.turn)], first = d.turn % 2; // neither side always goes first
-    withDice(true, () => { for (const t of [first, 1 - first]) for (const order of lists[t === me ? 0 : 1]) carryOut(order, t); });
+    withDice(true, () => { for (const t of [first, 1 - first]) for (const order of lists[t === chair() ? 0 : 1]) carryOut(order, t); });
     d.got.delete(d.turn);
   }
   if (!d.halted) withDice(true, () => step(DUEL.tick));

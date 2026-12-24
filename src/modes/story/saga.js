@@ -7,7 +7,9 @@ const SAGA = { most: 12, order: 2 }; // most: squads the company can have. order
 // a member of the company: id, type, name, hero (a name in HEROES), rank, xp, fights, down (enemies brought down), hurt (times its men were wiped out; only heroes come back)
 const newCompany = (tale = 'home') => ({ tale, next: 1, members: [], fallen: [] });
 const taleOf = v => SAGAS[v?.tale] || SAGAS.home;     // of a company or of battle.saga; what was saved before there were two has none
-const chapterOf = g => { if (!g.order) { renumber(taleOf(g), g); g.chapter = placeNow(taleOf(g), g.chapter); } return taleOf(g).chapters[g.chapter]; };
+const chapterOf = g => { if (!g.order) { renumber(taleOf(g), g); g.chapter = placeNow(taleOf(g), g.chapter); } return chapterIn(g.company, g.chapter); };
+const chapterIn = (c, n) => { const t = taleOf(c); return c?.path?.[n] === 'b' && t.forks?.[n] ? t.forks[n].other : t.chapters[n]; }; // the chapter with this number on the way this company has taken, see saga-forks.js
+const sagaEnd = c => ({ ...taleOf(c).end, ...taleOf(c).ends?.find(e => e.when(c)) }); // how the story ends for it
 const groundOf = ch => typeof ch.map === 'number' ? MAPS[ch.map] : SEAS[ch.map] || MAPS.find(m => m.name === ch.map); // its battlefield: a number or a name in MAPS, or a sea, which is not among the maps to choose from
 // chapters marked `added` came later, between the first eight. What was kept before then counts without them; what is kept now says order: SAGA.order
 const placeNow = (tale, k) => { const old = tale.chapters.filter(c => !c.added); return k < old.length ? tale.chapters.indexOf(old[k]) : tale.chapters.length; };
@@ -44,15 +46,16 @@ const past = c => ({ ...c, best: c.members.filter(m => !m.hero && m.rank).sort((
 
 /* ---------- the start of a battle ---------- */
 function beginSaga(n, company, picks, run = 0) { // right after newBattle(level), which has to know the side (beginSides); battle.level has to be set for the missions
-  const ch = taleOf(company).chapters[n], all = sagaJoin(sagaCopy(company), ch), g = battle.saga = { order: SAGA.order, tale: company.tale || 'home', chapter: n, run, start: all, company: sagaCopy(all), picks: null, reserve: [], sent: [], done: [], until: ch.until || 0 }; // start: the company as it was, for another try; sent: [member, squad] by id, everyone who has been in this battle
+  const ch = chapterIn(company, n), all = sagaJoin(sagaCopy(company), ch), g = battle.saga = { order: SAGA.order, tale: company.tale || 'home', chapter: n, run, start: all, company: sagaCopy(all), picks: null, reserve: [], sent: [], done: [], until: ch.until || 0 }; // start: the company as it was, for another try; sent: [member, squad] by id, everyone who has been in this battle
   battle.aim[1] *= ch.aim; battle.pay[1] *= ch.pay;
   if (ch.mission) { // on another map than its own: the chapter says who stands where
-    const rule = MISSION[ch.mission], was = [MISSION_FORCES[ch.mission], rule.spots], clear = ([t, type, x, y, face]) => [t, type, ...freeNear(x, y, type === 'tank' ? gridOf('tank') : nav), face];
+    const rule = MISSION[ch.mission], was = [MISSION_FORCES[ch.mission], rule.spots, rule.route], clear = ([t, type, x, y, face]) => [t, type, ...freeNear(x, y, type === 'tank' ? gridOf('tank') : nav), face];
     if (ch.forces) MISSION_FORCES[ch.mission] = ch.forces.map(clear);
     if (ch.spots) rule.spots = ch.spots;
+    if (ch.route) rule.route = ch.route;
     beginMission(ch.mission);
     if (ch.plain) battle.mission.plain = true;
-    [MISSION_FORCES[ch.mission], rule.spots] = was;
+    [MISSION_FORCES[ch.mission], rule.spots, rule.route] = was;
   } else if (ch.score) score = ch.score.slice();
   g.picks = (picks || []).filter(id => g.company.members.some(m => m.id === id && sagaFits(m, ch))).slice(0, ch.slots);
   if (!g.picks.length) g.picks = sagaPicks(g.company, ch);
@@ -130,5 +133,7 @@ function sagaAfter(won) { // the company as this battle has left it, and what is
     else if (m.hero) { m.rank = 0; m.xp = 0; m.hurt++; news.back.push(m); } else { c.members.splice(c.members.indexOf(m), 1); m.chapter = g.chapter; m.placed = true; c.fallen.push(m); news.fallen.push(m); }
   }
   while (c.members.length > SAGA.most) { const m = c.members.filter(o => !o.hero).sort((a, b) => sagaWorth(a) - sagaWorth(b))[0]; c.members.splice(c.members.indexOf(m), 1); news.left.push(m); news.joined = news.joined.filter(o => o !== m); }
+  const turn = taleOf(c).forks?.[g.chapter + 1];
+  if (turn?.by) { const b = !!turn.by({ time: battle.time }); c.path = { ...c.path, [g.chapter + 1]: b ? 'b' : 'a' }; news.turn = turn.told[+b]; } // this battle has decided where the story goes on
   return ends();
 }

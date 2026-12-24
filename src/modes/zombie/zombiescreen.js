@@ -24,9 +24,9 @@ const graveyard = (() => {
     if (!p.type) menu.innerHTML = head('빈 포좌', '무엇을 놓을까요?') + Object.keys(GUNS).map(k => item(k, GUNS[k].name, BRIEF[k], `자금 ${GUNS[k].price[0]}`, cash >= GUNS[k].price[0])).join('');
     else {
       const g = GUNS[p.type], down = p.hp <= 0, price = p.level < 3 && padPrice(p.type, p.level + 1);
-      menu.innerHTML = head(`${g.name} ${p.level}단계`, down ? '사수가 쓰러졌습니다' : g.about)
+      menu.innerHTML = head(`${g.name} ${p.level}단계`, (isOwn(p) ? '' : '친구가 놓았습니다. ') + (down ? '사수가 쓰러졌습니다' : g.about))
         + (down ? item('crew', '사수 다시 배치', '둘레에 좀비가 없어야 합니다', `자금 ${padAgain(p)}`, cash >= padAgain(p)) : price ? item('raise', `${p.level + 1}단계로 강화`, GAIN[p.type], `자금 ${price}`, cash >= price) : item('full', '강화 완료', '더 올릴 단계가 없습니다', '', false))
-        + (g.arc && !down ? item('turn', '방향 바꾸기', '누른 뒤 겨눌 곳을 누르세요', '무료', true) : '') + item('sell', '철거', '다른 무기를 놓을 수 있게 비웁니다', `자금 +${padBack(p)}`, true);
+        + (g.arc && !down ? item('turn', '방향 바꾸기', '누른 뒤 겨눌 곳을 누르세요', '무료', true) : '') + (isOwn(p) ? item('sell', '철거', '다른 무기를 놓을 수 있게 비웁니다', `자금 +${padBack(p)}`, true) : '');
     }
     if (had) menu.querySelector(`[data-act="${had}"]`)?.focus({ preventScroll: true });
   }
@@ -53,8 +53,9 @@ const graveyard = (() => {
     if (act === 'shut') return show(-1);
     if (act === 'full') return;
     if (act === 'turn') { show(-1); turning = k; hear('tick'); return say(`${name}: 겨눌 곳을 누르세요`); }
-    const why = act === 'raise' ? raiseGun(k) : act === 'crew' ? crewGun(k) : act === 'sell' ? sellGun(k) : buyGun(k, act);
+    const why = whyNotPad(k, act); // coop.js
     if (why) return failed(why);
+    if (!padOrder(k, act)) return;
     hear(act === 'sell' ? 'dig' : 'ready');
     say(act === 'raise' ? `${name} ${p.level}단계` : act === 'crew' ? `${name}: 사수를 다시 배치했습니다` : act === 'sell' ? `${josa(name, '을', '를')} 철거했습니다` : `${GUNS[act].name} 배치 완료`);
     if (act === 'raise') fill(); else show(-1);
@@ -63,7 +64,7 @@ const graveyard = (() => {
     if (!playing()) return false;
     if (turning >= 0 && !a.moved) {
       const p = pads()[turning], w = toWorld(at); turning = -1;
-      if (Math.hypot(w.x - p.x, w.y - p.y) > 1.5 && p.type) { turnGun(p.k, Math.atan2(w.y - p.y, w.x - p.x)); hear('ack'); say(`${GUNS[p.type].name}: 방향을 바꿨습니다`); }
+      if (Math.hypot(w.x - p.x, w.y - p.y) > 1.5 && p.type) { padOrder(p.k, 'turn', Math.atan2(w.y - p.y, w.x - p.x)); hear('ack'); say(`${GUNS[p.type].name}: 방향을 바꿨습니다`); }
       return true;
     }
     if (a.moved || a.kind === 'order' && chosen().length) return false; // the right button sends the squads picked
@@ -120,12 +121,12 @@ const graveyard = (() => {
     plain();
     if (!on) return;
     const m = battle.mission, share = raidShare(), ready = share >= 100;
-    if (!queues[me][0]) $('queue').textContent = `병력 생산, 아군 ${headcount(me)}/${ZOMBIE.troops.cap}`;
+    if (!queues[me][0]) $('queue').textContent = `병력 생산, 아군 ${coop() ? `${seatMen(seat)}/${COOP.cap}` : `${headcount(me)}/${ZOMBIE.troops.cap}`}`;
     $('mpg').textContent = ''; $('pop').textContent = deadCount();
     put(raid.lastElementChild, aiming ? '취소' : ready ? '준비됨' : `${share}%`); raid.style.setProperty('--full', share + '%');
     raid.classList.toggle('ready', ready); raid.setAttribute('aria-pressed', !!aiming);
     if (!playing()) { if (open >= 0) show(-1); } else if (open >= 0) fill();
-    if (battle.demo) return; // demo.js: nobody's record
+    if (battle.demo || m.helped) return; // helped: coopscreen.js keeps that record. demo.js: nobody's record
     m.before ??= saved[m.level]?.time || 0;
     if (!m.beaten && m.before && battle.time > m.before && !battle.over) { m.beaten = true; hear('promote'); say(`새 기록입니다. 지금까지 ${span(m.before)}가 최고였습니다`); }
     const held = battle.over ? m.end ??= battle.time : battle.time;

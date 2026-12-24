@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="styles/cloud.css">
 <link rel="stylesheet" href="styles/saga.css">
 <link rel="stylesheet" href="styles/online.css">
+<link rel="stylesheet" href="styles/coop.css">
 <link rel="stylesheet" href="styles/records.css">
 <link rel="stylesheet" href="styles/editor.css">
 <link rel="stylesheet" href="styles/features.css">
@@ -37,7 +38,7 @@
   </div>
   <p id="toast" role="status"></p>
   <p id="duelwait" role="status" hidden></p>
-  <div id="squads"><div id="watch"></div><div id="bar"><button id="open" type="button" data-icon="make" aria-expanded="false" aria-controls="make">생산</button><button id="strike" type="button" data-icon="air" aria-pressed="false" aria-expanded="false" aria-controls="calls"><b>지원</b><span></span></button><button id="raid" type="button" data-icon="air" aria-pressed="false" hidden><b>폭격</b><span></span></button><button id="dig" type="button" data-icon="dig" aria-expanded="false" aria-controls="digmenu">진지<span class="mouse"> (I)</span></button><button id="gear" type="button" data-icon="gear" aria-expanded="false" aria-controls="gearmenu" hidden>장비</button><button id="back" type="button" data-icon="back">후퇴<span class="mouse"> (R)</span></button><button id="unload" type="button" data-icon="unload" hidden>하차<span class="mouse"> (O)</span></button><button id="multi" type="button" data-icon="multi" aria-pressed="false">여러 분대</button><button id="all" type="button" data-icon="all">전체</button></div><div id="cards"></div></div>
+  <div id="squads"><div id="watch"></div><div id="bar"><button id="open" type="button" data-icon="make" aria-expanded="false" aria-controls="make">생산</button><button id="strike" type="button" data-icon="air" aria-pressed="false" aria-expanded="false" aria-controls="calls"><b>지원</b><span></span></button><button id="raid" type="button" data-icon="air" aria-pressed="false" hidden><b>폭격</b><span></span></button><button id="pal" type="button" data-icon="duo" aria-expanded="false" aria-controls="palmenu" hidden>친구</button><button id="dig" type="button" data-icon="dig" aria-expanded="false" aria-controls="digmenu">진지<span class="mouse"> (I)</span></button><button id="gear" type="button" data-icon="gear" aria-expanded="false" aria-controls="gearmenu" hidden>장비</button><button id="back" type="button" data-icon="back">후퇴<span class="mouse"> (R)</span></button><button id="unload" type="button" data-icon="unload" hidden>하차<span class="mouse"> (O)</span></button><button id="multi" type="button" data-icon="multi" aria-pressed="false">여러 분대</button><button id="all" type="button" data-icon="all">전체</button></div><div id="cards"></div></div>
   <button id="nextwave" type="button" hidden><b>다음 공격 부르기</b><span></span></button>
   <div id="zoom"><button id="nearer" type="button" aria-label="확대" title="확대 (+)">+</button><button id="wider" type="button" aria-label="축소" title="축소 (-)">−</button></div>
   <div id="make"><p id="queue">병력 생산</p><i id="queuebar" aria-hidden="true"><i></i></i><div id="buys"></div></div>
@@ -45,6 +46,7 @@
   <div id="digmenu" hidden></div>
   <div id="gearmenu" hidden></div>
   <div id="padmenu" role="group" aria-label="포좌" hidden></div>
+  <div id="palmenu" role="group" aria-label="친구" hidden></div>
   <div id="digput"><button id="digyes" type="button">여기에 짓기</button><button id="digturn" type="button">돌리기</button><button id="digno" type="button">취소</button></div>
   <canvas id="mini" aria-label="작은 지도. 누르면 그곳으로 이동합니다."></canvas>
 </div>
@@ -64,11 +66,13 @@
   <h1 id="title" data-on="setup pause result">★을 지키거나 적 본부를 점령하세요</h1>
   <p id="story" data-on="setup pause result">양쪽 모두 300점으로 시작합니다. 적 점수를 먼저 0으로 만들거나, 적 본부를 점령하면 승리입니다.</p>
   <ol id="missiongoal" data-on="setup pause"></ol>
-  <div id="levels" data-on="setup"><fieldset id="mode"><legend>방식</legend><label data-icon="book" data-about="연합군과 추축군, 두 중대의 이야기. 살아남은 분대가 다음 전투로 이어집니다"><input type="radio" name="mode" value="story">스토리</label><label data-icon="flag" data-about="전투와 임무를 차례로 깨며 점점 강한 적을 만납니다"><input type="radio" name="mode" value="stages" checked>스테이지 진행</label><label data-icon="swords" data-about="전장, 난이도, 날씨를 마음대로 고릅니다"><input type="radio" name="mode" value="free">자유 전투</label><label data-icon="bunker" data-about="끝없이 몰려오는 적을 막고 최고 기록에 도전합니다"><input type="radio" name="mode" value="survival">생존전</label><label data-icon="skull" data-about="묘지의 벙커를 지키며 끝없이 일어나는 좀비를 화력으로 쓸어버립니다"><input type="radio" name="mode" value="zombie">좀비 디펜스</label><label data-icon="anchor" data-about="구축함, 잠수함, 전함을 몰고 바다에서 싸웁니다"><input type="radio" name="mode" value="naval">해상전</label><label data-icon="eye" data-about="두 AI의 싸움을 지켜봅니다"><input type="radio" name="mode" value="watch">AI끼리 대전</label><label data-icon="duo" data-about="방을 만들어 주소를 보내면 친구와 일대일로 겨룹니다"><input type="radio" name="mode" value="online">친구와 대전</label></fieldset>
+  <div id="levels" data-on="setup"><fieldset id="mode"><legend>방식</legend><label data-icon="book" data-about="연합군과 추축군, 두 중대의 이야기. 살아남은 분대가 다음 전투로 이어집니다"><input type="radio" name="mode" value="story">스토리</label><label data-icon="flag" data-about="전투와 임무를 차례로 깨며 점점 강한 적을 만납니다"><input type="radio" name="mode" value="stages" checked>스테이지 진행</label><label data-icon="swords" data-about="전장, 난이도, 날씨를 마음대로 고릅니다"><input type="radio" name="mode" value="free">자유 전투</label><label data-icon="bunker" data-about="끝없이 몰려오는 적을 막고 최고 기록에 도전합니다"><input type="radio" name="mode" value="survival">생존전</label><label data-icon="skull" data-about="묘지의 벙커를 지키며 끝없이 일어나는 좀비를 화력으로 쓸어버립니다"><input type="radio" name="mode" value="zombie">좀비 디펜스</label><label data-icon="anchor" data-about="구축함, 잠수함, 전함을 몰고 바다에서 싸웁니다"><input type="radio" name="mode" value="naval">해상전</label><label data-icon="eye" data-about="두 AI의 싸움을 지켜봅니다"><input type="radio" name="mode" value="watch">AI끼리 대전</label><label data-icon="duo" data-about="방을 만들어 주소를 보내면 친구와 겨루거나 좀비를 함께 막습니다"><input type="radio" name="mode" value="online">친구와 대전</label></fieldset>
   <div id="duel" data-mode="online"><p id="duelsay" role="status"></p>
     <div id="dueldoor"><button id="duelmake" type="button">방 만들기</button><p><label for="duelcode">방 번호</label><input id="duelcode" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="숫자 6자리"><button id="dueljoin" type="button">들어가기</button></p></div>
     <div id="duelroom" hidden><p>방 번호 <b id="duelnumber"></b></p><button id="duelshare" type="button">초대 주소 보내기</button><button id="duelout" type="button">방 나가기</button></div></div>
-  <fieldset id="duelkind" data-mode="online"><legend>대전 종류</legend><label><input type="radio" name="duelkind" value="land" checked>지상전</label><label><input type="radio" name="duelkind" value="naval">해상전</label></fieldset>
+  <fieldset id="duelkind" data-mode="online"><legend>대전 종류</legend><label><input type="radio" name="duelkind" value="land" checked>지상전</label><label><input type="radio" name="duelkind" value="naval">해상전</label><label><input type="radio" name="duelkind" value="zombie">좀비 협동</label></fieldset>
+  <p id="coopnote" data-mode="online">두 사람이 한 진지를 지킵니다. 분대와 자금은 각자 따로이고, 좀비를 처치하면 두 사람 모두 돈을 받습니다. 혼자 할 때보다 좀비가 많고 튼튼합니다.</p>
+  <div id="coopbest" data-mode="online"></div>
   <fieldset id="maps"><legend>전장</legend></fieldset>
   <fieldset id="seas" data-mode="naval online"><legend>바다</legend></fieldset>
   <fieldset id="stagelist"><legend>스테이지</legend></fieldset>
@@ -78,8 +82,9 @@
   <div id="sagabrief" data-mode="story"></div>
   <div id="survivalbest" data-mode="survival"></div>
   <div id="zombiebest" data-mode="zombie"></div>
+  <button id="coopgo" type="button" data-mode="zombie" data-icon="duo">친구와 함께 지키기</button>
   <div id="fleet" data-mode="naval online"></div>
-  <fieldset data-mode="stages free story survival zombie naval"><legend>난이도</legend><label><input type="radio" name="level" value="0">쉬움</label><label><input type="radio" name="level" value="1" checked>보통</label><label><input type="radio" name="level" value="2">어려움</label></fieldset>
+  <fieldset id="levelpick" data-mode="stages free story survival zombie naval online"><legend>난이도</legend><label><input type="radio" name="level" value="0">쉬움</label><label><input type="radio" name="level" value="1" checked>보통</label><label><input type="radio" name="level" value="2">어려움</label></fieldset>
   <fieldset id="sidepick" data-mode="free stages survival online naval"><legend>진영</legend><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="allies" checked><span><b>연합군</b><small></small></span></label><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="axis"><span><b>추축군</b><small></small></span></label><p class="note"></p></fieldset>
   <fieldset id="bosspick" data-mode="free stages survival online"><legend>지휘관</legend><label><input type="radio" name="boss" value="bennett" checked><canvas width="56" height="56" aria-hidden="true"></canvas>베넷 대령<small>하늘에서 분대를 내립니다</small></label><label><input type="radio" name="boss" value="rowan"><canvas width="56" height="56" aria-hidden="true"></canvas>로언 소령<small>싸우는 전차를 고칩니다</small></label><label><input type="radio" name="boss" value="hart"><canvas width="56" height="56" aria-hidden="true"></canvas>하트 준장<small>포탄을 앞세우고 들어갑니다</small></label><label hidden><input type="radio" name="boss" value="lenz"><canvas width="56" height="56" aria-hidden="true"></canvas>렌츠 대령<small>보병을 한꺼번에 몰아붙입니다</small></label><label hidden><input type="radio" name="boss" value="vogel"><canvas width="56" height="56" aria-hidden="true"></canvas>포겔 장군<small>한 발도 물러서지 않습니다</small></label><label hidden><input type="radio" name="boss" value="brandt"><canvas width="56" height="56" aria-hidden="true"></canvas>브란트 소령<small>급강하 폭격기로 전차를 부숩니다</small></label><p id="bossnote"></p></fieldset>
   <fieldset id="stylefoe" data-mode="free"><legend>적 성격</legend></fieldset>
@@ -92,7 +97,7 @@
   <div id="report" data-on="result" hidden></div>
   <div id="start" data-on="setup pause result"><button id="next" type="button" hidden></button><button id="go" type="button">전투 시작</button><button id="keep" type="button" data-on="pause">저장하고 나가기</button><button id="tohome" type="button" data-on="result">시작 화면으로</button></div>
   <div class="pair" data-on="pause"><button type="button" data-go="help" data-icon="book">조작법</button><button type="button" data-go="settings" data-icon="sound">설정</button></div>
-  <div id="duelleave" data-on="pause"><button id="duelquit" type="button">포기하고 나가기</button><div id="duelsure" role="group" aria-labelledby="duelask" hidden><p id="duelask"><b>이 대전을 포기할까요?</b> 상대가 이긴 것으로 끝납니다.</p><button id="duelyes" type="button">포기하기</button><button id="duelstay" type="button">취소</button></div></div>
+  <div id="duelleave" data-on="pause"><button id="duelalone" type="button">혼자 이어서 지키기</button><button id="duelquit" type="button">포기하고 나가기</button><div id="duelsure" role="group" aria-labelledby="duelask" hidden><p id="duelask"><span class="versus"><b>이 대전을 포기할까요?</b> 상대가 이긴 것으로 끝납니다.</span><span class="together"><b>이 방어에서 나갈까요?</b> 친구가 내 분대와 자금을 넘겨받아 혼자 이어서 지킵니다.</span></p><button id="duelyes" type="button">포기하기</button><button id="duelstay" type="button">취소</button></div></div>
   <div id="leave" data-on="pause"><button id="giveup" type="button" aria-expanded="false" aria-controls="sure">포기하고 새 게임</button>
     <div id="sure" role="group" aria-labelledby="suretext" hidden><p id="suretext"><b>이 판을 포기할까요?</b> 하던 판은 저장도 지워져 되돌릴 수 없습니다. 이미 깬 스테이지 기록은 그대로입니다.</p>
     <button id="again" type="button">같은 판 처음부터</button><button id="other" type="button">다른 판 고르기</button><button id="stay" type="button">취소</button></div></div>
@@ -123,6 +128,7 @@
       <dt>어뢰</dt><dd><span class="mouse">지원 단추나 G를 누르고 바다를 클릭하면</span><span class="finger">지원 단추에서 어뢰를 고르고 바다를 누르면</span> 가까운 배가 그쪽으로 쏩니다. 적을 공격하라고 시킨 배는 때가 되면 스스로 쏩니다. 느리게 가니 적이 갈 곳을 겨누세요. 흰 물줄기가 다가오면 배를 돌려 피합니다</dd>
       <dt>바다의 시설</dt><dd>유전은 연료를 주지만 포로 쏘면 폭발해 둘레의 배까지 태우고, 한동안 연료가 끊깁니다. 해안 포대는 점령한 쪽을 도와 쏩니다. 등대는 둘레를 넓게 비춥니다. 검은 기뢰에 닿으면 배 밑이 뚫립니다. 바다 안개 속에서는 서로 보이지 않습니다. 구명정에 배를 대면 인력을 얻습니다</dd>
       <dt>친구와 대전</dt><dd>한 사람이 방을 만들어 초대 주소나 방 번호를 보내고, 다른 사람이 들어옵니다. 방을 만든 사람이 지상전과 해상전 가운데 하나와 전장, 날씨를 고릅니다. 직접 만든 지도를 고르면 친구에게 저절로 전해집니다. 지상전에서는 지휘관을 각자 고릅니다. 메뉴를 열어도 전투는 멈추지 않으며, 일시정지는 두 사람 모두에게 걸리고 누구나 풀 수 있습니다. 연결이 끊기거나 새로고침해도 같은 방으로 돌아와 이어집니다. 한 번 더 하면 진영이 바뀝니다</dd>
+      <dt>좀비 협동</dt><dd>친구와 대전에서 방을 만들고 대전 종류를 좀비 협동으로 고르면 두 사람이 한 진지를 지킵니다. 노랑이 내 분대, 초록이 친구 분대이고 각자 20명까지 뽑습니다. 자금도 각자 따로이지만 좀비를 처치하면 누가 잡았든 둘 다 받습니다. 친구의 무기도 강화하고 사수를 다시 배치할 수 있고, 철거는 놓은 사람만 합니다. 친구 단추로 자금을 보내거나 지도에 신호를 찍습니다. 폭격은 함께 모아 먼저 부르는 사람이 씁니다. 한 사람이 나가면 남은 사람이 모두 넘겨받아 혼자 이어 갑니다</dd>
       <dt>포기하고 새 게임</dt><dd>전투 중에 메뉴를 열고 누릅니다. 같은 판을 처음부터 다시 하거나, 시작 화면에서 다른 판을 고릅니다</dd>
       <dt>병사 음성</dt><dd>명령을 받거나 위험할 때 병사가 짧게 외칩니다. 설정에서 음량을 따로 바꾸고, 0으로 두면 꺼집니다. 실제 사람의 녹음이 아니라 음성 합성으로 만든 목소리입니다</dd>
       <dt>스토리 더빙</dt><dd>스토리의 해설과 대사를 소리 내어 읽어 줍니다. 설정에서 음량을 따로 바꾸고, 0으로 두면 꺼집니다. 이 목소리도 모두 음성 합성입니다</dd>
@@ -202,6 +208,7 @@
 <script src="src/maps/maps-more.js"></script>
 <script src="src/maps/maps-war.js"></script>
 <script src="src/maps/maps-indoor.js"></script>
+<script src="src/maps/maps-house.js"></script>
 <script src="src/maps/maps-front.js"></script>
 <script src="src/modes/zombie/zombiemap.js"></script>
 <script src="src/modes/sea/seamap.js"></script>
@@ -226,6 +233,7 @@
 <script src="src/modes/survival/survival.js"></script>
 <script src="src/modes/story/saga-script.js"></script>
 <script src="src/modes/story/saga-river.js"></script>
+<script src="src/modes/story/saga-forks.js"></script>
 <script src="src/modes/story/saga.js"></script>
 <script src="src/core/pause.js"></script>
 <script src="src/battle/wreck.js"></script>
@@ -242,6 +250,7 @@
 <script src="src/modes/sea/sea.js"></script>
 <script src="src/modes/sea/icesea.js"></script>
 <script src="src/battle/indoor.js"></script>
+<script src="src/modes/campaign/missions-indoor.js"></script>
 <script src="src/battle/ambient.js"></script>
 <script src="src/core/main.js"></script>
 <script src="src/ui/controls.js"></script>
@@ -277,10 +286,12 @@
 <script src="src/modes/sea/seascreen.js"></script>
 <script src="src/progress/records.js"></script>
 <script src="src/modes/editor/editor.js"></script>
+<script src="src/modes/zombie/coop.js"></script>
 <script src="src/modes/online/lockstep.js"></script>
 <script src="src/modes/online/wires.js"></script>
 <script src="src/ui/ui.js"></script>
 <script src="src/modes/online/mapsend.js"></script>
+<script src="src/modes/zombie/coopscreen.js"></script>
 <script src="src/modes/online/online.js"></script>
 <script src="src/progress/cloud.js"></script>
 <script src="src/progress/recordpage.js"></script>

@@ -3,8 +3,9 @@
 const picked = new Set();
 const COVER_COLORS = [rgb(222, 74, 58), rgb(250, 246, 226), rgb(255, 206, 60), rgb(96, 206, 92)];
 const WHITE = rgb(250, 246, 226), YELLOW = rgb(255, 214, 10), RED = rgb(222, 74, 58), INK = rgb(28, 27, 25), AMBER = rgb(240, 150, 50);
+const PAL = rgb(118, 196, 120); // a friend's squads and weapons: coop.js
 const FLAG = [rgb(206, 176, 98), rgb(104, 142, 190), rgb(226, 220, 204)];
-const mine = () => battle.watch ? [] : squads.filter(s => s.team === me && s.men.length && !s.convoy).sort((a, b) => a.slot - b.slot);
+const mine = () => battle.watch ? [] : squads.filter(s => s.team === me && s.men.length && !s.convoy && isOwn(s)).sort((a, b) => a.slot - b.slot);
 const chosen = () => squads.filter(s => picked.has(s) && s.men.length);
 
 /* ---------- signs on the ground ---------- */
@@ -98,7 +99,7 @@ function drawBadges(left, top) {
     if (!s.men.length || !shown(s) || s.riding || (s.horde && s.horde !== 'tiger')) continue; // zombie.js: a horde carries no badge
     const [bx, by] = badgeAt(s), x = bx - left - 7, y = by - top, m = mood(s), blink = (clock * 4 | 0) % 2;
     drawRank(s, x, y); drawBossMarks(s, x, y); drawGear(s, x, y); drawBrawl(s, x, y);
-    flat(x - 1, y - 1, 15, 11, picked.has(s) ? YELLOW : m && blink ? RED : INK); flat(x, y, 13, 9, s.state === 'retreat' ? WHITE : FLAG[s.team]);
+    flat(x - 1, y - 1, 15, 11, picked.has(s) ? YELLOW : m && blink ? RED : INK); flat(x, y, 13, 9, s.state === 'retreat' ? WHITE : isOwn(s) ? FLAG[s.team] : PAL);
     if (s.state === 'retreat') { for (let k = 0; k < 4; k++) { const i = s.team ? 8 - k + 1 : 4 + k - 1; flat(i + x, y + 4 - k, 1, k * 2 + 1, INK); } }
     else if (s.type === 'tank') { flat(x + 2, y + 5, 9, 3, INK); flat(x + 4, y + 2, 4, 3, INK); flat(x + 8, y + 3, 4, 1, INK); }
     else if (s.type === 'heavy') drawHeavyBadge(s, x, y);
@@ -135,7 +136,7 @@ function flagAt([vx, vy], touch = !!act && act.kind !== 'order') { // the flag w
   const wide = touch ? Math.max(9, 16 / scale) : 7, over = buildingUnder([vx, vy]), ring = MATCH.radius * (over ? ringOver(over) : 1);
   let best = null, least = 1;
   if (!chart.only) for (const p of POINTS) {
-    if (p.kind === 'base') continue;
+    if (p.kind === 'base' || offStorey(p)) continue;
     const foot = project(p.x, p.y, 0), star = p.kind === 'victory', dx = vx + camLeft() - foot.sx, up = foot.sy - camTop() - vy;
     const high = foot.sy - project(p.x, p.y, star ? 5.6 : 4.4).sy, top = high + (star ? 14 : 2) + (touch ? 5 : 0);
     const pole = up > 0 && up < top && dx > -wide && dx < (up > high * .6 && up < high ? 26 : wide), w = unprojectMap(vx + camLeft(), vy + camTop());
@@ -167,7 +168,7 @@ const squadAt = (at, team) => squadNear(at, team, 13).s;
 function squadNear([vx, vy], team, reach, only) {
   let best = null;
   for (const s of squads) {
-    if (only && s !== only || s.team !== team || !s.men.length || !shown(s) || s.riding || s.horde || (s.convoy && s.team === me)) continue;
+    if (only && s !== only || s.team !== team || !s.men.length || !shown(s) || s.riding || s.horde || ((s.convoy || !isOwn(s)) && s.team === me)) continue;
     const [bx, by] = badgeAt(s);
     if (Math.abs(vx + camLeft() - bx) < 9 && Math.abs(vy + camTop() - by - 6) < 10) return { s, d: 0 };
     for (const m of s.men) { const p = project(m.x, m.y, 0), d = Math.hypot(p.sx - camLeft() - vx, p.sy - 10 - camTop() - vy) - (m.vehicle ? 12 : 0); if (d < reach) { reach = d; best = s; } }

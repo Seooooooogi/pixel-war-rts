@@ -160,7 +160,7 @@ const WALL = { half: .5, high: 1.7, back: 4.6, piece: 2 }; // half the thickness
   }
 
   /* ---------- from the plan to an entry in MAPS ---------- */
-  const TURNS = { four: [(x, y) => [x, y], (x, y) => [-y, -x], (x, y) => [-x, -y], (x, y) => [y, x]], two: [(x, y) => [x, y], (x, y) => [-x, -y]] };
+  const TURNS = { one: [(x, y) => [x, y]], four: [(x, y) => [x, y], (x, y) => [-y, -x], (x, y) => [-x, -y], (x, y) => [y, x]], two: [(x, y) => [x, y], (x, y) => [-x, -y]] };
   function repeated(list, turns, at = 0) { // every entry for all sides; at: where the corners start in it. What falls on itself is kept once
     const seen = new Map();
     for (const q of list) for (const f of turns) {
@@ -182,6 +182,7 @@ const WALL = { half: .5, high: 1.7, back: 4.6, piece: 2 }; // half the thickness
     function ground(x, y, ix, iy, i) {
       if (mapKit.offMap(x, y, ix, iy)) return 0;
       if (!inside(x, y)) { // a strip of lawn, and a path along the wall
+        if (plan.paper) return 0; // the plan lies on blank paper, see maps-house.js
         const gap = Math.max(X0 - w - x, x - X1 - w, Y0 - w - y, y - Y1 - w);
         kinds[i] = plan.under || gap < 1.5 ? KIND_ROAD : KIND_GRASS;
         if (plan.under) return toneOf([[54, 46, 50], [68, 56, 56], [84, 68, 62], [100, 82, 70]], .4 + noise(x * 1.1, y * 1.1) * .5 - gap * .06 + (hash(ix, iy) - .5) * .2, ix, iy); // below the street there is only earth
@@ -207,8 +208,9 @@ const WALL = { half: .5, high: 1.7, back: 4.6, piece: 2 }; // half the thickness
     }
     function place() {
       const meets = (along, at) => walls.filter(([x0, y0, x1, y1]) => along ? x0 === x1 && y0 <= at + 1 : y0 === y1 && x0 <= at + 1).map(q => along ? q[0] : q[1]);
-      backWall([X0 - w, Y0 - w, X1 + w, Y0 + w], true, meets(true, Y0), tile); backWall([X0 - w, Y0 - w, X0 + w, Y1 + w], false, meets(false, X0), tile);
-      for (const r of [[X0 - w, Y1 - w, X1 + w, Y1 + w], [X1 - w, Y0 - w, X1 + w, Y1 + w]]) still(r, WALL.high, () => { wallBlock(r, WALL.high, 5, { tile }); cellsIn(r, 2); });
+      const low = [[X0 - w, Y0 - w, X1 + w, Y0 + w], [X0 - w, Y0 - w, X0 + w, Y1 + w]]; // on a roof there is nothing but a parapet
+      if (!plan.low) low.forEach((r, k) => backWall(r, !k, meets(!k, k ? X0 : Y0), tile));
+      for (const r of [...(plan.low ? low : []), [X0 - w, Y1 - w, X1 + w, Y1 + w], [X1 - w, Y0 - w, X1 + w, Y1 + w]]) still(r, WALL.high, () => { wallBlock(r, WALL.high, 5, { tile }); cellsIn(r, 2); });
       for (const q of walls) for (const r of pieces(q)) partition(r, q[4] === 'solid', q[4] && q[4] !== 'solid' ? q[4] : tile);
       things.forEach(fit);
     }

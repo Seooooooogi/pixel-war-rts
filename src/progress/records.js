@@ -21,6 +21,7 @@ const MEDALS = (() => {
     { id: 'stages', icon: 'flag', name: '전선 돌파', about: '모든 스테이지 완료하기', count: c => c.stages, goal: () => STAGES.length },
     { id: 'story', icon: 'book', name: '집으로 가는 길', about: '연합군 스토리를 끝까지 마치기', count: c => c.chapters, goal: () => CHAPTERS.length },
     { id: 'river', icon: 'book', name: '강 건너에서', about: '추축군 스토리를 끝까지 마치기', count: c => c.river, goal: () => SAGAS.river.chapters.length },
+    { id: 'ends', icon: 'book', name: '다른 길로', about: '두 스토리의 결말 여섯 가지를 모두 보기', count: c => c.ends, goal: () => SAGAS.home.ends.length + SAGAS.river.ends.length },
   ] },
   { part: '이기는 방법', list: [
     { id: 'base', icon: 'flag', name: '본부 함락', about: '적 본부를 점령해 이기기', count: some(g => g.how === 'base'), goal: 1 },
@@ -82,7 +83,7 @@ const recordBook = (() => {
     const all = kept.list, rated = all.filter(g => g.rates), top = k => Math.max(0, ...all.map(g => g.top[k])), done = stored('pixelwar-stages')?.done || {};
     let run = 0, streak = 0; for (const g of rated) { run = g.won ? run + 1 : 0; streak = Math.max(streak, run); }
     return { all, rated, won: rated.filter(g => g.won), streak, run, down: top(0), tanks: top(1), rank: top(2), maps: MAPS.filter(m => !m.custom).map(m => m.name),
-      stages: STAGES.filter(s => done[s.id]).length, chapters: number(stored('pixelwar-saga')?.at, CHAPTERS.length), river: number(stored('pixelwar-saga-river')?.at, SAGAS.river.chapters.length) }; // what was won before there was a record book counts here
+      stages: STAGES.filter(s => done[s.id]).length, chapters: number(stored('pixelwar-saga')?.at, CHAPTERS.length), river: number(stored('pixelwar-saga-river')?.at, SAGAS.river.chapters.length), ends: ['pixelwar-saga', 'pixelwar-saga-river'].reduce((n, k) => n + (stored(k)?.ends?.length || 0), 0) }; // what was won before there was a record book counts here
   }
   const goalOf = (m, c) => typeof m.goal === 'function' ? m.goal(c) : m.goal;
   function award() { // the medals that are new now

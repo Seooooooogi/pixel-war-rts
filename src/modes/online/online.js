@@ -10,6 +10,7 @@ let stepOnline; // called from frame() in main.js in place of step()
 //   begin     makes the battle, on both pages alike and with the shared dice: newBattle() and whatever belongs to it. match: see newMatch() below
 //   ground    the battlefield chosen on this page, for stages.js; left out: one of the cards in #maps
 //   follow    tick the card of this battlefield: on the page that joined, and after a reload
+//   coop      true: the two are on one side, and when one leaves the other goes on alone
 const DUEL_KINDS = {
   land: { word: '지상전', fits: key => Number.isInteger(key) ? !!MAPS[key] && !MAPS[key].custom : mapPost.isKey(key) && !!mapPost.find(key), begin(match) {
     newBattle(1); mapCells(); prepareNav(); beginBoss(...match.boss.map((b, t) => BOSSES[b] && (!BOSSES[b].side || BOSSES[b].side === sideOf(t)) ? b : null));
@@ -19,7 +20,11 @@ const DUEL_KINDS = {
     newBattle(1); mapCells(); prepareNav(); sea(); if (chart.floe) freshIce();
     battle.record = { mode: 'online', name: `온라인 해상전: ${chart.name}`, rates: false, note: '' };
   }, ground: () => seaPicked().beach ? STRAIT : seaPicked(), follow(key) { const input = $('seas').querySelector(`[value="${key}"]`); if (input) input.checked = true; } },
+  zombie: { word: '좀비 협동', coop: true, fits: key => typeof key === 'string' && mapOf(key)?.only === 'zombie', begin(match) { // coop.js: both on one side, so nothing is evened out and nobody changes sides
+    newBattle(match.level); mapCells(); prepareNav(); beginCoop(match.level);
+  }, ground: () => GRAVEYARD },
 };
+const levelNow = () => +document.querySelector('input[name=level]:checked').value;
 const duelKind = () => $('duelkind').querySelector('input:checked').value; // the kind chosen on this page
 {
   const KEY = 'pixelwar-duel', GREET = 400, GONE = 5000, panel = $('panel'), go = $('go');
@@ -38,13 +43,14 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
   const goodGround = (kind, key) => typeof kind === 'string' && Object.hasOwn(DUEL_KINDS, kind) && DUEL_KINDS[kind].fits(key);
   function followKind(pick) { // on the page that joined: what the other one has chosen, so that the battlefield is drawn before the start
     if (!Array.isArray(pick) || !goodGround(pick[3], pick[0]) || go.disabled) return;
-    const [key, , , kind] = pick;
+    const [key, , , kind, level] = pick, input = [0, 1, 2].includes(level) && document.querySelector(`input[name=level][value="${level}"]`);
+    if (kind === 'zombie' && input) input.checked = true; // for the record shown, and for going on alone
     if (duelKind() === kind && (kind === 'land' || mapKey() === key)) return;
     tick(kind, key); choice.kind();
   }
   function tick(kind, key) { $('duelkind').querySelector(`[value=${kind}]`).checked = true; DUEL_KINDS[kind].follow?.(key); }
   // both pages must run the same rules and reckon alike
-  const stamp = saveSum([saveStamp(), JSON.stringify([UNITS, WEAPONS, MATCH, RULES, SUPPORT, FORT, BOSSES, HQ, DUEL, SHIPS, NAVY, DECK_GUNS, Object.entries(SEAS).map(([k, m]) => [k, m.points, m.bases, m.rigs, m.forts, m.mines]), camps && FACTIONS, FORGE, MAPS.filter(m => !m.custom).map(m => [m.name, m.points, m.bases])]), [step, stepSquad, stepMan, stepTank, burst, fire, forge.chart, forge.put, stepShip, stepSea, rip, salvo, launchFan].join(), [.3, 1.7, 2.9, 40.1].map(v => [Math.sin(v), Math.atan2(v, 2), Math.exp(v), Math.log(v), Math.pow(v, 1 / 6)])].join());
+  const stamp = saveSum([saveStamp(), JSON.stringify([UNITS, WEAPONS, MATCH, RULES, SUPPORT, FORT, BOSSES, HQ, DUEL, SHIPS, NAVY, DECK_GUNS, ZOMBIE, DEAD, GUNS, TROOPS, COOP, Object.entries(SEAS).map(([k, m]) => [k, m.points, m.bases, m.rigs, m.forts, m.mines]), camps && FACTIONS, FORGE, MAPS.filter(m => !m.custom).map(m => [m.name, m.points, m.bases])]), [step, stepSquad, stepMan, stepTank, burst, fire, forge.chart, forge.put, stepShip, stepSea, rip, salvo, launchFan, stepDead, stepTiger, stepGun, stepUndead, decide, spawnDead].join(), [.3, 1.7, 2.9, 40.1].map(v => [Math.sin(v), Math.atan2(v, 2), Math.exp(v), Math.log(v), Math.pow(v, 1 / 6)])].join());
 
   /* ---------- the room ---------- */
   async function enter(code, host, back = null) {
@@ -64,7 +70,7 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
     const old = net; net = null; trouble = text;
     if (old?.wire) { for (const wait of [0, 150]) setTimeout(() => old.wire.say({ k: 'bye', id: old.id }), wait); setTimeout(() => old.wire.close(), 400); }
     try { sessionStorage.removeItem(KEY); } catch { /* nothing was kept */ }
-    const was = battle.online; clear(); side(0); robots = [false, true];
+    const was = battle.online; clear(); side(0); seat = 0; robots = [false, true];
     if (was) { matchSave.toStart(); matchSave.read(); }
     if (halted) plainHalt(false); // given up during a pause: the next battle must not start in it
     if (chart.lent) onMap(+document.querySelector('#maps input:checked')?.value || 0, () => {}); // the friend's map goes with the friend
@@ -74,7 +80,7 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
   function greet() {
     const s = skyPick;
     net.greeted = performance.now();
-    net.wire?.say({ k: 'l', id: net.id, host: net.host, v: stamp, boss: bossPicked(), camp: net.host ? camp() : null, pick: net.host ? [mapKey(), s.night, s.fall, duelKind()] : null, has: mapPost.find(net.peer?.pick?.[0]) ? net.peer.pick[0] : null, up: net.up, again: net.again, quit: net.quit, need: net.need, live: live() || moving ? net.n : 0, over: battle.online && battle.over ? net.n : 0, match: net.match });
+    net.wire?.say({ k: 'l', id: net.id, host: net.host, v: stamp, boss: bossPicked(), camp: net.host ? camp() : null, pick: net.host ? [mapKey(), s.night, s.fall, duelKind(), levelNow()] : null, has: mapPost.find(net.peer?.pick?.[0]) ? net.peer.pick[0] : null, up: net.up, again: net.again, quit: net.quit, need: net.need, live: live() || moving ? net.n : 0, over: battle.online && battle.over ? net.n : 0, match: net.match });
   }
   function hearPeer(m) {
     if (m.k === 'l') return hearRoom(m);
@@ -93,7 +99,7 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
     const p = net.peer = { ...m, at: performance.now() }, n = net.n; net.clash = false;
     if (p.v !== stamp) { show(); return; }
     if (!net.host && !battle.online) { followCamp(p.camp); followKind(p.pick); }
-    if (n && p.quit === n) finish(true);
+    if (n && p.quit === n) { finish(true); if (!net) return; } // gone on alone
     const lack = [p.match?.map, p.pick?.[0]].find(k => mapPost.isKey(k) && !mapPost.find(k)); // a drawn map only the friend has
     if (lack) { mapPost.want(lack, m => net.wire?.say(m)); if (lack === p.match?.map) { show(); return; } } // nothing can be decided about a match without its battlefield
     const offer = validMatch(p.match) && !p.need ? p.match : null;
@@ -107,7 +113,7 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
     if (net.host && net.wants && ready()) newMatch();
     show();
   }
-  const validMatch = m => m && Number.isInteger(m.n) && m.n > 0 && goodGround(m.kind, m.map) && Number.isInteger(m.seed) && (m.side === 0 || m.side === 1) && Array.isArray(m.boss) && Object.hasOwn(SKY, m.fall);
+  const validMatch = m => m && Number.isInteger(m.n) && m.n > 0 && goodGround(m.kind, m.map) && Number.isInteger(m.seed) && (m.side === 0 || m.side === 1) && Array.isArray(m.boss) && Object.hasOwn(SKY, m.fall) && (!DUEL_KINDS[m.kind].coop || [0, 1, 2].includes(m.level));
   const here = () => !!net?.peer && performance.now() - net.peer.at < GONE;
   const sending = () => mapPost.isKey(mapKey()) && net.peer?.has !== mapKey(); // the friend does not have the drawn map yet
   const ready = () => here() && net.peer.v === stamp && !sending() && !net.peer.need && net.peer.again === net.n; // the friend has seen the last result, or there was none
@@ -116,10 +122,10 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
   function newMatch() { // on the page that made the room
     if (!goodGround(duelKind(), mapKey())) return; // the battlefield is still being drawn
     net.wants = false;
-    const last = net.match, side = last ? 1 - last.side : Math.random() < .5 ? 0 : 1, own = bossPicked(), foe = BOSSES[net.peer.boss] ? net.peer.boss : null;
+    const last = net.match, side = DUEL_KINDS[duelKind()].coop ? 0 : last ? 1 - last.side : Math.random() < .5 ? 0 : 1, own = bossPicked(), foe = BOSSES[net.peer.boss] ? net.peer.boss : null;
     const flag = camp();
     prepare(net.match = { n: net.n + 1, camp: flag && (side ? otherSide(flag) : flag), // of side 0
-      kind: duelKind(), map: mapKey(), night: skyPick.night, fall: skyPick.fall, seed: +number(), side, boss: side ? [foe, own] : [own, foe] });
+      kind: duelKind(), level: levelNow(), map: mapKey(), night: skyPick.night, fall: skyPick.fall, seed: +number(), side, boss: side ? [foe, own] : [own, foe] });
     greet();
   }
   function onMap(key, then) { // the right battlefield, as if its card had been pressed
@@ -137,20 +143,22 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
       if (net !== mine || net.n !== match.n) return;
       stage(match, () => {
         diceAt = match.seed | 0; if (camps) beginSides(match.camp); DUEL_KINDS[match.kind].begin(match);
-        Object.assign(battle, { online: match.n, aim: [1, 1], pay: [1, 1], style: ['plain', 'plain'], styleTold: true });
+        Object.assign(battle, { online: match.n, styleTold: true }, DUEL_KINDS[match.kind].coop ? {} : { aim: [1, 1], pay: [1, 1], style: ['plain', 'plain'] });
         air(); support(); airdrop(); fort(); flames(); // made when first asked for, and the two screens ask at different times
       });
       net.up = match.n; greet(); show();
-      say(`친구와 ${DUEL_KINDS[match.kind].word}. 우리는 ${me ? '파랑' : '노랑'} 깃발${camps ? ', ' + factionOf(me).name : ''}입니다`);
+      say(DUEL_KINDS[match.kind].coop ? '함께 지키세요. 노랑이 내 분대, 초록이 친구 분대입니다' : `친구와 ${DUEL_KINDS[match.kind].word}. 우리는 ${me ? '파랑' : '노랑'} 깃발${camps ? ', ' + factionOf(me).name : ''}입니다`);
     });
   }
   function stage(match, fill) { // everything around the battlefield; fill() makes the battle itself
     const picks = [...picked].map(s => s.id), kept = skyPick;
+    if (DUEL_KINDS[match.kind].coop) document.querySelector(`input[name=level][value="${match.level}"]`).checked = true;
     tick(match.kind, match.map); // the cards say so too: after a reload the rematch is made from them
-    side(net.host ? match.side : 1 - match.side); robots = [false, false];
+    const two = DUEL_KINDS[match.kind].coop; side(two || net.host ? match.side : 1 - match.side); seat = two && !net.host ? 1 : 0; takePurse(0); robots = [false, false];
     if (halted) plainHalt(false);
     drop(); before.clear(); picked.clear();
     try { skyPick = { night: !!match.night, fall: match.fall }; withDice(true, fill); } finally { skyPick = kept; }
+    takePurse(seat);
     fresh = false; lead = Math.sign(starsOf(me) - starsOf(1 - me)); warned = score[me] < 50 ? 2 : score[me] < 100 ? 1 : 0;
     for (const s of mine()) before.set(s, mood(s));
     if (battle.time) for (const s of mine()) { if (picks.includes(s.id)) picked.add(s); } else pick([mine()[0]]);
@@ -162,8 +170,16 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
     duel.halted = stopped; if (halted !== stopped) plainHalt(stopped);
     greet();
   }
+  function alone() { // two friends held a post and one has left: the other goes on, as in a battle for one
+    endCoop(); battle.online = undefined; seat = 0; stopPal(); picked.clear();
+    const input = $('mode').querySelector('[value=zombie]'); input.checked = true; // what `again` and the start page then offer
+    leave(); input.dispatchEvent(new Event('change', { bubbles: true })); clearWait(); makePanels(); if (running) panel.hidden = true;
+    say('친구가 나갔습니다. 친구의 분대와 자금을 넘겨받아 혼자 지킵니다');
+  }
   function finish(won) { // the other side has given up or gone, or this one has
     if (!battle.online || battle.over) return;
+    if (won && coop()) { alone(); return; }
+    if (coop()) battle.mission.why = '방어에서 나왔습니다.';
     battle.over = won === !me ? 'won' : 'lost'; battle.how = 'quit';
     if (duel) duel.done = true;
   }
@@ -171,13 +187,13 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
   setHalted = on => { if (live()) duelOrder('halt', on ? 1 : 0); else if (!battle.online) plainHalt(on); };
   function haltCame(on, team) {
     if (halted !== on) plainHalt(on);
-    if (team !== me) say(on ? '상대가 일시정지했습니다. 진행을 누르면 이어집니다' : '상대가 다시 진행했습니다');
+    if (team !== chair()) say(on ? coop() ? '친구가 일시정지했습니다. 진행을 누르면 이어집니다' : '상대가 일시정지했습니다. 진행을 누르면 이어집니다' : `${coop() ? '친구' : '상대'}가 다시 진행했습니다`);
   }
 
   /* ---------- the whole battlefield to the other page: it was reloaded, or the two have drifted apart ---------- */
   function ask(n, match = net.match) { if (net.need !== n) { net.need = n; net.n = n; net.match = match; net.up = 0; net.back = false; greet(); show(); } }
   async function hand() {
-    const mine = net, epoch = duel.epoch + 1, stopped = duel.halted, text = JSON.stringify({ halted: stopped, state: takeState(1) });
+    const mine = net, epoch = duel.epoch + 1, stopped = duel.halted, text = JSON.stringify({ halted: stopped, state: withPurse(0, () => takeState(net.match.level ?? 1)) });
     if (moving) return;
     duel.done = true; moving = { out: true, epoch, list: [], todo: [], at: performance.now(), halted: stopped };
     stage(net.match, () => putState(JSON.parse(text).state)); // the same way in as over there, so that both have exactly the same
@@ -236,9 +252,9 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
   }, 60);
   function clearWait() { $('duelwait').hidden = true; }
   function wait(at) { // why nothing moves
-    const box = $('duelwait');
+    const box = $('duelwait'), them = coop() ? '친구' : '상대';
     if (!battle.online || battle.over) { box.hidden = true; return; }
-    const silent = net.peer ? at - net.peer.at : 0, text = moving ? '전투를 다시 맞추는 중입니다' : silent > 2500 ? `상대와 연결이 끊겼습니다. 돌아오기를 기다리는 중 ${Math.round(silent / 1000)}초` : !duel ? '상대가 전장을 그리는 중입니다' : duel.waits > .7 ? '상대를 기다리는 중입니다' : '';
+    const silent = net.peer ? at - net.peer.at : 0, text = moving ? '전투를 다시 맞추는 중입니다' : silent > 2500 ? coop() ? `친구와 연결이 끊겼습니다 ${Math.round(silent / 1000)}초. 메뉴에서 혼자 이어 갈 수 있습니다` : `상대와 연결이 끊겼습니다. 돌아오기를 기다리는 중 ${Math.round(silent / 1000)}초` : !duel ? `${them}가 전장을 그리는 중입니다` : duel.waits > .7 ? `${them}를 기다리는 중입니다` : '';
     box.hidden = !text; if (box.textContent !== text) box.textContent = text;
   }
 
@@ -249,6 +265,7 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
     const page = chosen() && !battle.online, c = document.body.classList;
     c.toggle('duelpage', chosen()); c.toggle('duelin', inside); c.toggle('duelguest', inside && !host); c.toggle('dueling', !!battle.online); for (const k in DUEL_KINDS) c.toggle('duel-' + k, inside && duelKind() === k);
     for (const i of $('seas').querySelectorAll('input')) i.closest('label').hidden = inside && !DUEL_KINDS.naval.fits(i.value);
+    c.toggle('cooping', coop()); $('duelalone').hidden = !coop() || !!battle.over || here();
     c.toggle('nogo', page && !(host && p && !wrong));
     $('dueldoor').hidden = inside; $('duelroom').hidden = !inside;
     $('duelnumber').textContent = net ? net.code.replace(/(...)/, '$1 ') : ''; $('duelshare').hidden = !host;
@@ -259,9 +276,9 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
       : net.back || net.need ? '하던 대전에 다시 들어가는 중입니다.'
       : !p ? (host ? '친구에게 초대 주소나 방 번호를 보내세요. 들어오면 여기에 표시됩니다.' : '방을 찾는 중입니다. 번호가 맞는지, 친구가 방을 열어 두었는지 확인하세요.')
       : wrong ? '두 사람의 게임 버전이 다릅니다. 둘 다 페이지를 새로고침하세요.'
-      : host ? (sending() ? '친구에게 직접 만든 지도를 보내는 중입니다.' : ready() ? '친구가 들어왔습니다. 전장을 고르고 시작하세요.' : '친구가 지난 결과를 보고 있습니다.') : `친구가 전장을 고르고 있습니다. ${where ? `지금은 ${where}입니다.` : mapPost.isKey(pick?.[0]) ? '직접 만든 지도를 받는 중입니다.' : ''}${camps ? ` 우리는 ${FACTIONS[camp()]?.name || ''}입니다.` : ''} ${duelKind() === 'land' ? '지휘관을 고르고 기다리세요' : '잠시 기다리세요'}.`;
-    if (page && host && !go.disabled) go.textContent = net.wants ? '친구를 기다리는 중' : '대전 시작';
-    if (battle.online && battle.over && !panel.hidden) go.textContent = !p ? '상대가 나갔습니다' : net.again === net.n ? '친구를 기다리는 중' : '한 번 더';
+      : host ? (sending() ? '친구에게 직접 만든 지도를 보내는 중입니다.' : ready() ? `친구가 들어왔습니다. ${duelKind() === 'zombie' ? '난이도' : '전장'}를 고르고 시작하세요.`.replace('전장를', '전장을') : '친구가 지난 결과를 보고 있습니다.') : duelKind() === 'zombie' ? `친구가 좀비 협동을 골랐습니다. ${where}, 난이도는 ${['쉬움', '보통', '어려움'][levelNow()]}입니다. 잠시 기다리세요.` : `친구가 전장을 고르고 있습니다. ${where ? `지금은 ${where}입니다.` : mapPost.isKey(pick?.[0]) ? '직접 만든 지도를 받는 중입니다.' : ''}${camps ? ` 우리는 ${FACTIONS[camp()]?.name || ''}입니다.` : ''} ${duelKind() === 'land' ? '지휘관을 고르고 기다리세요' : '잠시 기다리세요'}.`;
+    if (page && host && !go.disabled) go.textContent = net.wants ? '친구를 기다리는 중' : duelKind() === 'zombie' ? '방어 시작' : '대전 시작';
+    if (battle.online && battle.over && !panel.hidden) go.textContent = !p ? `${coop() ? '친구' : '상대'}가 나갔습니다` : net.again === net.n ? '친구를 기다리는 중' : '한 번 더';
   }
   setInterval(() => { if (chosen() || net) show(); }, 500);
   $('mode').addEventListener('change', () => { if (!chosen() && net) leave(); trouble = ''; show(); if (chosen()) wireKind().then(k => { if (!k && !net) { trouble = '이 주소에서는 온라인 대전을 할 수 없습니다. 온라인 서버가 있는 주소로 들어오세요.'; show(); } }); });
@@ -294,7 +311,7 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
     if (!battle.online) return false;
     if (battle.over || !panel.hidden) return true;
     drop(); asking(false);
-    $('title').textContent = '대전 메뉴'; $('story').textContent = `메뉴를 열어도 전투는 계속됩니다. 지금 점수는 아군 ${Math.ceil(score[me])}, 적 ${Math.ceil(score[1 - me])}입니다.`;
+    $('title').textContent = coop() ? '방어 메뉴' : '대전 메뉴'; $('story').textContent = coop() ? `메뉴를 열어도 전투는 계속됩니다. ${missionStory()}` : `메뉴를 열어도 전투는 계속됩니다. 지금 점수는 아군 ${Math.ceil(score[me])}, 적 ${Math.ceil(score[1 - me])}입니다.`;
     go.textContent = '돌아가기'; panel.hidden = false; go.focus({ preventScroll: true });
     return true;
   });
@@ -302,6 +319,7 @@ const duelKind = () => $('duelkind').querySelector('input:checked').value; // th
   first('prev', () => { if (chosen() && net && !battle.online && pages.now() === 'setup') leave(); return false; });
   const asking = on => { $('duelsure').hidden = !on; $('duelquit').hidden = on; };
   $('duelquit').addEventListener('click', () => { asking(true); $('duelstay').focus({ preventScroll: true }); });
+  $('duelalone').addEventListener('click', () => { if (coop() && !battle.over) alone(); });
   $('duelstay').addEventListener('click', () => asking(false));
   $('duelyes').addEventListener('click', () => { asking(false); net.quit = net.n; greet(); finish(false); clearWait(); });
 

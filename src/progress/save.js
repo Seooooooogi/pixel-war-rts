@@ -38,7 +38,7 @@ const matchSave = (() => {
     if (!kept) return;
     if (kept.state.drawn) try { kept.state.map = myMaps.forSave(kept.state.drawn); } catch (e) { return fail(e); } // a map of the player's own, as it was then
     if ($('go').disabled) { addEventListener('mapchosen', () => setTimeout(resume), { once: true }); return; } // a battlefield is still being drawn
-    const own = ['zombie', ...Object.keys(SEAS)].includes(kept.state.map), map = !own && document.querySelector(`#maps input[value="${+kept.state.map}"]`); // own: a map that has no card
+    const own = ['zombie', ...Object.keys(HOUSES), ...Object.keys(SEAS)].includes(kept.state.map), map = !own && document.querySelector(`#maps input[value="${+kept.state.map}"]`); // own: a map that has no card
     if (!own && (!map || !MAPS[kept.state.map])) return fail(Error('no such map'));
     if (mapOf(kept.state.map) !== chart) { // as if its card had been pressed; then once more from the top
       addEventListener('mapchosen', () => setTimeout(resume), { once: true });

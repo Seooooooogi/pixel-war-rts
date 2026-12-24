@@ -78,7 +78,7 @@ function soldier(px, py, yaw, pose, team, add0) {
   // a helmet: a wide brim under a dome; a sniper wears a hood that falls over his shoulders
   if (t.cap) { add(P(shA - .02, 0, shZ + .5), P(shA + .02, 0, shZ + .52), .25, .25, t.cap); add(P(shA - .06, 0, shZ + .66), P(shA + .06, 0, shZ + .72), .33, .33, t.helmet); add(P(shA + .26, 0, shZ + .46), P(shA + .34, 0, shZ + .42), .12, .1, BOOT); } // an officer's peaked cap
   else if (t.scope) add(P(shA - .16, 0, shZ + .08), P(shA - .02, 0, shZ + .44), .36, .28, t.helmet);
-  else add(P(shA - .02, 0, shZ + .47), P(shA + .08, 0, shZ + .47), .31, .3, t.helmet);
+  else if (!t.civil) add(P(shA - .02, 0, shZ + .47), P(shA + .08, 0, shZ + .47), .31, .3, t.helmet);
   if (!t.cap) add(P(shA + .02, 0, shZ + .56), P(shA + .02, 0, shZ + .58), .27, .27, t.helmet);
   if (t.pot) for (const b of [.2, -.2]) add(P(shA - .2, b * .8, shZ + .3), P(shA + .02, b * 1.25, shZ + .38), .17, .14, t.helmet); // over the neck and ears
   if (t.faust) { add(P(shA - .5, .34, shZ - .62), P(shA - .44, -.2, shZ + .3), .075, .075, t.faust); add(P(shA - .44, -.2, shZ + .3), P(shA - .42, -.36, shZ + .56), .21, .1, t.faust); } // a single shot slung on his back
@@ -89,6 +89,13 @@ function soldier(px, py, yaw, pose, team, add0) {
       add(P(shA, side * .36, shZ - .04), hand, .13, .1, t.coat); add(hand, P(shA + 1.16, side * .24, shZ - .04 + low), .11, .09, t.skin);
     }
     return P(shA + 1, 0, shZ);
+  }
+  if (t.civil) { // missions-indoor.js: no weapon. On his knees his hands are tied behind his back
+    for (const side of [-1, 1]) {
+      const el = kneel ? P(shA - .22, side * .42, shZ - .4) : P(shA - .04 + swing * side * -.12, side * .44, shZ - .42), hand = kneel ? P(shA - .42, side * .08, shZ - .62) : P(shA + .06 + swing * side * -.3, side * .42, shZ - .82);
+      add(P(shA, side * .36, shZ - .04), el, .13, .11, t.coat); add(el, hand, .11, .09, t.coat); add(hand, hand, .1, .1, t.skin);
+    }
+    return P(shA + .5, 0, shZ);
   }
   // rifle and arms
   const eye = shZ + .14;

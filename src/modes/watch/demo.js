@@ -29,7 +29,7 @@ let stepDemo; // called from frame() in main.js, before drawing
   hear = (...a) => { if (!quiet) loud(...a); }; // the buttons of the menu still click
 
   // the menu is up, no other screen lies over it, and the battlefield is not being drawn or built on
-  const may = () => on && !running && fresh && !battle.draft && !battle.online && !$('panel').hidden && $('saga').hidden && !$('go').disabled && pages.now() !== 'forge' && document.body.classList.contains('atmenu');
+  const may = () => on && !chart.storeys && !running && fresh && !battle.draft && !battle.online && !$('panel').hidden && $('saga').hidden && !$('go').disabled && pages.now() !== 'forge' && document.body.classList.contains('atmenu');
 
   function put(s, x, y, face) { // stands him there, as if he had always been
     chooseSlots(s, x, y, face, s.men.length).forEach((p, k) => { const m = s.men[k]; [m.x, m.y] = p; m.yaw = m.turret = face; });

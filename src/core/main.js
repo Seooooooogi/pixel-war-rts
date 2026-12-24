@@ -230,6 +230,7 @@ function draw() {
   drawFog(left, top);
   drawSmoke(left, top);
   if (!chart.only) POINTS.forEach((pt, k) => { // drawn over the fog: who owns a point is always known, and a dimmed white flag would look like the enemy's blue
+    if (offStorey(pt)) return; // missions-indoor.js
     const p = project(pt.x, pt.y, 0), sx = Math.round(p.sx) - left, sy = Math.round(p.sy) - top;
     if (sx < -40 || sy < 0 || sx > VW + 40 || sy > VH + 70) return;
     const f = flagFrames[((pt.kind === 'victory' ? 3 : 0) + pt.owner) * FLAG_WAVE + (STILL ? 0 : (Math.floor(clock * 8) + k * 3) % FLAG_WAVE)];
@@ -288,13 +289,14 @@ function drawMini() {
   if (now !== miniOwners) { miniOwners = now; tintMini(); }
   mctx.putImageData(fogMini(), 0, 0);
   if (!chart.only) for (const pt of POINTS) {
+    if (offStorey(pt)) continue;
     const p = project(pt.x, pt.y, 0), x = p.sx / MINI | 0, y = p.sy / MINI | 0, r = 3;
     if (pt.kind === 'victory') { star((i, j, edge) => { mctx.fillStyle = edge ? '#1c1b19' : pt.owner < 2 ? `rgb(${OWNER[pt.owner]})` : '#fff'; mctx.fillRect(x + i, y + j, 1, 1); }); continue; }
     if (pt.kind === 'base') { hut((i, j, edge) => { mctx.fillStyle = edge ? '#1c1b19' : flashing(pt) ? '#de4a3a' : `rgb(${OWNER[pt.owner]})`; mctx.fillRect(x + i, y + j, 1, 1); }); continue; }
     mctx.fillStyle = '#1c1b19'; mctx.fillRect(x - r, y - r, r * 2 + 1, r * 2 + 1);
     mctx.fillStyle = pt.owner < 2 ? `rgb(${OWNER[pt.owner]})` : '#f4f0e4'; mctx.fillRect(x - r + 1, y - r + 1, r * 2 - 1, r * 2 - 1);
   }
-  for (const m of men) { if (!shown(m.squad)) continue; const p = project(m.x, m.y, 0); mctx.fillStyle = m.team !== me ? '#fff' : '#1c1b19'; mctx.fillRect(p.sx / MINI | 0, p.sy / MINI | 0, m.vehicle ? 4 : 2, m.vehicle ? 4 : 2); }
+  for (const m of men) { if (!shown(m.squad)) continue; const p = project(m.x, m.y, 0); mctx.fillStyle = m.team !== me ? '#fff' : isOwn(m.squad) ? '#1c1b19' : '#2f8a3c'; mctx.fillRect(p.sx / MINI | 0, p.sy / MINI | 0, m.vehicle ? 4 : 2, m.vehicle ? 4 : 2); }
   drawMiniStrikes(); drawMiniSupport(); drawMiniAirdrops();
   drawMissionMini();
   mctx.strokeStyle = '#1c1b19'; mctx.strokeRect((camLeft() / MINI | 0) + .5, (camTop() / MINI | 0) + .5, (VW / MINI | 0) - 1, (VH / MINI | 0) - 1);

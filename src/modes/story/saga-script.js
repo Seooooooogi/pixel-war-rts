@@ -15,7 +15,7 @@ const HEROES = {
 const LEADERS = ['오토', '하네스', '루카', '에밀', '클라라', '파울', '니나', '빌렘', '토마', '안톤', '헬가', '미하엘', '로자', '카스퍼', '리제', '다비트', '펠릭스', '마그다', '율리안', '테오', '베라', '콘라트', '에리카', '막스', '한나', '시몬', '야나', '루돌프', '이다', '발터', '소피', '구스타프', '레아', '프란츠', '엘제', '게오르크', '마르타', '닐스', '아그네스', '하인리히'];
 
 // map: index in MAPS or the name of the map, or a sea in SEAS ('naval', 'icesea'); there ships: what the picked squads sail in, in that order. added: a chapter that came later, see placeNow() in saga.js; new ones between the others need it. mission: a name in MISSIONS, or an ordinary battle with score to begin with. until: seconds to hold out; lasting that long wins.
-// aim, pay: times the enemy's own. slots: how many squads go in at the start. foes: what the enemy has besides two rifle squads. own: points held at the start, [side, points].
+// aim, pay: times the enemy's own. route: the way of a convoy on another map than its own. slots: how many squads go in at the start. foes: what the enemy has besides two rifle squads. own: points held at the start, [side, points].
 // lend: squads besides those the player picks; they stay with the company if they live. join: who comes to the company before this battle, a name in HEROES or [type, leader].
 // plain: the map's own rules (trains, tanks from the factory, oil that burns) are off in a mission.
 // forces, spots: who stands where in a mission that is fought on another map than its own, as in MISSION_FORCES and MISSION.rescue.spots.
@@ -133,7 +133,7 @@ const CHAPTERS = [
       ['marten', '멀다. 그래도 이제 방향은 맞다.', 4],
     ] },
   { id: 'strait', added: true, title: '흰 배', when: '초여름 새벽, 바위 해협', map: 'naval', sky: { night: false, fall: 'clear' }, score: [240, 240], aim: .96, pay: .96, slots: 4, ships: ['cruiser', 'destroyer', 'destroyer', 'boat'], foes: ['cruiser', 'boat'],
-    goals: ['해협의 ★을 적보다 많이 쥐어 적 점수를 먼저 0으로 만드세요. 양쪽 모두 <b>240점</b>이고, <b>배를 격침하면 크게 줄어듭니다</b>', '고른 분대가 한 척씩 맡습니다. 옆으로 서야 포를 모두 쏘고, <b>지원 단추의 어뢰 발사</b>로 고른 곳에 어뢰를 쏩니다', '다친 배는 항구로 돌아가면 고쳐집니다. 배를 잃어도 분대는 구조됩니다'],
+    goals: ['해협의 ★을 적보다 많이 쥐어 적 점수를 먼저 0으로 만드세요. 양쪽 모두 <b>240점</b>이고, <b>배를 격침하면 크게 줄어듭니다</b>', '고른 분대가 한 척씩 맡습니다. 옆으로 서야 포를 모두 쏘고, <b>지원 단추의 어뢰 발사</b>로 고른 곳에 어뢰를 쏩니다', '다친 배는 항구로 돌아가면 고쳐집니다. 배를 잃어도 분대는 구조됩니다', '<b>6분</b> 안에 이기느냐에 따라 다음 장이 달라집니다'],
     intro: [
       ['', '앞으로 나아가는 군대는 물러서는 군대보다 더 많이 먹었다. 연료도 빵도 배로 와야 했고, 배가 오려면 바위 해협을 지나야 했다.', 5],
       ['ines', '호위 함대의 이네스 함장이에요. 배는 있는데 포수가 모자라요. 제7중대가 총을 좀 쏜다면서요?', 0],
@@ -227,6 +227,7 @@ const CHAPTERS = [
       ['jonas', '이 길 압니다. 밀가루 자루를 싣고 매주 다니던 길입니다. 저 농장 주인은 셈이 짰습니다.', 5],
       ['irena', '안개 속에 사람이 많아요. 울타리마다 숨을 참고 있어요.', 5],
       ['halen', '여기가 강 앞의 마지막 방어선이다. 뚫으면 린덴이다.', 10],
+      c => c.path?.[4] === 'b' && ['marten', '숲에서 나온 분대가 앞장서겠답니다. 두드리는 소리만 듣고도 길을 찾는 사람들이라, 안개쯤은 괜찮답니다.', 0],
       ['greta', '울타리는 내가 열어 줄게. 문은 원래 곰이 여는 거야.', 0],
       ['marten', '서두르지 마라. 집이 보이면 발이 빨라지고, 발이 빨라지면 죽는다.', 0],
     ],

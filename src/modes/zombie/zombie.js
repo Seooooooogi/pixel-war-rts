@@ -98,8 +98,8 @@ function waysIn() {
 
 /* ---------- where and when they come ---------- */
 function tideNow(t) { const d = ZOMBIE.tide, x = t % (d.rise + d.ebb); return x < d.rise ? lerp(d.low, d.high, x / d.rise) : d.calm; }
-const flowNow = (t, level) => { const [a, b, c] = ZOMBIE.flow; return (a + b * t + c * t * t) * ZOMBIE.level.flow[level] * EASE * tideNow(t); }; // EASE: match.js
-const healthNow = (t, level) => (1 + Math.max(0, t - ZOMBIE.tough[0]) * ZOMBIE.tough[1]) * ZOMBIE.level.health[level] * EASE;
+const flowNow = (t, level) => { const [a, b, c] = ZOMBIE.flow; return (a + b * t + c * t * t) * ZOMBIE.level.flow[level] * EASE * tideNow(t) * (battle.mission.more || 1); }; // EASE: match.js
+const healthNow = (t, level) => (1 + Math.max(0, t - ZOMBIE.tough[0]) * ZOMBIE.tough[1]) * ZOMBIE.level.health[level] * EASE * (battle.mission.tough || 1); // more, tough, share: coop.js
 function graveSide(k) { // where a grave lies, as seen on the screen
   const g = GRAVEYARD.graves[k], a = project(0, 0, 0), b = project(g.x, g.y, 0);
   return COMPASS[(Math.round(Math.atan2((b.sy - a.sy) * 1.6, b.sx - a.sx) / (Math.PI / 4)) + 8) % 8];
@@ -241,15 +241,16 @@ function stepRising(m) { // our own dead
 /* ---------- the big one ---------- */
 function wakeTiger(m) {
   const g = GRAVEYARD.graves[m.open[0] ?? 0], gate = m.gates.slice().sort((a, b) => Math.hypot(a.x - g.x, a.y - g.y) - Math.hypot(b.x - g.x, b.y - g.y))[0], u = Math.sign(gate.x), v = Math.sign(gate.y);
-  const o = rouse('tiger', g.x, g.y, 0), hp = DEAD.tiger.hp * (1 + (m.tigers - 1) * .8) * ZOMBIE.level.health[m.level] * EASE;
+  const o = rouse('tiger', g.x, g.y, 0), hp = DEAD.tiger.hp * (1 + (m.tigers - 1) * .8) * ZOMBIE.level.health[m.level] * EASE * (m.tough || 1);
   Object.assign(o, { vehicle: true, paint: 3, hp, max: hp, up: 0, turret: o.yaw, path: [[u * 14, v * 14], [u * 5, v * 5]], leg: 0, ram: 0 });
   shakeFrom(g.x, g.y, .7); hear('alarm'); hear('blast', g.x, g.y); tell(`좀비 티거가 ${graveSide(m.open[0] ?? 0)}에서 밀고 들어옵니다`);
 }
+const cube = v => v * v * v; // not **: browsers differ in its last digit
 function stepTiger(o, dt) { // it knows no way round and fires nothing: it drives over whatever is in front of it
   const m = battle.mission, [gx, gy] = o.path[o.leg], d = Math.hypot(gx - o.x, gy - o.y), last = o.leg === o.path.length - 1, off = turnBy(o.yaw, last && d < .6 ? Math.atan2(-o.y, -o.x) : Math.atan2(gy - o.y, gx - o.x));
   if (d < 1.2 && !last) { o.leg++; return; }
   o.recoil -= dt; o.yaw += clamp(off, -.7 * dt, .7 * dt); o.turret = o.yaw + Math.sin(battle.time * .5 + o.squad.id) * .3;
-  if (d > .6) { const v = o.pace * Math.max(0, Math.cos(off)) ** 3 * dt; o.x += Math.cos(o.yaw) * v; o.y += Math.sin(o.yaw) * v; o.rolled += v; }
+  if (d > .6) { const v = o.pace * cube(Math.max(0, Math.cos(off))) * dt; o.x += Math.cos(o.yaw) * v; o.y += Math.sin(o.yaw) * v; o.rolled += v; }
   else if ((o.ram -= dt) < 0) { o.ram = 2.3; hurtBunker(46, o.x * .5, o.y * .5); shakeFrom(o.x, o.y, .5); hear('stone', o.x, o.y); }
   for (const g of m.gates) if (g.hp > 0 && Math.hypot(g.x - o.x, g.y - o.y) < 3.4) { hurtGate(g, 1e6); shakeFrom(g.x, g.y, .6); }
   for (const p of m.pads) if (p.type && p.hp > 0 && Math.hypot(p.x - o.x, p.y - o.y) < 3) hurtPad(p, 150 * dt);
@@ -364,7 +365,7 @@ const flashAt = (p, mz) => { const a = project(p.x, p.y, 0), x = Math.round(a.sx
 const raidNeed = m => ZOMBIE.bombs.need + ZOMBIE.bombs.more * m.raids;
 function reward(o) { // one of them is down
   if (battle.over) return;
-  const m = battle.mission, k = DEAD[o.squad.horde], pay = k.pay * ZOMBIE.level.pay[m.level] / EASE, by = o.slain || 'other'; // the fewer they are, the more each brings in
+  const m = battle.mission, k = DEAD[o.squad.horde], pay = k.pay * ZOMBIE.level.pay[m.level] / EASE * (m.share || 1), by = o.slain || 'other'; // the fewer they are, the more each brings in
   if (k === DEAD.bomber) m.booms.push({ x: o.x, y: o.y, at: battle.time + .12, by });
   if (by === 'self') return; // he got where he wanted to go
   m.kills++; m.earned += pay; stock[0].manpower += pay; m.tally[by] = (m.tally[by] || 0) + 1;
@@ -403,6 +404,13 @@ function stepTroops(dt) { // they come out of the bunker, as from a headquarters
   hear('ready'); tell(`${s.name} 도착`);
 }
 
+function restock(m) { // the two first squads are never gone for good
+  for (const type of ['rifle', 'flamer']) if (!squads.some(s => !s.team && s.type === type && s.men.length)) { // lost: others come up from the bunker
+    m.gone ||= {}; m.gone[type] ??= battle.time;
+    if (battle.time - m.gone[type] > ZOMBIE.back) { delete m.gone[type]; const s = missionSquad(0, type, ...freeNear(BASES[0][0], BASES[0][1]), .8); hear('ready'); tell(`${s.name} 도착`); }
+  }
+}
+
 /* ---------- every step ---------- */
 function stepUndead(dt) {
   const m = battle.mission, house = bunkerOf();
@@ -415,10 +423,7 @@ function stepUndead(dt) {
     if (s.mends) { g.hp = Math.min(ZOMBIE.gate, g.hp + ZOMBIE.mend * s.men.length * dt); showGate(g); if ((s.knock = (s.knock || 0) - dt) < 0) { s.knock = .5; hear('dig', g.x, g.y); } }
   }
   stepTroops(dt);
-  for (const type of ['rifle', 'flamer']) if (!squads.some(s => !s.team && s.type === type && s.men.length)) { // lost: others come up from the bunker
-    m.gone ||= {}; m.gone[type] ??= battle.time;
-    if (battle.time - m.gone[type] > ZOMBIE.back) { delete m.gone[type]; const s = missionSquad(0, type, ...freeNear(BASES[0][0], BASES[0][1]), .8); hear('ready'); tell(`${s.name} 도착`); }
-  }
+  restock(m);
   if (battle.time - m.chainAt > ZOMBIE.bombs.chain && m.gauge < raidNeed(m)) { m.chain = 0; m.gauge = Math.max(0, m.gauge - ZOMBIE.bombs.fade * dt); }
   if ((m.moan = (m.moan || 0) - dt) < 0) { m.moan = 1.4 + Math.random() * 2.2; const all = squads.filter(s => s.horde && s.men.length), s = all[Math.random() * all.length | 0]; if (s) { const o = s.men[Math.random() * s.men.length | 0]; hear('groan', o.x, o.y); } }
   m.done = house ? Math.max(0, house.hp / house.full) : 0;
