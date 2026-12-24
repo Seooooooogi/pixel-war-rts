@@ -113,7 +113,7 @@ function reedsHide(s, team) { // from lurksFrom()
 }
 
 /* ---------- the assembly hall ---------- */
-const groundPull = (t, p) => chart.works && p === POINTS[chart.works] && !plainMission() ? FRONT.works.pull : 0; // what the hall is worth to the computer beside its star
+const groundPull = (t, p) => chart.beach && chart.wet(p.x, p.y) ? -99 : chart.works && p === POINTS[chart.works] && !plainMission() ? FRONT.works.pull : 0; // what the hall is worth to the computer beside its star
 function stepWorks(dt) {
   const w = battle.works ||= { by: NONE, part: 0, made: [0, 0] }, p = POINTS[chart.works], t = p.owner;
   if (plainMission() || t === NONE || p.hold < 1 || p.fight) return;

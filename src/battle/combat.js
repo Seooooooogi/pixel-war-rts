@@ -217,12 +217,12 @@ function orderRetreat(s) {
   if (s.riding) return orderRetreat(s.riding); // the half-track takes them home
   if (s.state === 'retreat') return false;
   if (s.weary) { if (s.team === me) tell('지친 낙오 분대는 뛰어서 후퇴할 수 없습니다. 이동 명령으로 데려오세요'); return false; } // missions-war.js
-  const [x, y] = BASES[s.team];
+  const [x, y] = restOf(s);
   s.target = null; s.siege = null; s.fear = 0; s.plan = null;
   sendTo(s, x + (s.id % 3 - 1) * 2.4 * (s.team ? -1 : 1), y + (s.id % 2 ? 1.8 : -1.8), chart.front[s.team], true);
   return true;
 }
-const atBase = s => Math.hypot(s.x - BASES[s.team][0], s.y - BASES[s.team][1]) < 6.5;
+const atBase = s => { const [x, y] = restOf(s); return Math.hypot(s.x - x, s.y - y) < 6.5; }; // restOf: the headquarters, or on the beach a landing place (landing.js)
 const mood = s => s.state === 'retreat' || armored(s) ? 0 : s.fear >= RULES.pinned ? 2 : s.fear >= RULES.suppressed ? 1 : 0;
 const angleTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 const turnBy = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -238,7 +238,7 @@ function pickTarget(m) {
   let best = null, score = -1e9;
   const range = shotReach(m);
   for (const o of men) {
-    if (o.team === m.team || (o.vehicle && (s.type === 'sniper' || isTank(o.squad))) || !spotted(o.squad, m.team) || tangled(o)) continue; // small arms do nothing to a tank, and little to light vehicles
+    if (o.team === m.team || (o.vehicle && (s.type === 'sniper' || isTank(o.squad) || bulletproof(o))) || !spotted(o.squad, m.team) || tangled(o)) continue; // small arms do nothing to a tank, and little to light vehicles
     const d = Math.hypot(o.x - m.x, o.y - m.y);
     if (d > range) continue;
     if (s.type === 'mg' && !s.inside && Math.abs(turnBy(s.face, angleTo(m, o))) > w.arc) continue;
@@ -324,6 +324,7 @@ function shoot(m, o, mz) { // a flat shell: it hits the first wall in its way, o
   betray(s); m.recoil = .2; hear(m.vehicle ? 'cannon' : 'at', m.x, m.y);
 }
 function dent(o, w, fx, fy, by) { // armour: thick in front, thin behind
+  if (o.ship) return shipDent(o, w, fx, fy, by); // landing.js
   const a = Math.abs(turnBy(o.yaw, Math.atan2(fy - o.y, fx - o.x)));
   wound(o, w.pierce * hullOf(o.squad.type, o.team).armor[a < .8 ? 0 : a < 2.2 ? 1 : 2] * (.85 + Math.random() * .3), by);
   o.squad.hitAgo = 0; o.squad.from = Math.atan2(fy - o.y, fx - o.x);
@@ -452,12 +453,12 @@ function stepSquad(s, dt) {
       s.toss = WEAPONS.grenade.wait; break;
     }
   }
-  if (atBase(s) && s.state === 'hold' && !s.inside && !invaded(s.team)) {
+  if (atBase(s) && s.state === 'hold' && !s.inside && !invaded(s.team) && !pressed(s)) {
     for (const m of s.men) m.hp = Math.min(m.max, m.hp + m.max * (m.vehicle ? .06 : .14) * dt);
     const price = termsOf(s.team, s.type).refill;
     if (s.men.length < s.size && stock[s.team].manpower >= price && (s.refill += dt) > RULES.reinforceEvery) {
       s.refill = 0; stock[s.team].manpower -= price;
-      const [bx, by] = BASES[s.team], m = addMan(s, ...freeNear(bx + (s.team ? 1.5 : -1.5), by));
+      const [bx, by] = restOf(s), m = addMan(s, ...freeNear(bx + (s.team ? 1.5 : -1.5), by));
       const p = chooseSlots(s, s.x, s.y, s.face, s.size).find(q => s.men.every(o => o === m || Math.hypot(o.x - q[0], o.y - q[1]) > .8)) || [s.x, s.y];
       m.goal = [p[0], p[1]]; m.field = distanceField(p[0], p[1], cellAt(m.x, m.y)); m.moving = true;
     }

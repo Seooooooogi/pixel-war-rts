@@ -8,10 +8,10 @@ function beginFleet() { // right after newBattle()
   say('배를 골라 바다로 내보내세요');
 }
 {
-  const LAND = BUYS.slice(), FLEET_BUYS = [['boat', 'KeyQ', 'Q'], ['destroyer', 'KeyE', 'E'], ['sub', 'KeyT', 'T'], ['cruiser', 'KeyC', 'C'], ['battleship', 'KeyX', 'X']];
-  Object.assign(SHORT, { boat: '어뢰', sub: '잠수', destroyer: '구축', cruiser: '순양', battleship: '전함' });
+  const LAND = BUYS.slice(), FLEET_BUYS = [['boat', 'KeyQ', 'Q'], ['destroyer', 'KeyE', 'E'], ['sub', 'KeyT', 'T'], ['cruiser', 'KeyC', 'C'], ['battleship', 'KeyX', 'X'], ['flattop', 'KeyV', 'V']];
+  Object.assign(SHORT, { boat: '어뢰', sub: '잠수', destroyer: '구축', cruiser: '순양', battleship: '전함', flattop: '항모', lander: '상륙' });
   const fill = makePanels;
-  makePanels = () => { BUYS.splice(0, BUYS.length, ...(atSea() ? FLEET_BUYS : LAND)); document.body.classList.toggle('atsea', atSea()); fill(); };
+  makePanels = () => { BUYS.splice(0, BUYS.length, ...(chart.beach ? me ? LAND : LAND.filter(b => LANDING_BUYS.includes(b[0])).concat(LANDING_FLEET) : atSea() ? FLEET_BUYS : LAND)); document.body.classList.toggle('atsea', atSea()); fill(); };
   addEventListener('mapchange', () => makePanels());
   const over = campaign.over;
   campaign.over = won => { if (atSea() && battle.record) battle.record.note = `${sea().sunk[me]}척 격침, ${sea().sunk[1 - me]}척 잃음`; over(won); };
@@ -19,7 +19,7 @@ function beginFleet() { // right after newBattle()
   const zone = drawCallZone;
   drawCallZone = (kind, a, color, left, top) => { // a line from each ship that would fire, and a cross on the water
     if (kind !== 'torpedo') return zone(kind, a, color, left, top);
-    for (const m of tubesFor(me, a.x, a.y)) { const d = Math.hypot(a.x - m.x, a.y - m.y); for (let r = SHIPS[m.squad.type].long / 2; r < NAVY.torpedo.range; r += r < d ? .45 : .9) { const x = m.x + (a.x - m.x) / d * r, y = m.y + (a.y - m.y) / d * r; if (edgeOf(x, y) > .97 || navAt(x, y)) break; groundDot(x, y, color, left, top); } }
+    for (const m of tubesFor(me, a.x, a.y)) { const d = Math.hypot(a.x - m.x, a.y - m.y); for (let r = SHIPS[m.squad.type].long / 2; r < NAVY.torpedo.range; r += r < d ? .45 : .9) { const x = m.x + (a.x - m.x) / d * r, y = m.y + (a.y - m.y) / d * r; if (edgeOf(x, y) > .97 || solid(x, y)) break; groundDot(x, y, color, left, top); } }
     marker(a.x, a.y, color, left, top);
   };
 
@@ -49,6 +49,7 @@ function describeShip(s) { // on the card
   if (q.engine > 0) return ['기관 고장', 'bad'];
   if (wet > .12) return ['물이 참', 'warn'];
   if (out) return [`포탑 ${out}개 멈춤`, 'warn'];
+  if (s.type === 'flattop' && !s.home) { const w = hangar(m), up = aloft(s); return Math.abs(listOf(m)) > WINGS.tilt || waterIn(m) > .35 ? ['기울어 못 띄움', 'bad'] : up || w.wave ? [`공격 중인 함재기 ${up}대`, 'good'] : [`함재기 ${w.ready}/${WINGS.most}대 준비`, w.ready ? 'good' : 'warn']; }
   if (s.home) return ['돌아가는 중', ''];
   if (s.siege) return ['시설 포격 중', ''];
   if (s.target) return ['공격 중', ''];

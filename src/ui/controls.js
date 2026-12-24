@@ -417,7 +417,7 @@ function refreshScore() {
   if (battle.watch) showWatch(d, rate, left); else if (news) [$('now').textContent, $('now').className] = news;
   $('us').className = d < 0 ? 'drop' : ''; $('them').className = d > 0 ? 'drop' : '';
   if (!running || battle.over || battle.watch) return;
-  if (Math.sign(d) !== lead) { lead = Math.sign(d); if (d < 0) { hear('alarm'); say('적이 ★을 더 많이 쥐었습니다. 아군 점수가 줄어듭니다'); } else if (d > 0) say('★을 더 많이 쥐었습니다. 적 점수가 줄어듭니다'); }
+  if (Math.sign(d) !== lead) { lead = Math.sign(d); if (d < 0) { hear('alarm'); say(chart.beach && !me && battle.time < 5 ? '상륙정을 골라 해변을 누르세요. ★을 빼앗을 때까지 아군 점수가 줄어듭니다' : '적이 ★을 더 많이 쥐었습니다. 아군 점수가 줄어듭니다'); } else if (d > 0) say('★을 더 많이 쥐었습니다. 적 점수가 줄어듭니다'); }
   const low = score[me] < 50 ? 2 : score[me] < 100 ? 1 : 0;
   if (low > warned) { warned = low; hear('alarm'); say(`아군 점수가 ${low === 2 ? 50 : 100}점 아래입니다. 0점이 되면 집니다`); }
 }
@@ -498,7 +498,7 @@ function refreshPanels() {
   for (const s of picked) if (!s.men.length) picked.delete(s);
   if (cards.dataset.key !== key) {
     cards.dataset.key = key;
-    cards.innerHTML = list.map(s => `<button type="button" data-k="${s.slot}"><canvas class="face" aria-hidden="true"></canvas><b><span class="full">${s.slot}. ${s.name}</span><span class="short">${s.slot} ${s.type === 'heavy' ? (lobs(s) ? '자주' : '티거') : SHORT[s.type] || s.name}</span></b><span class="pips"></span><span class="how"></span></button>`).join('');
+    cards.innerHTML = list.map(s => `<button type="button" data-k="${s.slot}"><canvas class="face" aria-hidden="true"></canvas><b><span class="full">${s.slot}. ${s.name}</span><span class="short">${s.slot} ${s.type === 'heavy' ? (lobs(s) ? '자주' : '티거') : SHORT[s.cargo || s.type] || s.name}</span></b><span class="pips"></span><span class="how"></span></button>`).join('');
     drawFaces(cards, list.map(s => s.type));
   }
   fitCards(cards, list);
@@ -521,7 +521,7 @@ function refreshPanels() {
   $('pop').textContent = `${fielded(me)}/${MATCH.cap}`;
   refreshScore(); refreshStrike();
   const q = queues[me][0];
-  $('queue').textContent = q ? `${nameOf(me, q.type)} ${Math.ceil(q.left)}초${queues[me].length > 1 ? ` · 대기 ${queues[me].length - 1}` : ''}` : atSea() ? '함선 건조' : '병력 생산';
+  $('queue').textContent = q ? `${nameOf(me, q.type)} ${Math.ceil(q.left)}초${queues[me].length > 1 ? ` · 대기 ${queues[me].length - 1}` : ''}` : atSea() ? chart.beach ? '상륙 준비' : '함선 건조' : '병력 생산';
   $('open').textContent = q ? `생산 ${Math.ceil(q.left)}초` : '생산';
   for (const b of $('buys').children) b.classList.toggle('no', !!whyNot(me, b.dataset.type));
   refreshHud(); // ui.js

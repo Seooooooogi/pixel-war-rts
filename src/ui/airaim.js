@@ -107,6 +107,6 @@ function refreshStrike() { // the button tells how many can be called now; the m
   strikeButton.setAttribute('aria-pressed', !!aiming); strikeButton.classList.toggle('no', !able && !aiming);
   if (callsOpen()) for (const b of callMenu.querySelectorAll('button')) {
     const kind = b.dataset.call, p = callTerms(me, kind), wait = callWait(me, kind);
-    put(b.lastElementChild, wait > 0 ? `준비 ${Math.ceil(wait)}초` : `인력 ${p.manpower}${p.fuel ? `\n연료 ${p.fuel}` : ''}`); b.classList.toggle('no', !!whyNoCall(me, kind));
+    put(b.lastElementChild, wait > 0 ? `준비 ${Math.ceil(wait)}초` : !p.manpower ? whyNoCall(me, kind) ? '지금은 불가' : '바로 출격' : `인력 ${p.manpower}${p.fuel ? `\n연료 ${p.fuel}` : ''}`); b.classList.toggle('no', !!whyNoCall(me, kind));
   }
 }

@@ -57,7 +57,7 @@ todo.push('pea', 'wrench', 'stand', 'dive');
 const PLAIN_CALLS = ['air', 'guns', 'smoke', 'scout'];
 const bossTitle = t => bossOf(t)?.name || '';
 const bossOf = t => BOSSES[battle.boss?.[t]] || null;
-const callsOf = t => chart.calls ? chart.calls : chart.indoor ? indoorCalls(t) : bossOf(t) ? [bossOf(t).call, ...(learnedCall(t) ? [learnedCall(t)] : []), ...PLAIN_CALLS] : PLAIN_CALLS; // growth.js
+const callsOf = t => chart.sides ? chart.sides[t] : chart.calls ? chart.calls : chart.indoor ? indoorCalls(t) : bossOf(t) ? [bossOf(t).call, ...(learnedCall(t) ? [learnedCall(t)] : []), ...PLAIN_CALLS] : PLAIN_CALLS; // growth.js
 const bossesOf = side => Object.keys(BOSSES).filter(k => BOSSES[k].side === side);
 const anyBoss = t => { const list = bossesOf(sideOf(t)); return list[Math.random() * list.length | 0]; };
 function beginBoss(own, foe) { // right after newBattle(), which has settled the sides; a name in BOSSES or null. Each comes with his squad

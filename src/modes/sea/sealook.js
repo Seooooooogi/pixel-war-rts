@@ -11,7 +11,7 @@ const NAVY_PAINT = [ // Allies, Axis, and burnt out
 const BOTTOM = [132, 58, 50], CHARRED = [52, 42, 44], EMBER = [226, 110, 44], LAMPS_ON = [255, 236, 168];
 const MATS = ['', 'hull', 'deck', 'house', 'band', 'dark', BOTTOM, CHARRED, EMBER, LAMPS_ON];
 const inkOf = (mat, flag) => rampOf(typeof MATS[mat] === 'string' ? NAVY_PAINT[flag][MATS[mat]] : MATS[mat]);
-const SEATS = { boat: [.42], sub: [], destroyer: [.82, .55, .55], cruiser: [.78, 1.12, .7, 1.12], battleship: [.95, 1.42, .85, 1.34, 1.34] }; // how high each turret stands
+const SEATS = { boat: [.42], sub: [], destroyer: [.82, .55, .55], cruiser: [.78, 1.12, .7, 1.12], battleship: [.95, 1.42, .85, 1.34, 1.34], flattop: [1.22, 1.22], lander: [] }; // how high each turret stands
 
 /* ---------- bodies ---------- */
 function newBody(long, wide, low, high) {
@@ -174,7 +174,7 @@ function viewBody(b, flag, yaw, roll = 0, trim = 0, up = 0, shade = true) { // u
   return F;
 }
 const views = new Map(); // of whole ships and turrets, shared by all of a kind
-const dirsOf = kind => ({ battleship: 128, cruiser: 128, destroyer: 96, sub: 80 })[kind] || 64;
+const dirsOf = kind => ({ battleship: 128, flattop: 128, cruiser: 128, destroyer: 96, sub: 80 })[kind] || 64;
 const turnStep = (yaw, n) => ((Math.round(yaw / 6.2832 * n) % n) + n) % n;
 function seaView(kind, flag, yaw, roll = 0, trim = 0, up = 0) {
   const n = dirsOf(kind), d = turnStep(yaw, n), r = Math.round(roll / .05), t = Math.round(trim / .03), u = Math.round(up / .1), key = `${kind}${flag}|${d}|${r}|${t}|${u}`;
@@ -209,14 +209,15 @@ function drawShip(m, left, top) {
   const flag = flagOf(m.team), q = m.sea, [roll, trim, up] = poseOf(m), f = q.holes.length ? tornView(m, () => tornBody(s.type, q.holes), q.holes.join(), s.type, flag, m.yaw, roll, trim, up) : seaView(s.type, flag, m.yaw, roll, trim, up);
   if (up > -.8) drawShadow(f, sx, sy, left, top);
   drawBody(f, sx, sy, p.d);
+  if (s.type === 'flattop') drawParked(m, flag, roll, trim, up, left, top); // flattoplook.js
   h.guns.forEach((g, k) => {
-    const a = q.guns[k], yaw = m.yaw + a.yaw, back = a.kick > 0 ? -.16 : 0, [x, y, z] = onDeck(m, g[0] + Math.cos(a.yaw) * back, 0, SEATS[s.type][k], roll, trim, up), t = project(x, y, z);
+    const a = q.guns[k], yaw = m.yaw + a.yaw, back = a.kick > 0 ? -.16 : 0, [x, y, z] = onDeck(m, g[0] + Math.cos(a.yaw) * back, g[4] || 0, SEATS[s.type][k], roll, trim, up), t = project(x, y, z);
     drawBody(seaView(g[3], a.out > 0 ? 2 : flag, yaw), Math.round(t.sx) - left, Math.round(t.sy) - top, t.d + .03);
   });
 }
 function shipPortrait(type, flag) { // for cards and the report: hull and turrets in one frame
   const yaw = .28, hull = seaView(type, flag, yaw), out = [hull];
-  SHIPS[type].guns.forEach((g, k) => { const f = seaView(g[3], flag, yaw + (g[1] ? Math.PI : 0)), [x, y, z] = onDeck({ x: 0, y: 0, yaw }, g[0], 0, SEATS[type][k], 0, 0, 0), dx = Math.round((x - y) / R2 * S), dy = Math.round(((x + y) / R2 * SIN - z * COS) * S); out.push({ n: f.n, c: f.c, x: f.x.map(v => v + dx), y: f.y.map(v => v + dy) }); });
+  SHIPS[type].guns.forEach((g, k) => { const f = seaView(g[3], flag, yaw + (g[1] ? Math.PI : 0)), [x, y, z] = onDeck({ x: 0, y: 0, yaw }, g[0], g[4] || 0, SEATS[type][k], 0, 0, 0), dx = Math.round((x - y) / R2 * S), dy = Math.round(((x + y) / R2 * SIN - z * COS) * S); out.push({ n: f.n, c: f.c, x: f.x.map(v => v + dx), y: f.y.map(v => v + dy) }); });
   return out;
 }
 
@@ -239,7 +240,7 @@ function drawSinking(k, left, top) {
     drawBody(f, Math.round(p.sx) - left, Math.round(p.sy) - top, p.d);
     h.guns.forEach((g, i) => { // the turrets go down with her, and fall off when she turns over
       if (g[0] < d.from || g[0] >= d.to || Math.abs(d.roll) > 1.2) return;
-      const [gx, gy, z] = onDeck({ x, y, yaw: k.yaw }, g[0] - d.mid, 0, SEATS[k.type][i], d.roll, d.trim, d.up), t = project(gx, gy, z);
+      const [gx, gy, z] = onDeck({ x, y, yaw: k.yaw }, g[0] - d.mid, g[4] || 0, SEATS[k.type][i], d.roll, d.trim, d.up), t = project(gx, gy, z);
       if (z > -.1) drawBody(seaView(g[3], 2, k.yaw + k.guns[i]), Math.round(t.sx) - left, Math.round(t.sy) - top, t.d + .03);
     });
     if (q < .8 && !k.dive) plume(x, y, Math.max(.3, 1 + d.up), 1 - q * .8, true, n * 31 + 7, left, top);
@@ -382,10 +383,10 @@ function drawFogBank(c, left, top) { // from drawSmoke() in support.js; the sea 
 function drawShipSigns(s, left, top) { // the outline of a chosen ship, how far she shoots, and where she is going
   const m = s.men[0], h = SHIPS[s.type], c = Math.cos(m.yaw), n = Math.sin(m.yaw), a0 = h.long / 2 + .5, b0 = h.wide / 2 + .5;
   for (let a = 0; a < 6.283; a += .5 / (h.long + 4)) { const f = Math.cos(a) * a0, b = Math.sin(a) * b0; groundDot(m.x + c * f - n * b, m.y + n * f + c * b, WHITE, left, top); }
-  if (picked.size === 1) for (let a = 0, r = h.guns.length ? armsOf(s).range : NAVY.torpedo.range; a < 6.283; a += .04) { const x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (edgeOf(x, y) < .97) groundDot(x, y, YELLOW, left, top); }
+  if (picked.size === 1) for (let a = 0, r = s.type === 'flattop' ? WINGS.reach : h.guns.length ? armsOf(s).range : NAVY.torpedo.range; a < 6.283; a += .04) { const x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (edgeOf(x, y) < .97) groundDot(x, y, YELLOW, left, top); }
   if (m.moving && m.goal) marker(m.goal[0], m.goal[1], WHITE, left, top);
 }
-const HULL_BADGE = { boat: [3, 7, [[5, 2]]], sub: [2, 9, [[6, 2]]], destroyer: [2, 9, [[4, 1], [8, 1]]], cruiser: [1, 11, [[3, 2], [6, 3], [9, 2]]], battleship: [1, 11, [[3, 3], [5, 5], [6, 5], [9, 3]]] };
+const HULL_BADGE = { boat: [3, 7, [[5, 2]]], sub: [2, 9, [[6, 2]]], destroyer: [2, 9, [[4, 1], [8, 1]]], cruiser: [1, 11, [[3, 2], [6, 3], [9, 2]]], battleship: [1, 11, [[3, 3], [5, 5], [6, 5], [9, 3]]], flattop: [0, 13, [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 4], [8, 4], [9, 1], [10, 1], [11, 1], [12, 1]]], lander: [3, 7, [[3, 3], [9, 2]]] };
 function drawShipBadge(s, x, y) {
   const [at, wide, towers] = HULL_BADGE[s.type];
   flat(x + at, y + 5, wide, 1, INK); flat(x + at + 1, y + 6, wide - 2, 1, INK);

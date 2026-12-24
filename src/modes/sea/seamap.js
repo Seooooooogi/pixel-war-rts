@@ -119,6 +119,6 @@ const STRAIT = (() => {
   }
   seaKit = { both, twin, bay, lighthouse, emplacement, rig, harbour, buoy };
   return { naval: true, mode: 'naval', name: '바위 해협', about: '바위섬과 암초 사이로 함대가 맞붙는 바다', ground: seaGround, place: placeSea, wet: (x, y) => !dry(x, y), dry, shoal, bridge: () => false, streaks: () => ({ list: [] }), flow: () => [0, 0], craters: [], trees: [0, 1, 2], turf: .06, grass: TURF.concat([[160, 172, 104]]),
-    bases: [[-26.6, 26.6], [26.6, -26.6]], front: [-Math.PI / 4, Math.PI * .75], out: [5, 5], ring: 5.6, sight: 1.15, fuel: 2.4, income: 1.25, drain: .7, calls: ['torpedo', 'air', 'smoke', 'scout'], song: 5, points: points(flags), rigs: RIGS, lamps: LAMPS, forts: GUNS_ASHORE,
+    bases: [[-26.6, 26.6], [26.6, -26.6]], front: [-Math.PI / 4, Math.PI * .75], out: [5, 5], ring: 5.6, sight: 1.15, fuel: 2.4, income: 1.25, drain: .7, calls: ['torpedo', 'wing', 'air', 'smoke', 'scout'], song: 5, points: points(flags), rigs: RIGS, lamps: LAMPS, forts: GUNS_ASHORE,
     mines: both([[-3.4, -5.6], [-5.4, 3.4], [2.8, -11.2], [-13.6, -13], [-13, -18.4], [-18, -13.4], [-9.4, 21], [-24.6, -14.6]]) };
 })();

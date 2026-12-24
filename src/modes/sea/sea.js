@@ -9,15 +9,16 @@
 // The map is in seamap.js, the pictures in sealook.js, the buttons and words in seascreen.js.
 'use strict';
 const NAVY = {
-  score: { boat: 3, sub: 6, destroyer: 7, cruiser: 15, battleship: 32 }, // points the side loses with the ship
+  score: { boat: 3, sub: 6, destroyer: 7, cruiser: 15, battleship: 32, flattop: 26, lander: 2 }, // points the side loses with the ship
   late: 210, again: 150,           // seconds before the first battleship, and after one was lost
+  decks: 150,                      // the same for the first carrier
   drown: .6, roll: .55,            // sinks with this share of water in her, or this far over (radians)
   pump: .0065, patch: .016,        // water pumped out a second, and how fast a leak is closed
   mend: .032,                      // share of the hull repaired a second in the harbour
   torpedo: { speed: 5.4, range: 17, damage: 260, leak: .62, spread: .085 },
   mine: { damage: 210, leak: .5, sweep: 6.5, every: 1.3 },
   charge: { reach: 3.4, damage: 95, every: 3.2 },
-  sonar: { boat: 6, destroyer: 8.5, cruiser: 4, battleship: 4, sub: 5 }, // how close a ship finds a submarine under water
+  sonar: { boat: 6, destroyer: 8.5, cruiser: 4, battleship: 4, flattop: 4, lander: 3, sub: 5 }, // how close a ship finds a submarine under water
   rig: { hp: 420, blast: 6.5, damage: 260, back: 100, burn: 42 },      // back: seconds until the owner of the point has built it up again
   fort: { hp: 460, range: 17, every: [4.2, 5.4], down: 50 },           // down: seconds a silenced gun is out of action
   tanker: .2,                      // fuel a second without any rig
@@ -33,6 +34,7 @@ const SHIPS = {
   destroyer: { hp: 580, speed: 3.3, turn: .8, gain: 1.1, long: 6.8, wide: 1.2, hard: [1, 1, .95], deep: false, keep: .72, guns: [[1.75, 0, 2.35, 'light'], [-1.1, 1, 2.3, 'light'], [-2.2, 1, 2.35, 'light']], tubes: 3, beam: true, reload: 38 },
   cruiser: { hp: 1150, speed: 2.45, turn: .5, gain: .7, long: 9.4, wide: 1.6, hard: [.5, 1, 1], deep: true, keep: .75, guns: [[2.75, 0, 2.3, 'medium'], [1.85, 0, 2.2, 'medium'], [-2.7, 1, 2.35, 'medium'], [-1.65, 1, 3.2, 'light']], tubes: 0 },
   battleship: { hp: 2600, speed: 1.75, turn: .33, gain: .42, long: 13, wide: 2.3, hard: [.2, .6, 1], deep: true, keep: .8, guns: [[3.9, 0, 2.25, 'heavy'], [2.75, 0, 2.2, 'heavy'], [-3.8, 1, 2.3, 'heavy'], [.45, 0, 3.2, 'light'], [-1.9, 1, 3.2, 'light']], tubes: 0 },
+  flattop: { hp: 1650, speed: 2, turn: .36, gain: .45, long: 12.4, wide: 2.2, hard: [.5, 1, 1.1], deep: true, keep: .7, guns: [[2.2, 0, 2.4, 'light', .95], [-1.6, 1, 2.4, 'light', .95]], tubes: 0 }, // the last number: how far to starboard the turret stands
 };
 // size: 0 light, 1 medium, 2 heavy. barrels fire together. loose: how far the shells scatter at full range
 const DECK_GUNS = {
@@ -45,16 +47,17 @@ UNITS.boat = { name: '어뢰정', size: 1, room: 3, manpower: 140, fuel: 0, refi
 UNITS.sub = { name: '잠수함', size: 1, room: 5, manpower: 210, fuel: 30, refill: 0, time: 20 };
 UNITS.destroyer = { name: '구축함', size: 1, room: 6, manpower: 230, fuel: 15, refill: 0, time: 17 };
 UNITS.cruiser = { name: '순양함', size: 1, room: 10, manpower: 340, fuel: 65, refill: 0, time: 27 };
+UNITS.flattop = { name: '항공모함', size: 1, room: 14, manpower: 480, fuel: 110, refill: 0, time: 38 };
 UNITS.battleship = { name: '전함', size: 1, room: 16, manpower: 520, fuel: 140, refill: 0, time: 42 };
-Object.assign(SIGHT, { boat: 17, sub: 13, destroyer: 20, cruiser: 21, battleship: 23 });
+Object.assign(SIGHT, { boat: 17, sub: 13, destroyer: 20, cruiser: 21, battleship: 23, flattop: 22 });
 for (const type in SHIPS) { // what the rest of the game asks about a unit's arms
   const h = SHIPS[type], g = h.guns.map(g => DECK_GUNS[g[3]]).sort((a, b) => b.range - a.range)[0];
   WEAPONS[type] = { kind: type, range: g ? g.range : NAVY.torpedo.range * .8, every: g ? g.every : [h.reload, h.reload], damage: 1, fear: 0 };
 }
-const LINES = { boat: '빠르고 얕게 떠서 기뢰와 암초를 그냥 지나갑니다. 붙어서 어뢰를 쏩니다', sub: '물속에 숨어 다가가 어뢰를 쏩니다. 구축함이 가까이 오면 들킵니다', destroyer: '두루 쓰는 배. 잠수함을 잡고 기뢰를 치우고 옆으로 어뢰를 쏩니다', cruiser: '멀리서 두 발씩 쏘는 포탑 셋. 옆으로 서야 모두 쏩니다', battleship: '가장 멀리서 세 발씩 쏘고 가장 튼튼합니다. 느리고 어뢰에 약합니다' };
+const LINES = { boat: '빠르고 얕게 떠서 기뢰와 암초를 그냥 지나갑니다. 붙어서 어뢰를 쏩니다', sub: '물속에 숨어 다가가 어뢰를 쏩니다. 구축함이 가까이 오면 들킵니다', destroyer: '두루 쓰는 배. 잠수함을 잡고 기뢰를 치우고 옆으로 어뢰를 쏩니다', cruiser: '멀리서 두 발씩 쏘는 포탑 셋. 옆으로 서야 모두 쏩니다', battleship: '가장 멀리서 세 발씩 쏘고 가장 튼튼합니다. 느리고 어뢰에 약합니다', flattop: '함재기 넷이 보이는 적을 알아서 공격합니다. 뒤에 두고 지키세요. 기울거나 불타면 띄우지 못합니다' };
 for (const side in FACTIONS) for (const type in LINES) FACTIONS[side].units[type] = { ...(side === 'axis' && type === 'sub' ? { unit: { name: 'U보트' } } : side === 'axis' && type === 'boat' ? { unit: { name: 'S보트' } } : {}), line: LINES[type] };
 
-const atSea = () => !!chart.naval;
+const atSea = () => !!chart.naval && !plainLand; // plainLand: landing.js
 const isShip = s => s.type in SHIPS;
 const diving = m => m.squad.type === 'sub' && !nearPoint(m, homeOf(m.team), 7); // a submarine is up only in its own harbour
 const waterIn = m => m.sea.water.reduce((a, b) => a + b, 0) / 4;
@@ -63,17 +66,19 @@ const trimOf = m => { const w = m.sea.water; return (w[0] + w[1] - w[2] - w[3]) 
 const gunOf = g => DECK_GUNS[g[3]];
 
 /* ---------- where ships can go ---------- */
+const coast = new Uint8Array(NAV * NAV), solid = (x, y) => (chart.beach ? coast : nav)[cellAt(x, y)] > 0; // what a ship, a torpedo or a shell on the water runs into. coast: on a map with a beach, where nav is the way for men, see landing.js
 const smallSea = new Uint8Array(NAV * NAV), deepSea = new Uint8Array(NAV * NAV), underSea = new Uint8Array(NAV * NAV); // underSea: without the ice, see icesea.js
 const seaGrid = type => SHIPS[type].deep ? deepSea : type === 'sub' ? underSea : smallSea; // read by gridOf() in cars.js
 {
   const plain = prepareNav;
   prepareNav = () => {
     plain();
-    if (!atSea()) return;
-    const grow = (from, to, r) => { to.fill(0); for (let j = 0; j < NAV; j++) for (let i = 0; i < NAV; i++) if (from[j * NAV + i]) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + 1 && j + y >= 0 && j + y < NAV && i + x >= 0 && i + x < NAV) to[(j + y) * NAV + i + x] = 1; };
-    const shallow = nav.slice();
+    if (!chart.naval) return;
+    if (chart.beach) layCoast(); // landing.js
+    const reef = chart.beach ? coast : nav, grow = (from, to, r) => { to.fill(0); for (let j = 0; j < NAV; j++) for (let i = 0; i < NAV; i++) if (from[j * NAV + i]) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + 1 && j + y >= 0 && j + y < NAV && i + x >= 0 && i + x < NAV) to[(j + y) * NAV + i + x] = 1; };
+    const shallow = reef.slice();
     for (let c = 0; c < NAV * NAV; c++) if (!shallow[c] && chart.shoal(NAV0 + (c % NAV + .5) * CELL, NAV0 + ((c / NAV | 0) + .5) * CELL)) shallow[c] = 1;
-    grow(nav, underSea, 2); smallSea.set(underSea); grow(shallow, deepSea, 3); layIce();
+    grow(reef, underSea, 2); smallSea.set(underSea); grow(shallow, deepSea, 3); layIce();
   };
 }
 
@@ -84,7 +89,7 @@ function sea() { // belongs to the battle, like battle.air
     mines: chart.mines.map(([x, y], k) => ({ x, y, x0: x, y0: y, turn: k * 1.7, k })),
     rigs: chart.rigs.map(p => ({ ...p, rig: true, hp: NAVY.rig.hp, back: 0 })),
     forts: chart.forts.map(p => ({ ...p, fort: true, hp: NAVY.fort.hp, down: 0, yaw: Math.atan2(-p.y, -p.x), shot: 3, target: null, kick: 0 })) };
-  s.banks = [[-13, 2, 1], [13, -2, -1]].map(([x, y, way]) => ({ x, y, way }));
+  s.banks = (chart.clear ? [] : [[-13, 2, 1], [13, -2, -1]]).map(([x, y, way]) => ({ x, y, way }));
   for (const b of s.banks) for (let k = 0; k < 4; k++) support().clouds.push({ sea: true, bank: s.banks.indexOf(b), k, x: b.x, y: b.y, r: NAVY.fogbank.radius * (k ? .72 : 1), at: 0, seed: 11 + k * 5 });
   return s;
 }
@@ -143,8 +148,9 @@ function shipLost(m) { // from kill() in combat.js
   w.sinking.push({ type: s.type, flag: flagOf(t), x: m.x, y: m.y, yaw: m.yaw, v: q.v, at: battle.time, how, side: roll > .02 ? 1 : roll < -.02 ? -1 : Math.random() < .5 ? 1 : -1, roll, trim, long: 7 + h.long * .9 + (how === 'boom' ? -3 : 0), cut: (Math.random() - .5) * h.long * .22, holes: q.holes, guns: q.guns.map(g => g.yaw), dive: s.type === 'sub' && diving(m), team: t, puffs: 0 });
   score[t] = Math.max(0, score[t] - NAVY.score[s.type]); w.sunk[1 - t]++;
   if (s.type === 'battleship') w.late[t] = battle.time + NAVY.again;
+  if (s.type === 'flattop') bigLate(s.type)[t] = battle.time + NAVY.again;
   if (s.type !== 'boat') w.slicks.push({ x: m.x, y: m.y, at: battle.time, r: .8 + h.long * .24, lasts: 24 + h.long * 2, fire: how === 'boom' || q.fire > 0 || Math.random() < .4 });
-  const n = s.type === 'battleship' ? 4 : s.type === 'cruiser' ? 3 : s.type === 'destroyer' ? 2 : 1;
+  const n = s.type === 'battleship' || s.type === 'flattop' ? 4 : s.type === 'cruiser' ? 3 : s.type === 'destroyer' ? 2 : 1;
   for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, r = 2.2 + Math.random() * 1.6 + h.long * .12, [x, y] = freeNear(clamp(m.x + Math.cos(a) * r, -33, 33), clamp(m.y + Math.sin(a) * r, -33, 33), smallSea); w.boats.push({ x, y, yaw: Math.random() * 6.283, at: battle.time + 4, team: t }); }
   const big = clamp(h.long / 7, .6, 1.8);
   blasts.push({ x: m.x, y: m.y, age: 0, seed: 7, size: how === 'boom' ? 2.4 : big, high: 1 }); hear('blast', m.x, m.y, { loud: 1.3 }); hear('hull', m.x, m.y, { late: .7, loud: big }); shakeFrom(m.x, m.y, how === 'boom' ? 1 : .5);
@@ -180,7 +186,8 @@ function shellFalls(b) {
     return;
   }
   for (const o of [...sea().rigs, ...sea().forts]) if (o.hp > 0 && Math.hypot(o.x - b.x, o.y - b.y) < 2.1 && (o.rig || POINTS[o.point].owner !== b.team)) { blasts.push({ x: b.x, y: b.y, age: 0, seed: Math.random() * 99 | 0, size: .7, high: o.rig ? 1.6 : .5 }); hear('blast', b.x, b.y, { loud: .8 }); return hurtPost(o, b.damage, b.team); }
-  if (navAt(b.x, b.y)) { blasts.push({ x: b.x, y: b.y, age: 0, seed: Math.random() * 99 | 0, size: .5 + b.size * .25, high: .4 }); hear('grenade', b.x, b.y); return; }
+  if (chart.beach && !chart.wet(b.x, b.y)) return shellAshore(b); // landing.js
+  if (solid(b.x, b.y)) { blasts.push({ x: b.x, y: b.y, age: 0, seed: Math.random() * 99 | 0, size: .5 + b.size * .25, high: .4 }); hear('grenade', b.x, b.y); return; }
   splash(b.x, b.y, 1 + b.size * .55); hear('splash', b.x, b.y, { loud: .6 + b.size * .3 });
   if (b.size === 2) for (const o of ships()) if (o.team !== b.team && gapToHull(o, b.x, b.y) < .8) o.sea.leak[Math.random() * 4 | 0] += .05; // a heavy shell close beside her loosens the plates
 }
@@ -240,12 +247,12 @@ function stepTorpedoes(dt) {
   for (const p of w.torpedoes) {
     p.x += Math.cos(p.yaw) * T.speed * dt; p.y += Math.sin(p.yaw) * T.speed * dt; p.left -= dt;
     if (p.left <= 0 || edgeOf(p.x, p.y) > .97) { p.left = 0; continue; }
-    if (navAt(p.x, p.y)) {
+    if (solid(p.x, p.y)) {
       const rig = w.rigs.find(o => o.hp > 0 && Math.hypot(o.x - p.x, o.y - p.y) < 3.2);
       if (rig) hurtPost(rig, 260, p.team);
       burstBelow(null, p.x, p.y); p.left = 0; continue;
     }
-    for (const m of all) if (m.team !== p.team && m.hp > 0 && struckHull(m, p.x, p.y, .12)) { const again = battle.time - (m.sea.torn ?? -9) < 2 ? .35 : 1; m.sea.torn = battle.time; burstBelow(m, p.x, p.y, T.damage * again, T.leak * again, p.by); p.left = 0; break; }
+    for (const m of all) if (m.team !== p.team && m.hp > 0 && struckHull(m, p.x, p.y, .12)) { const again = battle.time - (m.sea.torn ?? -9) < 2 ? .35 : 1; m.sea.torn = battle.time; burstBelow(m, p.x, p.y, T.damage * again * (p.light || 1), T.leak * again * (p.light || 1), p.by); p.left = 0; break; }
   }
   w.torpedoes = w.torpedoes.filter(p => p.left > 0);
 }
@@ -271,6 +278,7 @@ function seaPrey(m) { // whatever the guns may fire at, the best first
     if (d > reach || smoked(m, o)) continue;
     out.push([o, -d * .6 + (o.squad === s.target ? 30 : 0) + (light && SHIPS[o.squad.type].hard[0] < .6 ? -7 : 0) + (1 - o.hp / o.max) * 6 + (o === m.target ? 3 : 0)]);
   }
+  if (chart.beach) for (const o of squads) if (o.team !== m.team && o.men.length && !isShip(o) && !o.riding && spotted(o, m.team)) { const q = o.men[0], d = Math.hypot(q.x - m.x, q.y - m.y); if (d < reach && !smoked(m, q)) out.push([q, -d * .6 - 3 + (o === s.target ? 30 : 0) + (isTank(o) ? 3 : 0) + (q === m.target ? 3 : 0)]); }
   for (const f of sea().forts) { const d = Math.hypot(f.x - m.x, f.y - m.y), own = POINTS[f.point].owner; if (f.hp > 0 && d < reach && (s.siege === f || own === 1 - m.team)) out.push([f, -d * .6 - 9 + (s.siege === f ? 40 : 0)]); }
   if (s.siege?.rig && s.siege.hp > 0 && Math.hypot(s.siege.x - m.x, s.siege.y - m.y) < reach) out.push([s.siege, 40]);
   return out.sort((a, b) => b[1] - a[1]).map(q => q[0]);
@@ -325,7 +333,7 @@ function stepTubes(m, dt) {
     return;
   }
 }
-function waterWay(a, x, y) { const n = Math.ceil(Math.hypot(x - a.x, y - a.y) / .5); for (let k = 1; k < n; k++) if (navAt(lerp(a.x, x, k / n), lerp(a.y, y, k / n))) return false; return true; }
+function waterWay(a, x, y) { const n = Math.ceil(Math.hypot(x - a.x, y - a.y) / .5); for (let k = 1; k < n; k++) if (solid(lerp(a.x, x, k / n), lerp(a.y, y, k / n))) return false; return true; }
 
 /* ---------- a ship: sailing ---------- */
 function stepShip(m, dt) {
@@ -361,13 +369,13 @@ function stepShip(m, dt) {
 
   if (q.rudder > 0 && pace) want = m.yaw + q.jam * 1.2;             // a jammed rudder: she goes round in circles
   const reach = h.long * .5 + 1.1, dir = pace < 0 ? -1 : 1, bx = m.x + Math.cos(m.yaw) * reach * dir, by = m.y + Math.sin(m.yaw) * reach * dir;
-  if (navAt(bx, by)) pace *= .3;                                   // rocks ahead
+  if (solid(bx, by)) pace *= .3;                                   // rocks ahead
   const goal = top * pace; q.v += clamp(goal - q.v, -h.gain * 1.3 * dt, h.gain * dt);
   const way = Math.min(1, Math.abs(q.v) / (h.speed * .55)), swing = h.turn * (.32 + .68 * way) * (1 - wet * .6);
   m.yaw += clamp(turnBy(m.yaw, want), -swing * dt, swing * dt);
   const nx = m.x + Math.cos(m.yaw) * q.v * dt, ny = m.y + Math.sin(m.yaw) * q.v * dt, ox = m.x, oy = m.y, out = grid[cellAt(m.x, m.y)];
-  if (out ? !navAt(nx, m.y) && !iceStops(m, nx, m.y) : !grid[cellAt(nx, m.y)]) m.x = nx;
-  if (out ? !navAt(m.x, ny) && !iceStops(m, m.x, ny) : !grid[cellAt(m.x, ny)]) m.y = ny;
+  if (out ? !solid(nx, m.y) && !iceStops(m, nx, m.y) : !grid[cellAt(nx, m.y)]) m.x = nx;
+  if (out ? !solid(m.x, ny) && !iceStops(m, m.x, ny) : !grid[cellAt(m.x, ny)]) m.y = ny;
   const moved = Math.hypot(m.x - ox, m.y - oy); m.rolled += moved;
   if (Math.abs(q.v) > .2 && moved < Math.abs(q.v) * dt * .3) { q.v *= 1 - 2.5 * dt; q.side = q.flip <= 0 ? -q.side : q.side; if (q.flip <= 0) q.flip = 3; }
   m.stuck = m.moving && moved < h.speed * .12 * dt ? m.stuck + dt : Math.max(0, m.stuck - dt);
@@ -379,7 +387,7 @@ function stepShip(m, dt) {
 }
 function fightingCourse(m, o, dt) { // stay at the right distance and turn the side to it, where most guns bear
   const s = m.squad, h = SHIPS[s.type], q = m.sea, d = Math.hypot(o.x - m.x, o.y - m.y), b = angleTo(m, o), run = h.tubes && q.load <= 0 && o.ship && o.squad.type !== 'boat', grid = seaGrid(s.type);
-  const under = o.ship && diving(o), best = under ? 1.5 : s.type === 'sub' ? 9 : s.type === 'boat' && run ? 6.5 : s.type === 'destroyer' && run ? 7.5 : armsOf(s).range * h.keep;
+  const under = o.ship && diving(o), best = under ? 1.5 : s.type === 'flattop' ? WINGS.keep : s.type === 'sub' ? 9 : s.type === 'boat' && run ? 6.5 : s.type === 'destroyer' && run ? 7.5 : armsOf(s).range * h.keep;
   if (d > best * 1.12 || !under && smoked(m, o)) { // close in, round whatever lies between
     if ((s.chase -= dt) < 0 || !m.field) { s.chase = 1.6; m.field = distanceField(...freeNear(o.x, o.y, grid), cellAt(...freeNear(m.x, m.y, grid)), 1e9, grid); }
     const [x, y] = straight(m, [o.x, o.y], grid) ? [0, 0] : downhill(m.field, m.x, m.y, grid);
@@ -432,12 +440,14 @@ function apart(m, dt, grid) { // hulls do not go through each other
     sendTo(s, x + k * 1.9, y + k * 1.9, chart.front[s.team], false); s.home = true; return true;
   };
   burst = b => { // bombs from the air
-    if (!atSea()) return hit(b);
+    if (!atSea() && !chart.beach) return hit(b);
+    if (chart.beach && (b.struck || !chart.wet(b.x, b.y))) { hit(b); for (const o of sea().forts) if (o.hp > 0 && POINTS[o.point].owner !== b.team && Math.hypot(o.x - b.x, o.y - b.y) < 2.4) hurtPost(o, (b.w.wreck || 0) * 1.4, b.team); return; }
+    if (!b.w.pierce) return hit(b);
     splash(b.x, b.y, 2); blasts.push({ x: b.x, y: b.y, age: 0, seed: Math.random() * 99 | 0, size: b.w.size * .8, high: .5 }); hear('blast', b.x, b.y);
     for (const m of ships()) { const d = gapToHull(m, b.x, b.y); if (m.team !== b.team && m.hp > 0 && d < 1.3) rip(m, b.x, b.y, b.w.pierce * (1 - d * .5), d > .2 ? .15 : 0, b.by || null); }
     for (const o of [...sea().rigs, ...sea().forts]) if (o.hp > 0 && Math.hypot(o.x - b.x, o.y - b.y) < 3) hurtPost(o, b.w.pierce, b.team);
   };
-  stepTerrain = dt => { ground(dt); if (atSea()) stepSea(dt); };
+  stepTerrain = dt => { ground(dt); if (chart.naval) stepSea(dt); };
   stepAirdrops = dt => { if (!atSea()) drops(dt); };
   stepBase = (p, dt) => { if (!atSea()) base(p, dt); }; // a harbour cannot be taken: shallow water and booms
   think = (t, dt) => atSea() ? thinkSea(t, dt) : plan(t, dt);
@@ -458,10 +468,11 @@ const diveHides = (s, team) => { // read by lookAround(): a submarine under wate
   return !!m && !!m.ship && diving(m) && battle.time - (s.loud ?? -99) > 2.5 && !men.some(o => o.ship && o.team === team && Math.hypot(o.x - m.x, o.y - m.y) < NAVY.sonar[o.squad.type] * (iceAt(m.x, m.y) ? ICE.hush : 1));
 };
 function whyNoShip(t, type) { // from whyNot() in match.js
-  if (type !== 'battleship') return '';
-  const wait = sea().late[t] - battle.time;
-  return squads.some(s => s.team === t && s.type === type && s.men.length) || queues[t].some(q => q.type === type) ? '전함은 한 척만 둘 수 있습니다' : wait > 0 ? `전함은 ${Math.ceil(wait)}초 뒤에 부를 수 있습니다` : '';
+  if (type !== 'battleship' && type !== 'flattop') return '';
+  const wait = bigLate(type)[t] - battle.time, name = UNITS[type].name;
+  return squads.some(s => s.team === t && s.type === type && s.men.length) || queues[t].some(q => q.type === type) ? `${josa(name, '은', '는')} 한 척만 둘 수 있습니다` : wait > 0 ? `${josa(name, '은', '는')} ${Math.ceil(wait)}초 뒤에 부를 수 있습니다` : '';
 }
+const bigLate = type => type === 'battleship' ? sea().late : sea().decks ||= [NAVY.decks, NAVY.decks]; // when each side may have its next one
 
 /* ---------- the sea itself, once a step ---------- */
 function stepSea(dt) {
@@ -471,7 +482,7 @@ function stepSea(dt) {
   stepTorpedoes(dt); stepSeaMines(dt); stepForts2(dt);
   for (const p of w.splashes) p.age += dt;
   w.splashes = w.splashes.filter(p => p.age < 1.5);
-  for (const k of w.sinking) { const q = (battle.time - k.at) / k.long; k.v *= 1 - .7 * dt; const x = k.x + Math.cos(k.yaw) * k.v * dt, y = k.y + Math.sin(k.yaw) * k.v * dt; if (!navAt(x, y)) { k.x = x; k.y = y; } if (q > .2 + k.puffs * .19 && k.puffs < 4) { k.puffs++; hear('hull', k.x, k.y, { loud: .5 }); if (k.how !== 'roll' && Math.random() < .5) blasts.push({ x: k.x + (Math.random() - .5) * 2, y: k.y + (Math.random() - .5) * 2, age: 0, seed: k.puffs * 9, size: .8, high: .4 }); } }
+  for (const k of w.sinking) { const q = (battle.time - k.at) / k.long; k.v *= 1 - .7 * dt; const x = k.x + Math.cos(k.yaw) * k.v * dt, y = k.y + Math.sin(k.yaw) * k.v * dt; if (!solid(x, y)) { k.x = x; k.y = y; } if (q > .2 + k.puffs * .19 && k.puffs < 4) { k.puffs++; hear('hull', k.x, k.y, { loud: .5 }); if (k.how !== 'roll' && Math.random() < .5) blasts.push({ x: k.x + (Math.random() - .5) * 2, y: k.y + (Math.random() - .5) * 2, age: 0, seed: k.puffs * 9, size: .8, high: .4 }); } }
   w.sinking = w.sinking.filter(k => battle.time - k.at < k.long + (wreckStays(k) ? 60 : 3));
   w.slicks = w.slicks.filter(g => battle.time - g.at < g.lasts);
   for (const g of w.slicks) if (!g.rig) { g.x += .05 * dt; g.y -= .03 * dt; if (!g.fire && w.slicks.some(o => o.fire && o !== g && Math.hypot(o.x - g.x, o.y - g.y) < (o.r + g.r) * .7)) g.fire = true; } // fire runs from one to the next
@@ -506,22 +517,25 @@ function stepForts2(dt) { // the guns on the shore fire for whoever holds the po
 }
 
 /* ---------- the computer ---------- */
-const FLEET = ['destroyer', 'boat', 'cruiser', 'sub', 'destroyer', 'battleship', 'cruiser', 'boat', 'destroyer', 'cruiser'];
-const QUICK = { boat: .85, sub: .3, destroyer: .75, cruiser: .5, battleship: .4 }; // how often each gets out of the way of a torpedo
-const worthOf = s => ({ boat: 1, sub: 1.5, destroyer: 2.2, cruiser: 4.6, battleship: 9 })[s.type] * (.35 + .65 * (s.ghost ? s.men[0].hp / hullOf(s.type, s.team).hp : healthOf(s)));
+const FLEET = ['destroyer', 'boat', 'cruiser', 'sub', 'destroyer', 'battleship', 'cruiser', 'boat', 'flattop', 'destroyer', 'cruiser'];
+const QUICK = { boat: .85, sub: .3, destroyer: .75, cruiser: .5, battleship: .4, flattop: .35, lander: .5 }; // how often each gets out of the way of a torpedo
+const worthOf = s => (({ boat: 1, sub: 1.5, destroyer: 2.2, cruiser: 4.6, battleship: 9, flattop: 5, lander: .6 })[s.type] ?? .7) * (.35 + .65 * (!isShip(s) ? 1 : s.ghost ? s.men[0].hp / hullOf(s.type, s.team).hp : healthOf(s)));
 function thinkSea(t, dt) {
-  const own = squads.filter(s => s.team === t && s.men.length), foes = knownFoes(t);
+  const own = squads.filter(s => s.team === t && s.men.length && (!chart.beach || isShip(s) && s.type !== 'lander')), foes = knownFoes(t);
   dodgeTorpedoes(t, own, dt);
   if (!battle.lesson) { robotStrike(t, own, foes, dt); robotSeaPlane(t, own, foes, dt); }
-  if (!queues[t].length && (tick[t] += dt) > .7) {
+  if (!chart.beach && !queues[t].length && (tick[t] += dt) > .7) {
     tick[t] = 0;
     const have = {}; for (const s of own) have[s.type] = (have[s.type] || 0) + 1;
     const w = sea(), gone = (w.gone ||= [{}, {}])[t]; for (const b in SHIPS) { if ((have[b] || 0) < (w.had?.[t][b] || 0)) gone[b] = battle.time; } // what was lost a moment ago is not sent straight after it
     (w.had ||= [{}, {}])[t] = { ...have };
-    let want = FLEET.find(b => (have[b] = (have[b] || 0) - 1) < 0 && !(b === 'battleship' && whyNoShip(t, b)) && !(b === 'boat' && battle.time - (gone.boat ?? -99) < 50));
+    let want = FLEET.find(b => (have[b] = (have[b] || 0) - 1) < 0 && !whyNoShip(t, b) && !(b === 'boat' && battle.time - (gone.boat ?? -99) < 50));
     if (foes.some(o => o.type === 'sub') && !own.some(s => s.type === 'destroyer')) want = 'destroyer';
-    if (stock[t].fuel > 45 && own.length > 2 && own.some(s => s.type === 'cruiser') && !whyNoShip(t, 'battleship')) want = 'battleship'; // saves up for her
-    const cost = want && termsOf(t, want), wait = want === 'battleship' ? 95 : 25;
+    if (stock[t].fuel > 45 && own.length > 2 && own.some(s => s.type === 'cruiser')) { // saves up for a big one, now this kind and now that
+      const big = (w.big ||= [0, 1].map(() => Math.random() < .5 ? 'battleship' : 'flattop'))[t], other = big === 'flattop' ? 'battleship' : 'flattop';
+      if (!whyNoShip(t, big)) want = big; else if (!whyNoShip(t, other)) { want = other; w.big[t] = other; }
+    }
+    const cost = want && termsOf(t, want), wait = want === 'battleship' || want === 'flattop' ? 95 : 25;
     if (want && stock[t].fuel < cost.fuel - wait) want = !own.length || stock[t].manpower > 420 && own.length < 5 ? stock[t].fuel > 14 && !own.some(s => s.type === 'destroyer') ? 'destroyer' : battle.time - (gone.boat ?? -99) > 40 ? 'boat' : null : null; // does not sit on its hands for lack of fuel
     if (want) buy(t, want);
   }
@@ -531,15 +545,17 @@ function thinkSea(t, dt) {
     const m = s.men[0], frac = healthOf(s), wet = waterIn(m);
     if (s.home) { if (atBase(s) && frac > .92 && wet < .05 && m.sea.guns.every(g => g.out <= 0)) s.home = false; else { if (s.state === 'hold' && !atBase(s)) orderRetreat(s); continue; } }
     if (!atBase(s) && (frac < (s.type === 'boat' ? .4 : .33) || wet > .33)) { orderRetreat(s); continue; }
-    if (atBase(s) && s.state === 'hold' && !s.target && battle.time > 40) { // nobody sails alone against a fleet
+    if (atBase(s) && s.state === 'hold' && !s.target && battle.time > 40 && !chart.beach) { // nobody sails alone against a fleet
       const here = own.filter(o => atBase(o) && !o.home), force = here.reduce((a, o) => a + worthOf(o), 0), out = own.filter(o => !atBase(o)).reduce((a, o) => a + worthOf(o), 0), foe = foes.reduce((a, o) => a + worthOf(o), 0);
       if (force + out < foe * .8 && here.length < 4 && (s.waited = (s.waited || 0) + 1) < 28) continue;
     }
     s.waited = 0;
+    if (robotDeck(s, own, foes)) continue; // flattop.js
+    if (chart.beach && robotEscort(s, foes)) continue; // landing.js
     const reach = armsOf(s).range + (s.type === 'boat' ? 6 : 4), near = foes.filter(o => Math.hypot(o.x - s.x, o.y - s.y) < reach), seenNow = near.filter(o => !o.ghost && spotted(o, t));
     const ours = own.filter(o => !o.home && Math.hypot(o.x - s.x, o.y - s.y) < 16).reduce((a, o) => a + worthOf(o), 0), theirs = near.reduce((a, o) => a + worthOf(o), 0);
     if (theirs > ours * 1.9 && s.hitAgo < 4 && !atBase(s) && nearPoint(s, BASES[t][0] === undefined ? s : { x: BASES[t][0], y: BASES[t][1] }, 60) && Math.random() < .35) { orderRetreat(s); s.home = Math.random() < .6; continue; }
-    const suits = o => (s.type === 'sub' ? { sub: -9, boat: -6, destroyer: -2, cruiser: 4, battleship: 7 } : s.type === 'boat' ? { sub: 1, boat: 1, destroyer: m.sea.load <= 0 ? 0 : -9, cruiser: m.sea.load <= 0 ? 4 : -9, battleship: m.sea.load <= 0 ? 5 : -9 } : s.type === 'destroyer' ? { sub: 6, boat: 3, destroyer: 2, cruiser: 0, battleship: -1 } : { sub: -20, boat: 0, destroyer: 2, cruiser: 3, battleship: s.type === 'battleship' ? 4 : 1 })[o.type];
+    const suits = o => (s.type === 'sub' ? { sub: -9, boat: -6, destroyer: -2, cruiser: 4, battleship: 7, flattop: 8, lander: 0 } : s.type === 'boat' ? { sub: 1, boat: 1, destroyer: m.sea.load <= 0 ? 0 : -9, cruiser: m.sea.load <= 0 ? 4 : -9, battleship: m.sea.load <= 0 ? 5 : -9, flattop: m.sea.load <= 0 ? 7 : 1, lander: 4 } : s.type === 'destroyer' ? { sub: 6, boat: 3, destroyer: 2, cruiser: 0, battleship: -1, flattop: 4, lander: 5 } : { sub: -20, boat: 0, destroyer: 2, cruiser: 3, battleship: s.type === 'battleship' ? 4 : 1, flattop: 4, lander: 2 })[o.type] ?? -4;
     if (seenNow.length && (ours > theirs * .55 || m.sea.load <= 0 && SHIPS[s.type].tubes)) {
       const prey = seenNow.map(o => [o, suits(o) - Math.hypot(o.x - s.x, o.y - s.y) * .3 + (1 - o.men[0].hp / o.men[0].max) * 4 + (o === s.target ? 2 : 0)]).filter(q => q[1] > (s.type === 'boat' ? -5 : -12) && (canReach(m, q[0].x, q[0].y) || Math.hypot(q[0].x - s.x, q[0].y - s.y) < armsOf(s).range * .9)).sort((a, b) => b[1] - a[1])[0];
       if (prey) { if (s.target !== prey[0]) { m.moving = false; m.field = null; s.state = 'hold'; orderAttack(s, prey[0]); } continue; }

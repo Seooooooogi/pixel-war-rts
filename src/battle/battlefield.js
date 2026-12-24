@@ -40,7 +40,7 @@ const openNav = new Uint8Array(NAV * NAV), dug = new Uint8Array(NAV * NAV); // d
 function openGround() {
   for (let j = 0; j < NAV; j++) for (let i = 0; i < NAV; i++) {
     const x = NAV0 + (i + .5) * CELL, y = NAV0 + (j + .5) * CELL;
-    openNav[j * NAV + i] = edgeOf(x, y) > .95 || (chart.naval ? chart.dry(x, y) : chart.wet(x, y)) || (chart.shut && chart.shut(x, y)) ? 1 : 0; // chart: the map in play, see maps.js; ships need water
+    openNav[j * NAV + i] = edgeOf(x, y) > .95 || (chart.naval && !chart.beach ? chart.dry(x, y) : chart.wet(x, y)) || (chart.shut && chart.shut(x, y)) ? 1 : 0; // chart: the map in play, see maps.js; ships need water
     dug[j * NAV + i] = chart.dug ? chart.dug(x, y) : chart.ford && chart.ford(x, y) ? 3 : 0; // 3: wading
   }
 }

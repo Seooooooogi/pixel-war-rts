@@ -31,7 +31,7 @@ function whyNotBunker(w, cells) { // beyond what holds for every work: from whyN
   return bunkerStopsTanks(cells) ? '전차 길이 완전히 막힙니다' : '';
 }
 function bunkerStopsTanks(cells) {
-  const grid = tankNav.slice(), goals = POINTS.map(p => [p.x, p.y]), reach = g => { const start = freeNear(...BASES[0], g), got = reachable(...start, g); return goals.map(p => !!got[cellAt(...freeNear(...p, g))]); };
+  const grid = tankNav.slice(), goals = POINTS.map(p => [p.x, p.y]), reach = g => { const start = freeNear(...BASES[chart.beach ? 1 : 0], g), got = reachable(...start, g); return goals.map(p => !!got[cellAt(...freeNear(...p, g))]); };
   const was = reach(tankNav);
   for (const c of cells) for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y <= 5) grid[c + y * NAV + x] = 1;
   return reach(grid).some((ok, k) => was[k] && !ok);

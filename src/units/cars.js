@@ -123,6 +123,7 @@ function bulletBite(w, o, from) { // how much of a bullet's damage reaches a man
   if (!o.vehicle) return 1;
   o.squad.hitAgo = 0; o.squad.from = angleTo(o, from);
   if (Math.random() < .3) hear('clang', o.x, o.y, { loud: .3 });
+  if (o.ship) return LANDING.bite[o.squad.type] || 0;
   return w.bite || (CARS[o.squad.type]?.thin || 0) * (w.kind === 'mg' ? CAR_RULES.heavy : 1);
 }
 

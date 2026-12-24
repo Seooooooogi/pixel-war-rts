@@ -72,7 +72,7 @@ function gapToRow(w, x, y) { // distance from a spot to the row
 }
 function shutsOff(cells) { // sandbags stop men on foot: every flag and headquarters must still be within reach
   for (const c of cells) nav[c] += 100;
-  const goals = POINTS.map(p => freeNear(p.x, p.y)), got = reachable(...goals[0]), shut = goals.some(g => !got[cellAt(...g)]);
+  const goals = POINTS.filter(landPoint).map(p => freeNear(p.x, p.y)), got = reachable(...goals[0]), shut = goals.some(g => !got[cellAt(...g)]);
   for (const c of cells) nav[c] -= 100;
   return shut;
 }

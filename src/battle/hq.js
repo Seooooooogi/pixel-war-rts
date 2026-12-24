@@ -10,7 +10,7 @@ const HQ = {
 };
 const homeOf = t => POINTS[t ? 10 : 0];
 const hqRing = p => p.kind === 'base' ? HQ.radius : MATCH.radius;
-const standsAt = (s, p) => s.men.length > 0 && s.state !== 'retreat' && (!armored(s) || s.type in SHIPS && s.men[0].hp > 0) && !s.riding && (roomsAt(s, p) || (!s.inside && s.men.some(m => Math.hypot(m.x - p.x, m.y - p.y) < hqRing(p) && sameRoom(m, p))));
+const standsAt = (s, p) => s.men.length > 0 && s.state !== 'retreat' && (!armored(s) || s.type in SHIPS && s.men[0].hp > 0 && (!chart.beach || chart.wet(p.x, p.y))) && !s.riding && (roomsAt(s, p) || (!s.inside && s.men.some(m => Math.hypot(m.x - p.x, m.y - p.y) < hqRing(p) && sameRoom(m, p))));
 const invaded = t => homeOf(t).raid > 0;    // enemies stand in the ring: nobody is healed or replaced there
 const secondsLeft = p => Math.ceil(p.hold * HQ.capture / (p.raid > 1 ? 1.4 : 1));
 
