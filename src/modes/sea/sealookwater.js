@@ -69,7 +69,7 @@ function drawSea(left, top) { // before the ships
   }
   for (const m of men) if (m.ship && shown(m.squad)) drawWake(m, left, top);
   for (const t of w.torpedoes) if (t.team === me || allSeen() || shownAt(t.x, t.y)) {
-    const c = Math.cos(t.yaw), s = Math.sin(t.yaw), gone = (NAVY.torpedo.range / NAVY.torpedo.speed - t.left) * NAVY.torpedo.speed;
+    const c = Math.cos(t.yaw), s = Math.sin(t.yaw), T = fishOf(t.team), gone = T.range - t.left * T.speed;
     for (let k = 0; k < 44; k++) { const r = k * .12; if (r > gone) break; if (hash(k, (t.x + t.y) * 6 | 0) < k / 50) continue; const p = project(t.x - c * r + (hash(k, 3) - .5) * .02 * k, t.y - s * r + (hash(k, 4) - .5) * .02 * k, 0), X = p.sx - left | 0, Y = p.sy - top | 0; flatWater(X, Y, FOAM[k < 12 ? 0 : k < 28 ? 1 : 2]); if (k < 20) flatWater(X + 1, Y, FOAM[1]); }
     for (let k = 0; k < 7; k++) { const p = project(t.x + c * k * .08, t.y + s * k * .08, 0); dot(p.sx - left, p.sy - top, p.d + .4, k > 5 ? RED : INK); dot(p.sx - left, p.sy - top - 1, p.d + .4, INK); }
   }
@@ -169,7 +169,7 @@ function drawFogBank(c, left, top) { // from drawSmoke() in support.js; the sea 
 function drawShipSigns(s, left, top) { // the outline of a chosen ship, how far she shoots, and where she is going
   const m = s.men[0], h = SHIPS[s.type], c = Math.cos(m.yaw), n = Math.sin(m.yaw), a0 = h.long / 2 + .5, b0 = h.wide / 2 + .5;
   for (let a = 0; a < 6.283; a += .5 / (h.long + 4)) { const f = Math.cos(a) * a0, b = Math.sin(a) * b0; groundDot(m.x + c * f - n * b, m.y + n * f + c * b, WHITE, left, top); }
-  if (picked.size === 1) for (let a = 0, r = s.type === 'flattop' ? WINGS.reach : h.guns.length ? armsOf(s).range : NAVY.torpedo.range; a < 6.283; a += .04) { const x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (edgeOf(x, y) < .97) groundDot(x, y, YELLOW, left, top); }
+  if (picked.size === 1) for (let a = 0, r = s.type === 'flattop' ? WINGS.reach : h.guns.length ? armsOf(s).range : fishOf(s.team).range; a < 6.283; a += .04) { const x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (edgeOf(x, y) < .97) groundDot(x, y, YELLOW, left, top); }
   if (m.moving && m.goal) marker(m.goal[0], m.goal[1], WHITE, left, top);
 }
 const HULL_BADGE = { boat: [3, 7, [[5, 2]]], sub: [2, 9, [[6, 2]]], destroyer: [2, 9, [[4, 1], [8, 1]]], cruiser: [1, 11, [[3, 2], [6, 3], [9, 2]]], battleship: [1, 11, [[3, 3], [5, 5], [6, 5], [9, 3]]], flattop: [0, 13, [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 4], [8, 4], [9, 1], [10, 1], [11, 1], [12, 1]]], lander: [3, 7, [[3, 3], [9, 2]]] };

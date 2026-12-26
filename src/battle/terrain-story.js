@@ -6,6 +6,7 @@
 //   reset()              a new battle begins, or a saved one has been put back: put right whatever is not in `battle`
 //   step(dt)             once a step; what belongs to the match is plain data in battle.<name>, then it is saved with it
 //   cells()              at the end of mapCells(): change nav (men), hard (tanks) and cover. To have it called, use relayGround()
+//   ways(reef, grow)     at sea, when the ways of ships have been laid (sea.js): change deepSea or smallSea. reef: the cells that are dry, grow(from, to, r): the same, r cells wider
 //   burst(b)             a shell or grenade came down at b.x, b.y, of b.team, with the weapon b.w
 //   broke(t, stage)      a thing (cover, tree, prop) was broken
 //   pull(t, p)           how much more the computer of side t wants flag p

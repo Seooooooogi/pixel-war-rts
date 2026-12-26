@@ -54,8 +54,78 @@ for (const type in SHIPS) { // what the rest of the game asks about a unit's arm
   const h = SHIPS[type], g = h.guns.map(g => DECK_GUNS[g[3]]).sort((a, b) => b.range - a.range)[0];
   WEAPONS[type] = { kind: type, range: g ? g.range : NAVY.torpedo.range * .8, every: g ? g.every : [h.reload, h.reload], damage: 1, fear: 0 };
 }
-const LINES = { boat: '빠르고 물에 얕게 잠겨 기뢰와 암초를 그냥 지나갑니다. 가까이 붙어 어뢰를 쏩니다', sub: '물속에 숨어 다가가 어뢰를 쏩니다. 구축함이 가까이 오면 들킵니다', destroyer: '두루 쓸모 있는 배입니다. 잠수함을 잡고 기뢰를 치우며 옆으로 어뢰를 쏩니다', cruiser: '멀리서 두 발씩 쏘는 포탑이 셋입니다. 옆으로 서야 모두 쏠 수 있습니다', battleship: '가장 멀리서 세 발씩 쏘고 가장 튼튼합니다. 느리고 어뢰에 약합니다', flattop: '함재기 네 대가 보이는 적을 알아서 공격합니다. 뒤에 두고 지키세요. 기울거나 불타면 띄우지 못합니다' };
-for (const side in FACTIONS) for (const type in LINES) FACTIONS[side].units[type] = { ...(side === 'axis' && type === 'sub' ? { unit: { name: 'U보트' } } : side === 'axis' && type === 'boat' ? { unit: { name: 'S보트' } } : side === 'soviet' && type === 'boat' ? { unit: { name: '쾌속 어뢰정' } } : side === 'japan' && type === 'sub' ? { unit: { name: '대형 잠수함' } } : {}), line: LINES[type] };
+const LINES = { boat: '빠르고 물에 얕게 잠겨 기뢰와 암초를 그냥 지나갑니다. 가까이 붙어 어뢰를 쏩니다', sub: '물속에 숨어 다가가 어뢰를 쏩니다. 구축함이 가까이 오면 들킵니다', destroyer: '두루 쓸모 있는 배입니다. 잠수함을 잡고 기뢰를 치우며 옆으로 어뢰를 쏩니다', cruiser: '멀리서 두 발씩 쏘는 포탑이 셋입니다. 옆으로 서야 모두 쏠 수 있습니다', battleship: '가장 멀리서 세 발씩 쏘고 가장 튼튼합니다. 느리고 어뢰에 약합니다', flattop: '함재기가 보이는 적을 알아서 공격합니다. 뒤에 두고 지키세요. 기울거나 불타면 띄우지 못합니다' };
+
+/* ---------- what sets the ships of each army apart ---------- */
+// ships: by type. unit: in place of the same words in UNITS (extra: manpower on top), hull: of those in SHIPS (never long, wide, guns or deep: the pictures and the ways are shared),
+//        more: the difference in a few words, for the player
+// light, medium, heavy: in place of the same words in DECK_GUNS. torpedo: of those in NAVY.torpedo. wings: of those in WINGS (flattop.js)
+// care: times the pumps (pump), how fast a fire goes out (quench), the guns against planes (flak), how far her destroyers hear a submarine (ears) and how far her own submarines are heard (noise)
+// boats, subs ...: what the computer builds first is in order. The armies are meant to differ and still win about equally often: measure with rts/balance-tool/sim.js after every change
+const FLEETS = {
+  allies: {
+    line: '싸고 잘 버팁니다. 대공포와 잠수함 탐지가 강하고 물과 불을 빨리 잡지만, 어뢰가 약하고 포의 사거리가 짧습니다',
+    light: { every: [2.6, 3.4] }, medium: { every: [4.5, 5.4], range: 20.5 }, heavy: { range: 27, every: [8.6, 10] }, torpedo: { damage: 235, leak: .56 }, wings: { rearm: 11, build: 20 },
+    care: { pump: 1.3, quench: 1.6, flak: 1.35, ears: 1.25 },
+    ships: {
+      destroyer: { unit: { name: '호위 구축함', extra: -10 }, more: '잠수함을 멀리서 찾아내고 대공포가 강합니다' },
+      cruiser: { more: '포를 자주 쏘지만 사거리가 조금 짧습니다' },
+      battleship: { more: '물과 불을 빨리 잡아 오래 버팁니다' },
+      flattop: { more: '돌아온 함재기를 빨리 다시 띄웁니다' },
+      boat: { more: '어뢰의 위력이 조금 약합니다' },
+      sub: { more: '어뢰의 위력이 조금 약합니다' },
+    },
+  },
+  axis: {
+    line: '멀리서 정확하게 쏘고 장갑이 두껍습니다. 잠수함이 잘 들키지 않지만, 큰 배가 비싸고 함재기가 세 대뿐입니다',
+    light: { range: 15 }, medium: { range: 22, loose: 1.65 }, heavy: { range: 29.5, loose: 1.9 }, wings: { most: 3 },
+    care: { noise: .75 },
+    ships: {
+      boat: { unit: { name: 'S보트' }, hull: { speed: 4.8 }, more: '가장 빠릅니다' },
+      sub: { unit: { name: 'U보트' }, hull: { reload: 21 }, more: '소리가 작아 잘 들키지 않고 어뢰를 빨리 장전합니다' },
+      destroyer: { hull: { hp: 610 }, more: '조금 더 튼튼하고 포가 멀리 나갑니다' },
+      cruiser: { unit: { extra: 10 }, hull: { hard: [.44, .92, .96] }, more: '조금 비싸지만 장갑이 두껍고 멀리서 정확하게 쏩니다' },
+      battleship: { unit: { name: '중장갑 전함', extra: 40, fuel: 150 }, hull: { hp: 2800, speed: 1.65, hard: [.18, .52, .94] }, more: '장갑이 가장 두껍고 멀리 쏩니다. 비싸고 느립니다' },
+      flattop: { unit: { name: '경항공모함', extra: -60, fuel: 95 }, more: '값이 싸지만 함재기가 세 대뿐입니다' },
+    },
+  },
+  soviet: {
+    line: '어뢰정과 잠수함이 싸고 빨리 나옵니다. 순양함도 빠르지만, 포탄이 넓게 흩어지고 큰 배의 선체가 약합니다',
+    light: { damage: 16 }, medium: { every: [4.5, 5.5], loose: 2 }, heavy: { damage: 86, loose: 2.4 }, wings: { rearm: 15 },
+    care: {},
+    ships: {
+      boat: { unit: { name: '쾌속 어뢰정', extra: -15, time: 9 }, hull: { hp: 185, reload: 20 }, more: '싸고 튼튼하며 빨리 나옵니다' },
+      sub: { unit: { extra: -20, time: 17 }, more: '값이 싸고 빨리 나옵니다' },
+      destroyer: { more: '포탄 한 발이 조금 더 강합니다' },
+      cruiser: { unit: { name: '쾌속 순양함' }, hull: { speed: 2.75, hp: 1090 }, more: '빠르고 자주 쏘지만 포탄이 흩어지고 선체가 약합니다' },
+      battleship: { unit: { extra: -40, fuel: 125 }, hull: { hp: 2400 }, more: '값이 싸고 한 발이 강하지만 덜 튼튼합니다' },
+      flattop: { unit: { extra: -20 }, more: '값이 조금 싸지만 함재기를 다시 띄우는 데 오래 걸립니다' },
+    },
+  },
+  japan: {
+    line: '어뢰가 가장 멀리 가고 가장 강합니다. 항공모함에 함재기가 다섯 대 실리지만, 불이 잘 꺼지지 않고 대공포가 약합니다',
+    medium: { damage: 36, every: [5.1, 6.1] }, heavy: { damage: 92, every: [9.8, 11.4] }, torpedo: { range: 21, speed: 5.9, damage: 285 }, wings: { most: 5, build: 30, hp: 34 },
+    care: { quench: .65, flak: .75, pump: .85 },
+    ships: {
+      boat: { more: '어뢰가 멀리 가지만 불에 약합니다' },
+      sub: { unit: { name: '대형 잠수함', extra: 15 }, hull: { hp: 215, speed: 2.6, reload: 26 }, more: '크고 빠르지만 조금 비싸고 장전이 느립니다' },
+      destroyer: { unit: { name: '뇌격 구축함', extra: 10 }, hull: { tubes: 4, reload: 40 }, more: '어뢰 네 발을 한꺼번에 멀리 쏩니다' },
+      cruiser: { more: '한 발이 강하지만 천천히 쏩니다' },
+      battleship: { unit: { extra: 20 }, more: '포탄 한 발이 가장 강하지만 천천히 쏩니다' },
+      flattop: { unit: { extra: 20 }, more: '함재기가 다섯 대입니다. 잃으면 채우는 데 오래 걸립니다' },
+    },
+  },
+};
+for (const side in FACTIONS) for (const type in LINES) {
+  const own = FLEETS[side]?.ships[type] || {}, best = SHIPS[type].guns.map(g => g[3]).sort((a, b) => DECK_GUNS[b].range - DECK_GUNS[a].range)[0], gun = best && { ...DECK_GUNS[best], ...FLEETS[side]?.[best] };
+  FACTIONS[side].units[type] = { ...(own.unit && { unit: own.unit }), ...(own.hull && { hull: own.hull }), arms: gun ? { range: gun.range, every: gun.every } : { range: (FLEETS[side]?.torpedo?.range || NAVY.torpedo.range) * .8 }, line: own.more ? `${LINES[type]}. ${FACTIONS[side].name}: ${own.more}` : LINES[type] };
+}
+const fleetMix = {};
+function fleetPart(t, part, base) { // the whole table with what this side has in place of it, made once
+  const side = sideOf(t), kept = fleetMix[side] ||= {};
+  return kept[part] ||= { ...base, ...FLEETS[side]?.[part] };
+}
+const fishOf = t => fleetPart(t, 'torpedo', NAVY.torpedo), careOf = t => fleetPart(t, 'care', CARE), CARE = { pump: 1, quench: 1, flak: 1, ears: 1, noise: 1 };
 
 const atSea = () => !!chart.naval && !plainLand; // plainLand: landing.js
 const isShip = s => s.type in SHIPS;
@@ -63,7 +133,7 @@ const diving = m => m.squad.type === 'sub' && !nearPoint(m, homeOf(m.team), 7); 
 const waterIn = m => m.sea.water.reduce((a, b) => a + b, 0) / 4;
 const listOf = m => { const w = m.sea.water; return (w[1] + w[3] - w[0] - w[2]) * .62; };  // over to starboard, in radians
 const trimOf = m => { const w = m.sea.water; return (w[0] + w[1] - w[2] - w[3]) * .2; };   // down by the bow
-const gunOf = g => DECK_GUNS[g[3]];
+const gunOf = (g, t) => fleetPart(t, g[3], DECK_GUNS[g[3]]);
 
 /* ---------- where ships can go ---------- */
 const coast = new Uint8Array(NAV * NAV), solid = (x, y) => (chart.beach ? coast : nav)[cellAt(x, y)] > 0; // what a ship, a torpedo or a shell on the water runs into. coast: on a map with a beach, where nav is the way for men, see landing.js
@@ -79,6 +149,7 @@ const seaGrid = type => SHIPS[type].deep ? deepSea : type === 'sub' ? underSea :
     const shallow = reef.slice();
     for (let c = 0; c < NAV * NAV; c++) if (!shallow[c] && chart.shoal(NAV0 + (c % NAV + .5) * CELL, NAV0 + ((c / NAV | 0) + .5) * CELL)) shallow[c] = 1;
     grow(reef, underSea, 2); smallSea.set(underSea); grow(shallow, deepSea, 3); layIce();
+    for (const g of groundRules()) g.ways?.(reef, grow);
   };
 }
 
@@ -89,12 +160,12 @@ function sea() { // belongs to the battle, like battle.air
     mines: chart.mines.map(([x, y], k) => ({ x, y, x0: x, y0: y, turn: k * 1.7, k })),
     rigs: chart.rigs.map(p => ({ ...p, rig: true, hp: NAVY.rig.hp, back: 0 })),
     forts: chart.forts.map(p => ({ ...p, fort: true, hp: NAVY.fort.hp, down: 0, yaw: Math.atan2(-p.y, -p.x), shot: 3, target: null, kick: 0 })) };
-  s.banks = (chart.clear ? [] : [[-13, 2, 1], [13, -2, -1]]).map(([x, y, way]) => ({ x, y, way }));
+  s.banks = (chart.clear ? [] : chart.banks || [[-13, 2, 1], [13, -2, -1]]).map(([x, y, way]) => ({ x, y, way }));
   for (const b of s.banks) for (let k = 0; k < 4; k++) support().clouds.push({ sea: true, bank: s.banks.indexOf(b), k, x: b.x, y: b.y, r: NAVY.fogbank.radius * (k ? .72 : 1), at: 0, seed: 11 + k * 5 });
   return s;
 }
 function fitOut(m) { // a new ship
-  const h = SHIPS[m.squad.type];
+  const h = hullOf(m.squad.type, m.team);
   m.ship = true;
   m.sea = { v: 0, guns: h.guns.map(g => ({ yaw: g[1] ? Math.PI : 0, shot: 1 + Math.random() * 1.5, out: 0, kick: 0 })), load: h.tubes ? 4 : 0, leak: [0, 0, 0, 0], water: [0, 0, 0, 0], fire: 0, engine: 0, rudder: 0, jam: 1, holes: [], zero: 0, on: -1, side: Math.random() < .5 ? 1 : -1, flip: 0, evade: null, sweep: 0 }; // yaw of a turret: from the bow
 }
@@ -134,10 +205,10 @@ function rip(m, x, y, damage, under, by) { // under: 0 a shell on deck, otherwis
   h.guns.forEach((g, k) => { // a turret close to the hit falls silent for a while
     if (Math.abs(g[0] - along * h.long) > .9 || q.guns[k].out > 0 || Math.random() > chance * 1.1) return;
     q.guns[k].out = 22 + Math.random() * 16;
-    if (told && gunOf(g).size) tell(`${m.squad.name}: 포탑 하나가 멈췄습니다`);
+    if (told && gunOf(g, m.team).size) tell(`${m.squad.name}: 포탑 하나가 멈췄습니다`);
   });
   if (Math.random() < chance * .75) { if (told && q.fire <= 0) tell(`${m.squad.name}: 불이 났습니다`); q.fire = Math.min(1, q.fire + .3 + heft); }
-  if (damage > 60 && !under && m.hp < full * .4 && h.guns.some(g => gunOf(g).size && Math.abs(g[0] - along * h.long) < .9) && Math.random() < .12) { q.boom = true; damage = m.hp * 2 + 1; } // into the magazine
+  if (damage > 60 && !under && m.hp < full * .4 && h.guns.some(g => gunOf(g, m.team).size && Math.abs(g[0] - along * h.long) < .9) && Math.random() < .12) { q.boom = true; damage = m.hp * 2 + 1; } // into the magazine
   q.last = under ? 'under' : along;
   wound(m, damage * (.85 + Math.random() * .3), by);
   if (m.hp <= 0) kill(m);

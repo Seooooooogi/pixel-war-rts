@@ -82,7 +82,7 @@ function dodgeTorpedoes(t, own, dt) { // turn along the track of whatever comes,
       p.seen.push(s.id);
       if (Math.random() > QUICK[s.type] * battle.aim[t]) continue;
       const with1 = turnBy(m.yaw, p.yaw), back = turnBy(m.yaw, p.yaw + Math.PI);
-      m.sea.evade = { yaw: m.yaw + (Math.abs(with1) < Math.abs(back) ? with1 : back), until: battle.time + Math.min(4, along / NAVY.torpedo.speed + .6) };
+      m.sea.evade = { yaw: m.yaw + (Math.abs(with1) < Math.abs(back) ? with1 : back), until: battle.time + Math.min(4, along / fishOf(p.team).speed + .6) };
     }
   }
 }

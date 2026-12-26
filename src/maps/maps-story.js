@@ -4050,3 +4050,242 @@ for (const [army, names] of Object.entries({ allies: ['사과 과수원', '밀�
     bases: [[-26.6, 26.6], [26.6, -26.6]], front: [-Math.PI / 4, Math.PI * .75], out: [5, 5], ring: 5.6, sight: 1.15, fuel: 2.4, income: 1.25, drain: .7, calls: ['torpedo', 'wing', 'air', 'smoke', 'scout'], song: 20, points: points(flags), rigs: RIGS, lamps: LAMPS, forts: GUNS_ASHORE,
     mines: both([[-3.6, 6.2], [-9.4, 3.2], [1.8, -9], [-15.8, -14.8], [-21.6, -11.8], [-13, 22.4]]) };
 }
+
+/* ---------- the atoll: a sea with a tide ---------- */
+//   the ring       a round reef with a lagoon inside. Low islets stand on it, coral lies between them, and two deep gates lead in, neither of them towards a harbour
+//   the tide       at high water every ship crosses the coral. At low water it falls dry in places: cruisers, battleships and carriers then have to use the gates, and one that is caught on it crawls and scrapes her bottom
+// The state of the tide follows from battle.time alone, so there is nothing to save. The overlay of dry coral is only painted, see draw().
+const isletKit = (() => { // what this sea and the next two are built with
+  const { offMap } = storyKit, { both, twin, bay } = seaKit;
+  const FLAGS = names => { const at = [[-26.6, 26.6], [-26.4, .6], [-11.4, 12.6], [-1.6, 26.4], [-19.4, -19.4], [0, 0]]; return (spots = at) => names.map(([name, kind], k) => { const [x, y] = k < 6 ? spots[k] : spots[10 - k].map(v => -v); return [name, kind, x + 0, y + 0]; }); };
+  const shoreWith = (isles, reefs, rate, seed) => { // below 1: land; up to about 1.7: shallow water
+    const list = [...isles.map(q => [...q, 1]), ...reefs.map(q => [...q, 0])];
+    return (x, y) => {
+      let near = 9; const rough = twin(x, y, rate, seed) * .5;
+      for (const [a, b, r, land] of list) { const d = Math.hypot(x - a, y - b) / r; near = Math.min(near, land ? d + rough : 1.05 + d * .8 + rough * .8); }
+      return Math.min(near, 1 + (44.2 - bay(x, y)) * .32);
+    };
+  };
+  const deepTone = (tones, x, y, ix, iy, v = 3) => toneOf(tones, clamp(.68 - Math.min(3, v - 1.7) * .1 + (noise(x * .22 + 9, y * .22) - .5) * .7 + (noise(x * .9, y * .5) - .5) * .25, 0, .99), ix, iy);
+  const common = { naval: true, bridge: () => false, streaks: () => ({ list: [] }), flow: () => [0, 0], craters: [], trees: [0, 1, 2], bases: [[-26.6, 26.6], [26.6, -26.6]], front: [-Math.PI / 4, Math.PI * .75], out: [5, 5], ring: 5.6, sight: 1.15, fuel: 2.4, income: 1.25, drain: .7, calls: ['torpedo', 'wing', 'air', 'smoke', 'scout'] };
+  return { offMap, both, twin, bay, FLAGS, shoreWith, deepTone, common };
+})();
+{
+  const { still, points } = storyKit, { lighthouse, emplacement, rig, harbour, buoy } = seaKit, { offMap, both, twin, bay, FLAGS, shoreWith, deepTone, common } = isletKit;
+  const TIDE = { first: 70, low: 60, high: 60, turns: 10, warn: 14, slow: .42, scrape: 7 }; // seconds until the first ebb, of low and of high water, and of the water going out or coming in; how early it is told; speed of a big ship caught on the coral, and what it costs her a second
+  const ALL = TIDE.low + TIDE.high + TIDE.turns * 2;
+  const tideAt = t => { const r = TIDE, q = t < r.first ? -1 : (t - r.first) % ALL; return q < 0 ? 1 : q < r.turns ? 1 - q / r.turns : q < r.turns + r.low ? 0 : q < r.turns * 2 + r.low ? (q - r.turns - r.low) / r.turns : 1; }; // 1 high, 0 low
+  const tideNow = t => { // is the coral dry, how many seconds until that changes, and how long it lasts in all
+    const r = TIDE, turn = r.first + r.turns / 2, dry = r.low + r.turns, q = (t - turn) % ALL;
+    return t < turn ? [false, turn - t, turn] : q < dry ? [true, dry - q, dry] : [false, ALL - q, ALL - dry];
+  };
+  const ebbAt = t => tideNow(t)[0];
+  const LAGOON = [[34, 116, 146], [44, 138, 160], [60, 160, 172], [88, 184, 184]], DEEP = [[18, 66, 112], [22, 80, 128], [30, 98, 144], [42, 118, 156]], SHELF = [[70, 178, 172], [98, 200, 184], [138, 218, 194], [180, 230, 204]];
+  const SHORE = [[206, 186, 144], [226, 208, 168], [240, 226, 190], [250, 240, 212]], GREEN = [[56, 104, 62], [78, 130, 66], [108, 154, 78], [142, 178, 94]];
+  const RING = 14.2, spot = (deg, r = RING) => { const a = deg / 180 * Math.PI; return [Math.cos(a) * r, Math.sin(a) * r]; };
+  const ISLETS = both([[...spot(103), 2.1], [...spot(135), 2.7], [...spot(167), 2.1]]), FLATS = both([[-26.8, 7.4, 2.3], [7.4, 29.2, 2.4]]);
+  const CORAL = both([[...spot(64), 2.2], [...spot(76), 2.4], [...spot(89), 2.4], [...spot(119), 2.4], [...spot(151), 2.4], [...spot(181), 2.4], [...spot(194), 2.4], [...spot(206), 2.2], [-23.6, -11.6, 2], [-11.6, -23.6, 2]]);
+  const RIGS = both([[-28.8, -6.2]]).map(([x, y], k) => ({ x, y, point: k ? 9 : 1 })), LAMPS = [{ x: 7.4, y: 29.2, point: 3 }, { x: -7.4, y: -29.2, point: 7 }], GUNS_ASHORE = [{ x: -26.8, y: 7.4, point: 2 }, { x: 26.8, y: -7.4, point: 8 }];
+  const shoreOf = shoreWith([...ISLETS, ...FLATS], CORAL, .6, 57), dry = (x, y) => shoreOf(x, y) < 1, shoal = (x, y) => shoreOf(x, y) < 1.7;
+  function ground(x, y, ix, iy, i) {
+    if (offMap(x, y, ix, iy)) return 0;
+    const v = shoreOf(x, y), fine = hash(ix, iy);
+    if (v < 1) {
+      const quay = bay(x, y) > 43; kinds[i] = v < .62 && !quay ? KIND_GRASS : KIND_BANK;
+      return v < .62 && !quay ? toneOf(GREEN, .2 + noise(x * 1.2, y * 1.2) * .6 + (fine - .5) * .3, ix, iy) : toneOf(SHORE, clamp(.3 + (1 - v) * 1.1 + noise(x * 2.4, y * 2.4) * .3 + (fine - .5) * .25, 0, .99), ix, iy);
+    }
+    kinds[i] = KIND_WATER;
+    if (v < 1.7) return toneOf(SHELF, clamp(1 - (v - 1) * 1.15 + (noise(x * 1.6, y * 1.6) - .5) * .6, 0, .99), ix, iy);
+    return Math.hypot(x, y) + twin(x, y, .3, 12) < RING ? deepTone(LAGOON, x, y, ix, iy, v) : deepTone(DEEP, x, y, ix, iy, v);
+  }
+  function palms(x0, y0, r, seed) {
+    still([x0 - r - 1.4, y0 - r - 1.4, x0 + r + 1.4, y0 + r + 1.4], 6, () => {
+      for (let k = 0; k < Math.round(r * 2.6); k++) {
+        const a = k * 2.399 + seed, d = Math.sqrt((k + .4) / (r * 2.6)) * r * .62, x = x0 + Math.cos(a) * d, y = y0 + Math.sin(a) * d, high = 2.5 + hash(k, seed) * 1.5, bx = x + (hash(k, seed + 1) - .5) * 1.3, by = y + (hash(k, seed + 2) - .5) * 1.3;
+        capsule([x, y, 0], [(x + bx) / 2, (y + by) / 2, high * .55], .15, .12, () => WOOD, 'solid'); capsule([(x + bx) / 2, (y + by) / 2, high * .55], [bx, by, high], .12, .1, () => WOOD, 'solid');
+        for (let n = 0; n < 7; n++) { const g = n * .9 + k, u = Math.cos(g), w = Math.sin(g); capsule([bx, by, high], [bx + u * .7, by + w * .7, high + .28], .13, .16, () => n % 2 ? LEAF_MID : [112, 160, 74], 'solid'); capsule([bx + u * .7, by + w * .7, high + .28], [bx + u * 1.25, by + w * 1.25, high - .25], .15, .05, () => n % 2 ? LEAF_DEEP : LEAF_MID, 'solid'); }
+        castShadow(bx, by, high, 1, .8); castShadow(x, y, high * .5, .2);
+      }
+      for (let a = 0; a < 6.283; a += .16) for (let d = 0; d < r * .8; d += .4) block(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, 2);
+    });
+  }
+  const flags = FLAGS([['아군 항구', 'base'], ['서쪽 유전', 'fuel'], ['서쪽 해안 포대', 'manpower'], ['남쪽 등대', 'manpower'], ['북쪽 물목', 'victory'], ['석호', 'victory'], ['남쪽 물목', 'victory'], ['북쪽 등대', 'manpower'], ['동쪽 해안 포대', 'manpower'], ['동쪽 유전', 'fuel'], ['적 항구', 'base']])([[-26.6, 26.6], [-25.4, -1.4], [-21, 9.4], [2, 25.6], [-18.6, -18.6], [0, 0]]);
+  function place() {
+    ISLETS.forEach(([x, y, r], k) => palms(x, y, r, 5 + (k >> 1) * 7));
+    for (const p of LAMPS) lighthouse(p.x, p.y);
+    for (const p of GUNS_ASHORE) emplacement(p.x, p.y);
+    RIGS.forEach((p, k) => rig(p.x, p.y, 40 + k * 7));
+    harbour(0); harbour(1);
+    for (const [, kind, x, y] of flags) if (kind !== 'base') buoy(x, y);
+  }
+
+  let above = null, wide = null, ebb = null, high1 = null, sand1 = null; // the ways of big ships at low and at high water, which of the two is in force; for the picture: how high the coral stands at each pixel (0: never dry), and its colour
+  const onCoral = (m, there) => m.ship && m.hp > 0 && SHIPS[m.squad.type].deep && (!there || shoal(m.x, m.y)); // there: 0 any big ship, 1 only one that is on it
+  const setWays = low => { ebb = low; if (above) deepSea.set(low ? above : wide); };
+  LANDLAW.atoll = {
+    rule: TIDE,
+    lay() { above = wide = high1 = sand1 = null; },
+    ways(reef, grow) { above = deepSea.slice(); wide ||= new Uint8Array(NAV * NAV); grow(reef, wide, 3); setWays(battle ? ebbAt(battle.time) : false); }, // from prepareNav() in sea.js, which has just laid the ways of low water
+    reset() { setWays(ebbAt(battle.time || 0)); },
+    step(dt) {
+      const [low, left] = tideNow(battle.time);
+      if (!low && left <= TIDE.warn && left + dt > TIDE.warn) tell('곧 썰물입니다. 큰 배는 산호초에서 나오세요');
+      if (low !== ebb) {
+        setWays(low); tell(low ? '썰물입니다. 큰 배는 산호초를 넘지 못합니다' : '밀물입니다. 모든 배가 산호초를 넘을 수 있습니다');
+        for (const m of men) if (onCoral(m, 0)) { m.field = null; if (m.moving && m.goal && deepSea[cellAt(...m.goal)]) m.goal = freeNear(...m.goal, deepSea); }
+      }
+      if (!low) return;
+      for (const m of men) if (onCoral(m, 1)) {
+        if (Math.abs(m.sea.v) > .15) { wound(m, TIDE.scrape * dt, null); m.squad.hitAgo = Math.min(m.squad.hitAgo, 1); if (m.hp <= 0) { m.sea.last = 'under'; kill(m); } }
+        else if (robots[m.team] && !m.moving) sendTo(m.squad, ...freeNear(m.x, m.y, deepSea), m.squad.face);
+      }
+    },
+    pace: m => ebb && onCoral(m, 1) ? TIDE.slow : 1,
+    draw(left, top) { // the coral that has fallen dry
+      const lev = tideAt(battle.time); if (lev >= 1) return;
+      if (!high1) paintCoral();
+      const rim = 12 + lev * 243, { shade } = map;
+      for (let y = 0; y < VH; y++) for (let x = 0, i = (y + top) * MAP_W + left, s = y * VW; x < VW; x++, i++, s++) { const h = high1[i]; if (h && h > rim && vz[s] === groundZ[i]) view[s] = h - rim < 9 ? FOAM_RIM : shade[i] ? DARK_SAND[sand1[i]] : SAND_TONE[sand1[i]]; }
+    },
+    late(left, top) { // under the middle flag: how long the water stays as it is
+      if (!battle.time) return;
+      const [dryNow, rest, whole] = tideNow(battle.time), p = project(0, 0, 0), x = Math.round(p.sx) - left - 15, y = Math.round(p.sy) - top + 9;
+      flat(x - 1, y - 1, 32, 5, INK); flat(x, y, Math.ceil(30 * rest / whole), 3, dryNow ? SAND_TONE[2] : SEA_TONE);
+    },
+  };
+  const SAND_TONE = [[164, 140, 112], [196, 170, 132], [222, 196, 152], [206, 128, 118]].map(c => rgb(...c)), DARK_SAND = [[104, 92, 88], [124, 110, 98], [142, 128, 110], [130, 86, 88]].map(c => rgb(...c)), FOAM_RIM = rgb(222, 240, 226), SEA_TONE = rgb(98, 200, 196);
+  function paintCoral() {
+    high1 = new Uint8Array(MAP_W * MAP_H); sand1 = new Uint8Array(MAP_W * MAP_H);
+    for (const [a, b, r] of [...ISLETS, ...CORAL]) { // only round the reefs
+      const g = project(a, b, 0), w = Math.ceil(r * 2.4 * S * 1.05), h = Math.ceil(r * 2.4 * S * SIN * 1.05), cx = Math.round(g.sx), cy = Math.round(g.sy);
+      for (let iy = Math.max(0, cy - h); iy < Math.min(MAP_H, cy + h); iy++) for (let ix = Math.max(0, cx - w); ix < Math.min(MAP_W, cx + w); ix++) {
+        const i = iy * MAP_W + ix; if (high1[i] || map.kinds[i] !== KIND_WATER) continue;
+        const p = unproject(ix + .5, iy + .5), v = shoreOf(p.x, p.y), rough = noise(p.x * 1.5, p.y * 1.5); if (v > 1.62) continue;
+        const up = (1.62 - v) / .62 * .62 + (noise(p.x * 1.1 + 7, p.y * 1.1) - .5) * 1.5 + (rough - .5) * .5; if (up <= .1) continue; // in patches, with runs of shallow water between them that small ships still use
+        high1[i] = clamp(Math.round(up * 250), 14, 250); sand1[i] = hash(ix >> 1, iy) > .93 ? 3 : clamp(Math.floor(up * 3 + (hash(ix, iy) - .5) * .8), 0, 2);
+      }
+    }
+  }
+  SEAS.atoll = { ...common, mode: 'atoll', name: '산호 환초', about: '썰물이 되면 산호초가 드러나 큰 배의 길이 막히는 바다', hint: '밀물에는 모든 배가 산호초를 넘고, 썰물에는 큰 배가 북쪽과 남쪽 물목으로만 드나듭니다', story: '산호초가 석호를 둥글게 에워싼 바다입니다. 밀물에는 모든 배가 산호초를 넘지만, 썰물이 되면 순양함과 전함, 항공모함은 북쪽과 남쪽 물목으로만 드나듭니다. 가운데 막대를 보고 물때를 맞추세요.',
+    ground, place, atoll: true, wet: (x, y) => !dry(x, y), dry, shoal, turf: .1, grass: GREEN.concat([[176, 190, 112]]), song: 34, points: points(flags), rigs: RIGS, lamps: LAMPS, forts: GUNS_ASHORE,
+    mines: both([[-21.6, -14.4], [-14.4, -21.6], [-24.6, -21.8], [-17.8, 16.8], [-20.6, 2.6]]) };
+}
+
+/* ---------- the fire islands: two volcanoes in a maze of rocks ---------- */
+//   narrow water   small islands everywhere: nobody sees far, big ships have few ways, and whoever waits behind a rock with torpedoes has the first shot
+//   eruptions      the two mountains break out in turn. Glowing rocks fall into the sea round the one that does and hit either side; where they will fall is marked before
+// battle.volcano is what belongs to the match: when the next one is due, which mountain, what is still to be thrown.
+{
+  const { still, points } = storyKit, { lighthouse, emplacement, rig, harbour, buoy } = seaKit, { offMap, both, bay, FLAGS, shoreWith, deepTone, common } = isletKit;
+  const FIRE = { first: 55, every: [46, 60], warn: 5, rocks: 11, gap: .42, near: 5.6, far: 13.5, fall: 3.4, damage: 88 }; // seconds; how many rocks, and how long between two; how far from the crater they fall; seconds in the air; damage of a heavy shell
+  const DEEP = [[24, 48, 78], [30, 60, 92], [40, 76, 108], [54, 94, 122]], SHELF = [[56, 104, 116], [74, 126, 130], [102, 150, 144], [138, 176, 160]], ASH = [[58, 52, 58], [76, 68, 70], [96, 86, 84], [120, 108, 100]], SCRUB = [[66, 80, 54], [86, 102, 60], [112, 124, 72], [140, 148, 90]];
+  const BASALT = [78, 70, 76], BASALT_DARK = [56, 50, 60], LAVA = [240, 122, 44], LAVA_HOT = [255, 204, 92];
+  const PEAKS = both([[-9.6, -9.6, 5]]), ROCKS = both([[-17.2, -.6, 2.3], [-.6, -17.2, 2.3], [-5.2, 8.4, 2.1], [-25.4, -13.2, 2.1], [-13.2, -25.4, 2.1]]), FLATS = both([[-27.6, 9.4, 2.4], [9.4, 29.4, 2.4]]);
+  const REEFS = both([[-12.6, 4.6, 1.8], [-22.2, -5.4, 1.7], [-5.4, -22.2, 1.7], [-1.8, 13.6, 1.7]]);
+  const RIGS = both([[-29.4, -3.6]]).map(([x, y], k) => ({ x, y, point: k ? 9 : 1 })), LAMPS = [{ x: 9.4, y: 29.4, point: 3 }, { x: -9.4, y: -29.4, point: 7 }], GUNS_ASHORE = [{ x: -27.6, y: 9.4, point: 2 }, { x: 27.6, y: -9.4, point: 8 }];
+  const shoreOf = shoreWith([...PEAKS, ...ROCKS, ...FLATS], REEFS, .6, 91), dry = (x, y) => shoreOf(x, y) < 1, shoal = (x, y) => shoreOf(x, y) < 1.6;
+  function ground(x, y, ix, iy, i) {
+    if (offMap(x, y, ix, iy)) return 0;
+    const v = shoreOf(x, y), fine = hash(ix, iy);
+    if (v < 1) {
+      const quay = bay(x, y) > 43, green = v < .72 && !quay && !PEAKS.some(([a, b, r]) => Math.hypot(x - a, y - b) < r * 1.3); kinds[i] = green ? KIND_GRASS : KIND_BANK;
+      return green ? toneOf(SCRUB, .15 + noise(x * 1.2, y * 1.2) * .65 + (fine - .5) * .3, ix, iy) : toneOf(ASH, clamp(.2 + (1 - v) * .8 + noise(x * 2.4, y * 2.4) * .5 + (fine - .5) * .25, 0, .99), ix, iy);
+    }
+    kinds[i] = KIND_WATER;
+    return v < 1.6 ? toneOf(SHELF, clamp(.95 - (v - 1) * 1.3 + (noise(x * 1.4, y * 1.4) - .5) * .5, 0, .99), ix, iy) : deepTone(DEEP, x, y, ix, iy, v);
+  }
+  const slope = (d, r) => d < r * .2 ? 5.4 - (r * .2 - d) * 1.6 : 5.4 * (1 - (d - r * .2) / (r * .82)) ** 1.25; // a cone with a hollow at the top
+  function volcano(x0, y0, r, seed) {
+    const streams = [1.9, 3.6, 5.4].map(a => a + hash(seed, 3) * .4), tones = [BASALT_DARK, BASALT, [100, 90, 90], [122, 110, 104]].map(c => rampOf(c));
+    still([x0 - r - .6, y0 - r - .6, x0 + r + .6, y0 + r + .6], 8, () => {
+      for (let y = -r; y <= r; y += .05) for (let x = -r; x <= r; x += .05) {
+        const d = Math.hypot(x, y), X = x0 + x, Y = y0 + y; if (d > r || shoreOf(X, Y) > 1.02) continue;
+        const a = Math.atan2(y, x), rib = (noise(Math.cos(a) * 4 + 30, Math.sin(a) * 4 + d * .25 + 30) - .5) * 1.1, high = Math.max(0, slope(d, r) + rib * Math.min(1, (r - d) * .6)); if (high < .06) continue;
+        const run = streams.some(q => Math.abs(turnBy(q + Math.sin(d * 1.7 + q) * .13, a)) < .07 + .1 / (d + .4)) && d > r * .17 && d < r * .86, pit = d < r * .16, lit = clamp(Math.round(2 + Math.cos(a - 3.9) * 1.3 + rib * 1.5 + (hash(X * 9 | 0, Y * 9 | 0) - .5) * .7), 0, 4);
+        for (let z = Math.max(0, high - .5); z <= high; z += .08) plot(X, Y, z, pit ? rgb(...(hash(X * 7 | 0, Y * 7 | 0) > .5 ? LAVA_HOT : LAVA)) : run && z > high - .1 ? rgb(...(hash(X * 6 | 0, Y * 6 | 0) > .72 ? LAVA_HOT : LAVA)) : tones[clamp(Math.floor(noise(X * .9, Y * .9) * 4), 0, 3)][lit]);
+      }
+      for (let y = -r; y <= r; y += .4) for (let x = -r; x <= r; x += .4) { const z = slope(Math.hypot(x, y), r); if (z > .3) castShadow(x0 + x, y0 + y, z, .4); }
+      for (let a = 0; a < 6.283; a += .1) for (let d = 0; d < r * .85; d += .4) block(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, 2);
+    });
+  }
+  function stack(x0, y0, r, seed) { // columns of basalt
+    still([x0 - r - .6, y0 - r - .6, x0 + r + .6, y0 + r + .6], 7, () => {
+      for (let k = 0; k < 40; k++) {
+        const a = k * 2.399 + seed, q = Math.sqrt((k + .5) / 40), x = x0 + Math.cos(a) * q * r * .9, y = y0 + Math.sin(a) * q * r * .9, high = (1.15 - q * q * .8) * 3.4 * (.6 + hash(k, seed) * .6);
+        capsule([x, y, 0], [x, y, high], .42, .4, z => z > high - .12 ? [134, 124, 116] : hash(k, seed + 1) > .5 ? BASALT_DARK : BASALT, 'solid'); castShadow(x, y, high, .45);
+        if (high > 2.2 && hash(k, seed + 2) > .5) sphere(x, y, high + .2, .5, hash(k, 4) > .5 ? LEAF_MID : LEAF_DEEP, 'rough');
+      }
+      for (let a = 0; a < 6.283; a += .16) for (let d = 0; d < r * .8; d += .4) block(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, 2);
+    });
+  }
+  const flags = FLAGS([['아군 항구', 'base'], ['서쪽 유전', 'fuel'], ['서쪽 해안 포대', 'manpower'], ['남쪽 등대', 'manpower'], ['북쪽 뱃길', 'victory'], ['두 화산 사이', 'victory'], ['남쪽 뱃길', 'victory'], ['북쪽 등대', 'manpower'], ['동쪽 해안 포대', 'manpower'], ['동쪽 유전', 'fuel'], ['적 항구', 'base']])([[-26.6, 26.6], [-25.2, .8], [-21.4, 10.6], [3.4, 25.8], [-19.6, -19.6], [0, 0]]);
+  function place() {
+    PEAKS.forEach(([x, y, r], k) => volcano(x, y, r, 5 + k));
+    ROCKS.forEach(([x, y, r], k) => stack(x, y, r, 5 + (k >> 1) * 7));
+    for (const p of LAMPS) lighthouse(p.x, p.y);
+    for (const p of GUNS_ASHORE) emplacement(p.x, p.y);
+    RIGS.forEach((p, k) => rig(p.x, p.y, 40 + k * 7));
+    harbour(0); harbour(1);
+    for (const [, kind, x, y] of flags) if (kind !== 'base') buoy(x, y);
+  }
+  const fires = () => battle.volcano ||= { next: FIRE.first, who: Math.random() < .5 ? 0 : 1, left: 0, told: false };
+  const NOBODY = 2; // whose the rocks are: they hit both sides
+  LANDLAW.volcano = {
+    rule: FIRE,
+    step(dt) {
+      const q = fires(), [cx, cy] = PEAKS[q.who];
+      q.next -= dt;
+      if (!q.told && q.next < FIRE.warn) { q.told = true; hear('collapse', cx, cy, { loud: 1.2 }); shakeFrom(cx, cy, .6); tell(`${q.who ? '남쪽' : '북쪽'} 화산이 터집니다. 주변에서 물러나세요`); }
+      if (q.next > 0) return;
+      if (!q.left) { q.left = FIRE.rocks; blasts.push({ x: cx, y: cy, age: 0, seed: 9, size: 2.4, high: 5.6 }); hear('blast', cx, cy, { loud: 1.5 }); shakeFrom(cx, cy, 1); }
+      const a = Math.random() * 6.283, r = FIRE.near + Math.sqrt(Math.random()) * (FIRE.far - FIRE.near), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (edgeOf(x, y) < .95) {
+        sea().shells.push({ x0: cx, y0: cy, z0: 5.4, x, y, age: 0, flight: FIRE.fall, high: 7, size: 2, damage: FIRE.damage, team: NOBODY, by: null });
+        for (const m of ships()) { // whoever sails by the computer tries to get out from under it
+          if (m.hp <= 0 || !robots[m.team] && !battle.watch || diving(m) || gapToHull(m, x, y) > 1.6 || Math.random() > .6) continue;
+          m.sea.evade = { yaw: m.yaw + clamp(turnBy(m.yaw, Math.atan2(m.y - y, m.x - x)), -1.2, 1.2), until: battle.time + FIRE.fall * .8 };
+        }
+      }
+      if (--q.left > 0) q.next = FIRE.gap;
+      else { q.next = FIRE.every[0] + Math.random() * (FIRE.every[1] - FIRE.every[0]); q.who = 1 - q.who; q.told = false; }
+    },
+    draw(left, top) { // where a rock will fall: a ring that closes
+      for (const b of sea().shells) if (b.team === NOBODY && b.age >= 0) { const r = .5 + 1.5 * (1 - b.age / b.flight); for (let k = 0; k < 6.283; k += .24 / r) groundDot(b.x + Math.cos(k) * r, b.y + Math.sin(k) * r, RED, left, top); }
+    },
+    late(left, top) {
+      const q = battle.volcano; PEAKS.forEach(([x, y], k) => { const now = q && q.who === k && (q.left > 0 || q.next < FIRE.warn); plume(x, y, 5.2, now ? 2.6 : 1.1, true, 21 + k * 6, left, top); });
+    },
+  };
+  SEAS.fireisles = { ...common, mode: 'fireisles', name: '화산 군도', about: '두 화산이 번갈아 터지는 좁고 복잡한 바다', hint: '화산이 터지면 주변 바다에 불덩이가 떨어집니다. 빨간 원에서 벗어나세요', story: '바위섬이 빽빽해 멀리 보이지 않고 길이 좁습니다. 섬 뒤에 숨어 어뢰를 쏘기 좋습니다. 두 화산이 번갈아 터지면 주변 바다에 불덩이가 떨어지니 빨간 원에서 벗어나세요.',
+    ground, place, volcano: true, wet: (x, y) => !dry(x, y), dry, shoal, turf: .05, grass: SCRUB.concat([[156, 158, 104]]), song: 35, points: points(flags), rigs: RIGS, lamps: LAMPS, forts: GUNS_ASHORE,
+    mines: both([[-22.4, -22.8], [-16.6, -17.6], [-9.2, 13.2], [-21.8, 4.4]]) };
+}
+
+/* ---------- the oil field in the fog: open water ---------- */
+//   nothing to hide behind but the banks of fog, four of them, that drift across: long guns and planes rule while the air is clear
+//   four oil rigs  twice the fuel of the other seas, so the big ships come early, and a rig that blows up costs more
+{
+  const { still, points } = storyKit, { lighthouse, rig, harbour, buoy } = seaKit, { offMap, both, bay, FLAGS, shoreWith, deepTone, common } = isletKit;
+  const DEEP = [[34, 58, 68], [42, 70, 80], [54, 86, 94], [70, 104, 110]], SHELF = [[74, 112, 114], [92, 130, 128], [118, 152, 144], [148, 176, 162]], SLATE = [[84, 86, 90], [106, 108, 108], [132, 132, 128], [160, 158, 150]], HEATH = [[74, 84, 62], [94, 104, 72], [118, 126, 84], [146, 150, 102]];
+  const FLATS = both([[8.6, 29.8, 2.3]]), RIGS = [...both([[-28.4, -4.4]]).map(([x, y], k) => ({ x, y, point: k ? 9 : 1 })), ...both([[-15.6, 13.2]]).map(([x, y], k) => ({ x, y, point: k ? 8 : 2 }))], LAMPS = [{ x: 8.6, y: 29.8, point: 3 }, { x: -8.6, y: -29.8, point: 7 }];
+  const shoreOf = shoreWith(FLATS, [], .6, 23), dry = (x, y) => shoreOf(x, y) < 1;
+  function ground(x, y, ix, iy, i) {
+    if (offMap(x, y, ix, iy)) return 0;
+    const v = shoreOf(x, y), fine = hash(ix, iy);
+    if (v < 1) { const quay = bay(x, y) > 43, green = v < .7 && !quay; kinds[i] = green ? KIND_GRASS : KIND_BANK; return green ? toneOf(HEATH, .15 + noise(x * 1.2, y * 1.2) * .65 + (fine - .5) * .3, ix, iy) : toneOf(SLATE, clamp(.2 + (1 - v) * 1.2 + noise(x * 2.4, y * 2.4) * .4 + (fine - .5) * .25, 0, .99), ix, iy); }
+    kinds[i] = KIND_WATER;
+    if (v < 1.5) return toneOf(SHELF, clamp(.9 - (v - 1) * 1.6 + (noise(x * 1.4, y * 1.4) - .5) * .5, 0, .99), ix, iy);
+    const u = (x + y) * .7071, w = (y - x) * .7071, swell = Math.sin(w * .85 + noise(u * .09 + 20, w * .07 + 20) * 5) * .5 + .5; // long swells that roll from one harbour to the other
+    return toneOf(DEEP, clamp(.22 + swell * swell * .3 + (noise(x * .2 + 9, y * .2) - .5) * .5 + (noise(x * 1.2, y * .7) - .5) * .25, 0, .99), ix, iy);
+  }
+  const flags = FLAGS([['아군 항구', 'base'], ['서쪽 시추탑', 'fuel'], ['남서쪽 시추탑', 'fuel'], ['남쪽 등대', 'manpower'], ['북쪽 바다', 'victory'], ['가운데 바다', 'victory'], ['남쪽 바다', 'victory'], ['북쪽 등대', 'manpower'], ['북동쪽 시추탑', 'fuel'], ['동쪽 시추탑', 'fuel'], ['적 항구', 'base']])([[-26.6, 26.6], [-24.4, 1.6], [-9.8, 14.6], [2.8, 26.4], [-18.6, -18.6], [0, 0]]);
+  function place() {
+    for (const p of LAMPS) lighthouse(p.x, p.y);
+    RIGS.forEach((p, k) => rig(p.x, p.y, 40 + k * 7));
+    harbour(0); harbour(1);
+    for (const [, kind, x, y] of flags) if (kind !== 'base') buoy(x, y);
+  }
+  SEAS.oilsea = { ...common, mode: 'oilsea', name: '안개 유전', about: '숨을 섬이 없고 안개만 떠다니는 넓은 유전 바다', hint: '시추탑이 넷이라 연료가 빨리 모입니다. 숨을 곳은 떠다니는 안개뿐입니다', story: '섬 하나 없이 트인 바다입니다. 시추탑이 넷이라 연료가 빨리 모이고 큰 배가 일찍 나옵니다. 숨을 곳은 떠다니는 안개뿐이니, 안개가 걷히기 전에 자리를 잡으세요.',
+    ground, place, wet: (x, y) => !dry(x, y), dry, shoal: () => false, turf: .05, grass: HEATH.concat([[160, 160, 116]]), song: 36, points: points(flags), rigs: RIGS, lamps: LAMPS, forts: [], banks: [[-15, -5, 1], [15, 5, -1], [-3, -20, 1], [3, 20, -1]],
+    mines: both([[-13.4, -19.8], [-21.6, -13.2], [-6.2, 5.4]]) };
+}

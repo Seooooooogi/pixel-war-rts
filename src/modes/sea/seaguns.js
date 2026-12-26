@@ -13,7 +13,7 @@ function shellFalls(b) {
   let hit = null;
   for (const o of ships()) if (o.team !== b.team && o.hp > 0 && !diving(o) && struckHull(o, b.x, b.y, .22)) { hit = o; break; }
   if (hit) {
-    const h = SHIPS[hit.squad.type];
+    const h = hullOf(hit.squad.type, hit.team);
     blasts.push({ x: b.x, y: b.y, age: 0, seed: Math.random() * 99 | 0, size: [.45, .7, 1.15][b.size], high: .7 }); hear(b.size ? 'blast' : 'grenade', b.x, b.y, { loud: [.8, .8, 1][b.size] }); hear('clang', b.x, b.y);
     if (b.size === 2) shakeFrom(b.x, b.y, .3);
     rip(hit, b.x, b.y, b.damage * h.hard[b.size], 0, b.by);
@@ -41,18 +41,19 @@ function hurtPost(o, damage, team) { // a rig or a coastal gun
 const rigThing = o => things.find(t => t.kind === 'rig' && Math.abs((t.rect[0] + t.rect[2]) / 2 - o.x) < .1 && Math.abs((t.rect[1] + t.rect[3]) / 2 - o.y) < .1);
 const inFlames = (m, g) => g.fire && battle.time - g.at < g.lasts && gapToHull(m, g.x, g.y) < g.r * .8;
 
-function whyNoTorpedo(m) { const h = SHIPS[m.squad.type]; return !h.tubes || m.sea.load > 0 || m.squad.state === 'retreat'; }
+function whyNoTorpedo(m) { const h = hullOf(m.squad.type, m.team); return !h.tubes || m.sea.load > 0 || m.squad.state === 'retreat'; }
 function launchFan(m, x, y) { // a fan towards a spot
-  const h = SHIPS[m.squad.type], T = NAVY.torpedo, yaw = Math.atan2(y - m.y, x - m.x);
+  const h = hullOf(m.squad.type, m.team), T = fishOf(m.team), yaw = Math.atan2(y - m.y, x - m.x);
   for (let k = 0; k < h.tubes; k++) {
     const a = yaw + (k - (h.tubes - 1) / 2) * T.spread + (Math.random() - .5) * .03;
     sea().torpedoes.push({ id: sea().id++, x: m.x + Math.cos(a) * h.wide * .8, y: m.y + Math.sin(a) * h.wide * .8, yaw: a, left: T.range / T.speed, team: m.team, by: m.squad, seen: [] });
   }
   m.sea.load = h.reload; hear('launch', m.x, m.y); if (m.squad.type === 'sub') m.squad.loud = battle.time;
 }
-const TORPEDO_REACH = NAVY.torpedo.range - 1;
+const TORPEDO_REACH = NAVY.torpedo.range - 1; // of the Allies, for the lesson
 function tubesFor(t, x, y) { // the ships that would fire at this spot: at most two, the nearest first
-  return ships().filter(m => m.team === t && !whyNoTorpedo(m) && Math.hypot(m.x - x, m.y - y) < TORPEDO_REACH && Math.hypot(m.x - x, m.y - y) > 1).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)).slice(0, 2);
+  const reach = fishOf(t).range - 1;
+  return ships().filter(m => m.team === t && !whyNoTorpedo(m) && Math.hypot(m.x - x, m.y - y) < reach && Math.hypot(m.x - x, m.y - y) > 1).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)).slice(0, 2);
 }
 SUPPORT.torpedo = { manpower: 0, fuel: 0, first: 0, wait: 0, fuse: 0, radius: 1.2, off: 0 };
 CALLS.torpedo = { name: '어뢰 발사', key: 'KeyG', letter: 'G', price: SUPPORT.torpedo, hint: '어뢰를 쏠 곳', done: () => '어뢰 발사. 가까운 배부터 쏩니다' };
@@ -77,8 +78,9 @@ function burstBelow(m, x, y, damage, leak, by) {
   if (m) rip(m, x, y, damage, leak, by);
 }
 function stepTorpedoes(dt) {
-  const w = sea(), T = NAVY.torpedo, all = ships();
+  const w = sea(), all = ships();
   for (const p of w.torpedoes) {
+    const T = fishOf(p.team);
     p.x += Math.cos(p.yaw) * T.speed * dt; p.y += Math.sin(p.yaw) * T.speed * dt; p.left -= dt;
     if (p.left <= 0 || edgeOf(p.x, p.y) > .97) { p.left = 0; continue; }
     if (solid(p.x, p.y)) {
@@ -118,11 +120,11 @@ function seaPrey(m) { // whatever the guns may fire at, the best first
   return out.sort((a, b) => b[1] - a[1]).map(q => q[0]);
 }
 function stepGuns(m, dt) {
-  const s = m.squad, h = SHIPS[s.type], q = m.sea;
+  const s = m.squad, h = hullOf(s.type, m.team), q = m.sea;
   if ((m.scan -= dt) < 0) { m.scan = .45; q.prey = seaPrey(m); m.target = q.prey[0] || null; const id = m.target ? m.target.ship ? m.target.squad.id : -2 : -1; if (id !== q.on) { q.on = id; q.zero = 0; } }
   const prey = (q.prey || []).filter(o => o.hp > 0);
   h.guns.forEach((g, k) => {
-    const gun = gunOf(g), a = q.guns[k], c = Math.cos(m.yaw), n = Math.sin(m.yaw), x = m.x + c * g[0], y = m.y + n * g[0], rest = g[1] ? Math.PI : 0;
+    const gun = gunOf(g, m.team), a = q.guns[k], c = Math.cos(m.yaw), n = Math.sin(m.yaw), x = m.x + c * g[0], y = m.y + n * g[0], rest = g[1] ? Math.PI : 0;
     a.kick -= dt;
     if (a.out > 0) { a.out -= dt; return; }
     const to = o => turnBy(m.yaw, Math.atan2(o.y - y, o.x - x)), o = prey.find(o => Math.hypot(o.x - x, o.y - y) < gun.range && Math.abs(turnBy(rest, to(o))) < g[2]);
@@ -137,9 +139,9 @@ function stepGuns(m, dt) {
     if (gun.size === 2) shakeFrom(m.x, m.y, .12);
   });
 }
-const armsGun = s => Math.max(...SHIPS[s.type].guns.map(g => gunOf(g).size));
+const armsGun = s => Math.max(...SHIPS[s.type].guns.map(g => gunOf(g, s.team).size));
 function stepTubes(m, dt) {
-  const s = m.squad, h = SHIPS[s.type], q = m.sea;
+  const s = m.squad, h = hullOf(s.type, m.team), q = m.sea;
   q.sweep -= dt;
   if (s.type === 'destroyer' || s.type === 'boat') { // depth charges at a submarine that has been found
     if ((q.charge = (q.charge || 0) - dt) < 0) {
@@ -152,10 +154,10 @@ function stepTubes(m, dt) {
   if (q.load > 0) { q.load -= dt; return; }
   if (!s.target && !robots[m.team] && !battle.watch || (q.look = (q.look || 0) - dt) > 0) return; // the player's ships keep theirs for an order to attack, or for the button
   q.look = .3;
-  const T = NAVY.torpedo;
+  const T = fishOf(m.team);
   for (const o of ships()) {
     if (o.team === m.team || o.hp <= 0 || !spotted(o.squad, m.team) || (s.target && o.squad !== s.target) || o.squad.type === 'boat' || diving(o)) continue;
-    const d = Math.hypot(o.x - m.x, o.y - m.y), [vx, vy] = velocity(o), far = o.squad.type === 'destroyer' ? 7 : 11.5;
+    const d = Math.hypot(o.x - m.x, o.y - m.y), [vx, vy] = velocity(o), far = (o.squad.type === 'destroyer' ? 7 : 11.5) * T.range / NAVY.torpedo.range;
     if (d > far) continue;
     let time = d / T.speed; time = Math.hypot(o.x + vx * time - m.x, o.y + vy * time - m.y) / T.speed;
     const x = o.x + vx * time, y = o.y + vy * time, off = Math.abs(turnBy(m.yaw, Math.atan2(y - m.y, x - m.x)));

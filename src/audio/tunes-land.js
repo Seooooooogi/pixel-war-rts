@@ -152,3 +152,70 @@
   };
   tuning.SONGS.push(AVENUE); // 33
 }
+
+// The songs of the atoll, the fire islands and the oil field in the fog (maps-story.js), each with a calm arrangement of its own. How it all works is in tunes.js.
+{
+  const stage = BEAT => tuning.band(32 * BEAT + tuning.TAIL), side = k => (k - 1) * .5;
+  const bars = (chords, BEAT, play) => chords.forEach((name, bar) => { const [root, ...held] = tuning.CHORDS[name]; play(bar * 4 * BEAT, { bar, held, deep: root < 36 ? root + 12 : root }); });
+  function atollCalm({ chords, tune }, BEAT) { // wooden bars over a slow swell, and the surf on the ring now left, now right
+    const b = stage(BEAT);
+    bars(chords, BEAT, (at, { bar, held, deep }) => {
+      held.forEach((n, k) => b.strings(at, n, 4 * BEAT, .026, side(k)));
+      for (const [t, k, v] of [[0, 0, .07], [.75, 1, .045], [1.5, 2, .055], [2, 0, .04], [2.75, 2, .05], [3.5, 1, .04]]) b.wood(at + t * BEAT, held[k] + 12, v, k % 2 ? .4 : -.4);
+      b.bass(at, deep, 1.4 * BEAT, .14); b.bass(at + 1.5 * BEAT, deep + 7, .9 * BEAT, .08); b.bass(at + 2.5 * BEAT, deep, 1.2 * BEAT, .1);
+      for (const t of [.5, 1.5, 2.5, 3.5]) b.brush(at + t * BEAT, .016);
+      if (bar % 2 === 0) b.wash(at, 8 * BEAT, .05, 1100, bar % 4 ? .6 : -.6);
+    });
+    for (const [t, n, l] of tune) b.whistle(t * BEAT, n, l * BEAT * .95, .11, .1);
+    return b.done();
+  }
+  function fireCalm({ chords, tune }, BEAT) { // the mountain breathes: a low drone, a drum under the ground, and a reed that keeps close to the notes of the chord
+    const b = stage(BEAT);
+    bars(chords, BEAT, (at, { bar, held, deep }) => {
+      b.strings(at, deep, 4 * BEAT, .09, -.2); b.strings(at, deep + 7, 4 * BEAT, .04, .25); held.forEach((n, k) => b.strings(at, n, 4 * BEAT, .022, side(k)));
+      b.drum(at, 38, .2); b.drum(at + .66 * BEAT, 38, .1); b.drum(at + 2.33 * BEAT, 41, .13); if (bar % 4 === 3) for (let k = 0; k < 4; k++) b.drum(at + (3 + k / 4) * BEAT, 38 + k, .08 + k * .02);
+      b.bass(at, deep, 2.2 * BEAT, .15); b.bass(at + 2.66 * BEAT, deep, .9 * BEAT, .1);
+      for (const [t, k] of [[1, 2], [1.66, 1], [3, 0]]) b.bow(at + t * BEAT, held[k], .05, k % 2 ? .4 : -.4);
+      if (bar % 4 === 2) b.wash(at, 7 * BEAT, .055, 240, .2, 'lowpass');
+    });
+    for (const [t, n, l] of tune) b.reed(t * BEAT, n, l * BEAT * .95, .13, -.15);
+    return b.done();
+  }
+  function fogCalm({ chords, tune }, BEAT) { // a buoy bell, a horn that asks and one that answers from far off
+    const b = stage(BEAT);
+    bars(chords, BEAT, (at, { bar, held, deep }) => {
+      held.forEach((n, k) => { b.strings(at, n, 4 * BEAT, .038, side(k)); b.strings(at + 2 * BEAT, n + 12, 2 * BEAT, .01, -side(k)); });
+      b.bass(at, deep, 3.4 * BEAT, .13); if (bar % 2) b.clank(at + 1.5 * BEAT, .014, .5);
+      if (bar % 4 === 0) b.foghorn(at, 41, 1.8 * BEAT, .05, -.5); if (bar % 4 === 1) b.foghorn(at + BEAT, 36, 1.6 * BEAT, .025, .6);
+      b.box(at + (bar % 2 ? 2.5 : 1) * BEAT, held[bar % 3] + 12, .03, bar % 2 ? .5 : -.5); b.brush(at + 2 * BEAT, .014);
+      if (bar % 4 === 2) b.wash(at, 9 * BEAT, .045, 700, .4);
+    });
+    for (const [t, n, l] of tune) b.horn(t * BEAT, n, l * BEAT * .95, .105, 2.8);
+    return b.done();
+  }
+  const ATOLL = { // G major, light on its feet
+    beat: 60 / 96, order: ['a', 'b', 'a', 'c', 'b', 'c-', 'a', 'b-'], calm: atollCalm, tense: tuning.seaTense,
+    sections: {
+      a: { chords: 'G D Em Bm C G Am D'.split(' '), tune: [[0, 74, 1.5], [1.5, 71, .5], [2, 67, 1.5], [4, 69, 1], [5, 74, 1], [6, 78, 1.5], [8, 79, 1.5], [9.5, 78, .5], [10, 76, 1.5], [12, 74, 3], [16, 76, 1], [17, 72, 1], [18, 67, 1.5], [20, 71, 1.5], [21.5, 72, .5], [22, 74, 1.5], [24, 72, 1], [25, 69, 1], [26, 64, 1.5], [28, 66, 3]] },
+      b: { chords: 'C D Bm Em C G A D'.split(' '), tune: [[0, 79, 2], [2, 76, 1.5], [4, 78, 1.5], [5.5, 76, .5], [6, 74, 1.5], [8, 78, 2], [10, 74, 1.5], [12, 71, 3], [16, 72, 1], [17, 76, 1], [18, 79, 1.5], [20, 74, 2.5], [24, 73, 1], [25, 76, 1], [26, 81, 1.5], [28, 78, 1.5], [29.5, 76, .5], [30, 74, 1.5]] },
+      c: { chords: 'Em C G D Am Em C D'.split(' '), tune: [[1, 71, 1], [2, 76, 1.5], [4, 72, 3], [9, 67, 1], [10, 74, 1.5], [12, 69, 3], [17, 72, 1], [18, 76, 1.5], [20, 71, 3], [24, 67, 1], [25, 72, 1], [26, 76, 1.5], [28, 74, 3]] },
+    },
+  };
+  const FIREMOUNTS = { // C minor, heavy, with D flat's shadow left to the reed
+    beat: 60 / 78, order: ['a', 'b', 'c', 'a', 'c-', 'b', 'a', 'b-'], calm: fireCalm, tense: tuning.surgeTense,
+    sections: {
+      a: { chords: 'Cm Cm Fm Cm Ab Fm Gs G'.split(' '), tune: [[0, 60, 1], [1, 63, 1], [2, 67, 2], [4, 68, .67], [4.67, 67, .67], [5.33, 63, .67], [6, 60, 1.5], [8, 65, 1.5], [9.5, 68, .5], [10, 72, 1.5], [12, 67, 3], [16, 68, 1], [17, 72, 1], [18, 75, 1.5], [20, 73, .67], [20.67, 72, .67], [21.33, 68, .67], [22, 65, 1.5], [24, 67, 2], [26, 60, 1.5], [28, 59, 3]] },
+      b: { chords: 'Ab Eb Fm Cm Ab Bb Gm G'.split(' '), tune: [[0, 75, 1.5], [1.5, 72, .5], [2, 68, 1.5], [4, 70, 2], [6, 75, 1.5], [8, 77, 1.5], [9.5, 75, .5], [10, 72, 1.5], [12, 67, 3], [16, 72, 1], [17, 75, 1], [18, 80, 1.5], [20, 77, 1.5], [21.5, 74, .5], [22, 70, 1.5], [24, 74, 2], [26, 70, 1.5], [28, 71, 1.5], [30, 74, 1.5]] },
+      c: { chords: 'Cm Fm Cm G Fm Ab Fm G'.split(' '), tune: [[2, 60, .67], [2.67, 63, .67], [3.33, 60, .5], [4, 56, 2.5], [10, 63, .67], [10.67, 67, .67], [11.33, 63, .5], [12, 62, 2.5], [17, 68, 1], [18, 72, 1.5], [20, 75, 2.5], [24, 73, 1], [25, 68, 1], [26, 65, 1.5], [28, 67, 3]] },
+    },
+  };
+  const OILFOG = { // D minor, wide and slow
+    beat: 60 / 66, order: ['a', 'b', 'c', 'a-', 'b', 'c', 'a', 'b-'], calm: fogCalm, tense: tuning.seaTense,
+    sections: {
+      a: { chords: 'Dm Bb F C Dm Am Bb A'.split(' '), tune: [[0, 69, 2], [2, 65, 1.5], [4, 70, 2.5], [8, 69, 1], [9, 72, 1], [10, 77, 1.5], [12, 76, 3], [16, 74, 1.5], [17.5, 72, .5], [18, 69, 1.5], [20, 64, 2.5], [24, 65, 1], [25, 70, 1], [26, 74, 1.5], [28, 73, 3]] },
+      b: { chords: 'F C Gm Dm Bb F Gm A'.split(' '), tune: [[0, 77, 2], [2, 72, 1.5], [4, 76, 1.5], [5.5, 74, .5], [6, 72, 1.5], [8, 74, 2], [10, 70, 1.5], [12, 69, 3], [16, 70, 1], [17, 74, 1], [18, 77, 1.5], [20, 81, 2.5], [24, 79, 1], [25, 74, 1], [26, 70, 1.5], [28, 69, 1.5], [30, 64, 1.5]] },
+      c: { chords: 'Dm Dm Gm Bb F Am Bb A'.split(' '), tune: [[2, 62, 1], [3, 65, .75], [4, 69, 2.5], [10, 67, 1], [11, 70, .75], [12, 74, 2.5], [17, 72, 1], [18, 69, 1.5], [20, 76, 2.5], [24, 74, 1], [25, 70, 1], [26, 65, 1.5], [28, 64, 3]] },
+    },
+  };
+  tuning.SONGS.push(ATOLL, FIREMOUNTS, OILFOG); // 34 to 36
+}

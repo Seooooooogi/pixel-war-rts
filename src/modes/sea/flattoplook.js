@@ -41,7 +41,7 @@ function planeBody(b, wide) {
   fillBody(b, -.65, -.45, -.34, .34, .06, .14, () => 1); fillBody(b, -.65, -.48, -.05, .05, .1, .36, () => 4);
 }
 function drawParked(m, flag, roll, trim, up, left, top) { // the planes that are ready stand on the after deck, those being rearmed further back
-  const w = hangar(m), n = Math.min(WINGS.most, w.ready + w.rest.length);
+  const w = hangar(m), n = Math.min(wingsOf(m.team).most, w.ready + w.rest.length);
   for (let k = 0; k < n; k++) {
     const [x, y, z] = onDeck(m, -1.9 - (k >> 1) * 1.35, k % 2 ? -.75 : .35, 1.05, roll, trim, up), t = project(x, y, z);
     drawBody(seaView('parked', flag, m.yaw + .3), Math.round(t.sx) - left, Math.round(t.sy) - top, t.d + .03);
@@ -62,7 +62,7 @@ function drawPlane(x, y, z, yaw, roll, flag, left, top) {
     for (const p of w.planes || []) {
       if (p.team !== me && !allSeen() && !shownAt(p.x, p.y)) continue;
       const at = drawPlane(p.x, p.y, p.z, p.yaw, p.roll, flagOf(p.team), left, top);
-      if (p.hp < WINGS.hp * .5) plume(p.x - Math.cos(p.yaw), p.y - Math.sin(p.yaw), p.z, .5, false, p.x * 3 | 0, left, top);
+      if (p.hp < wingsOf(p.team).hp * .5) plume(p.x - Math.cos(p.yaw), p.y - Math.sin(p.yaw), p.z, .5, false, p.x * 3 | 0, left, top);
       if (p.team === me && p.armed && p.to === null && !p.home) flat(Math.round(at.sx) - left - 1, Math.round(at.sy) - top - 14, 3, 2, YELLOW);
     }
     for (const f of w.falls || []) {

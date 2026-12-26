@@ -2,17 +2,17 @@
 'use strict';
 /* ---------- a ship: sailing ---------- */
 function stepShip(m, dt) {
-  const s = m.squad, h = SHIPS[s.type], q = m.sea, grid = seaGrid(s.type), wet = waterIn(m);
+  const s = m.squad, h = hullOf(s.type, m.team), q = m.sea, grid = seaGrid(s.type), wet = waterIn(m), care = careOf(m.team);
   // damage control, fire and water
   q.engine -= dt; q.rudder -= dt;
   const home = atBase(s) && s.state === 'hold';
-  for (let k = 0; k < 4; k++) { q.water[k] = clamp(q.water[k] + (q.leak[k] * .034 - NAVY.pump * (home ? 8 : 1)) * dt, 0, 1); q.leak[k] = Math.max(0, q.leak[k] - NAVY.patch * (home ? 8 : 1) * dt); }
-  if (q.fire > 0) { q.fire -= dt * (home ? .3 : .035); wound(m, (5 + m.max * .0035) * Math.min(1, q.fire + .3) * dt, null); s.hitAgo = Math.min(s.hitAgo, 1); }
+  for (let k = 0; k < 4; k++) { q.water[k] = clamp(q.water[k] + (q.leak[k] * .034 - NAVY.pump * care.pump * (home ? 8 : 1)) * dt, 0, 1); q.leak[k] = Math.max(0, q.leak[k] - NAVY.patch * (home ? 8 : 1) * dt); }
+  if (q.fire > 0) { q.fire -= dt * (home ? .3 : .035 * care.quench); wound(m, (5 + m.max * .0035) * Math.min(1, q.fire + .3) * dt, null); s.hitAgo = Math.min(s.hitAgo, 1); }
   if (home) { m.hp = Math.min(m.max, m.hp + m.max * NAVY.mend * dt); q.engine -= dt * 4; q.rudder -= dt * 4; for (const g of q.guns) g.out -= dt * 4; if (s.hitAgo > 2 && (q.heal = (q.heal || 0) - dt) < 0 && q.holes.length) { q.heal = 2; q.holes = q.holes.slice(1); } }
   if (m.hp <= 0 || wet > NAVY.drown || Math.abs(listOf(m)) > NAVY.roll) { q.last ??= 'under'; m.hp = 0; kill(m); return; }
 
   let want = m.yaw, pace = 0;
-  const top = hullOf(s.type, s.team).speed * (1 - wet * .9) * (q.engine > 0 ? .38 : 1) * (q.rudder > 0 ? .8 : 1) * (1 - Math.max(0, .35 - m.hp / m.max)) * throughIce(m) * paceRules(m, Math.cos(m.yaw), Math.sin(m.yaw)); // terrain-story.js: a current
+  const top = h.speed * (1 - wet * .9) * (q.engine > 0 ? .38 : 1) * (q.rudder > 0 ? .8 : 1) * (1 - Math.max(0, .35 - m.hp / m.max)) * throughIce(m) * paceRules(m, Math.cos(m.yaw), Math.sin(m.yaw)); // terrain-story.js: a current
   if (q.evade && battle.time < q.evade.until) { want = q.evade.yaw; pace = 1; }
   else if (m.moving) {
     const gx = m.goal[0] - m.x, gy = m.goal[1] - m.y, gd = Math.hypot(gx, gy);
@@ -51,7 +51,7 @@ function stepShip(m, dt) {
   stepGuns(m, dt); stepTubes(m, dt);
 }
 function fightingCourse(m, o, dt) { // stay at the right distance and turn the side to it, where most guns bear
-  const s = m.squad, h = SHIPS[s.type], q = m.sea, d = Math.hypot(o.x - m.x, o.y - m.y), b = angleTo(m, o), run = h.tubes && q.load <= 0 && o.ship && o.squad.type !== 'boat', grid = seaGrid(s.type);
+  const s = m.squad, h = hullOf(s.type, m.team), q = m.sea, d = Math.hypot(o.x - m.x, o.y - m.y), b = angleTo(m, o), run = h.tubes && q.load <= 0 && o.ship && o.squad.type !== 'boat', grid = seaGrid(s.type);
   const under = o.ship && diving(o), best = under ? 1.5 : s.type === 'flattop' ? WINGS.keep : s.type === 'sub' ? 9 : s.type === 'boat' && run ? 6.5 : s.type === 'destroyer' && run ? 7.5 : armsOf(s).range * h.keep;
   if (d > best * 1.12 || !under && smoked(m, o)) { // close in, round whatever lies between
     if ((s.chase -= dt) < 0 || !m.field) { s.chase = 1.6; m.field = distanceField(...freeNear(o.x, o.y, grid), cellAt(...freeNear(m.x, m.y, grid)), 1e9, grid); }
@@ -130,11 +130,11 @@ function apart(m, dt, grid) { // hulls do not go through each other
 }
 const diveHides = (s, team) => { // read by lookAround(): a submarine under water is found only from close by, or when it has just fired
   const m = s.men[0];
-  return !!m && !!m.ship && diving(m) && battle.time - (s.loud ?? -99) > 2.5 && !men.some(o => o.ship && o.team === team && Math.hypot(o.x - m.x, o.y - m.y) < NAVY.sonar[o.squad.type] * (iceAt(m.x, m.y) ? ICE.hush : 1));
+  return !!m && !!m.ship && diving(m) && battle.time - (s.loud ?? -99) > 2.5 && !men.some(o => o.ship && o.team === team && Math.hypot(o.x - m.x, o.y - m.y) < NAVY.sonar[o.squad.type] * (o.squad.type === 'destroyer' ? careOf(team).ears : 1) * careOf(m.team).noise * (iceAt(m.x, m.y) ? ICE.hush : 1));
 };
 function whyNoShip(t, type) { // from whyNot() in match.js
   if (type !== 'battleship' && type !== 'flattop') return '';
-  const wait = bigLate(type)[t] - battle.time, name = UNITS[type].name;
+  const wait = bigLate(type)[t] - battle.time, name = nameOf(t, type);
   return squads.some(s => s.team === t && s.type === type && s.men.length) || queues[t].some(q => q.type === type) ? `${josa(name, '은', '는')} 한 척만 둘 수 있습니다` : wait > 0 ? `${josa(name, '은', '는')} ${Math.ceil(wait)}초 뒤에 부를 수 있습니다` : '';
 }
 const bigLate = type => type === 'battleship' ? sea().late : sea().decks ||= [NAVY.decks, NAVY.decks]; // when each side may have its next one

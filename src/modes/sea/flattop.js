@@ -20,8 +20,9 @@ WEAPONS.wingbomb = { blast: 2.1, soft: 70, pierce: 120, wreck: 120, fear: 40, si
 SUPPORT.wing = { manpower: 0, fuel: 0, first: 0, wait: 0, fuse: 0, radius: WINGS.look, off: 0 };
 CALLS.wing = { name: '함재기 출격', key: 'KeyU', letter: 'U', price: SUPPORT.wing, hint: '함재기를 보낼 곳', done: () => '함재기 출격. 그 주변에서 만난 적을 공격합니다' };
 
+const wingsOf = t => fleetPart(t, 'wings', WINGS); // each army's own, see FLEETS in sea.js
 const isDeck = m => m.ship && m.squad.type === 'flattop';
-const hangar = m => m.sea.wing ||= { ready: WINGS.most, rest: [], build: 0, look: 2, next: 0, wave: null };
+const hangar = m => m.sea.wing ||= { ready: wingsOf(m.team).most, rest: [], build: 0, look: 2, next: 0, wave: null };
 const planes = () => sea().planes ||= [];
 const aloft = s => planes().filter(p => p.by === s).length;
 function whyNoFlight(m) { // what keeps her planes on deck
@@ -79,17 +80,17 @@ function stepWings(dt) {
   if (w.falls) { for (const f of w.falls) { f.age += dt; f.x += Math.cos(f.yaw) * 5 * dt; f.y += Math.sin(f.yaw) * 5 * dt; if (!f.down && f.age > 1.1) { f.down = true; if (f.wet = !solid(f.x, f.y)) { splash(f.x, f.y, 1.3); hear('splash', f.x, f.y); } else { blasts.push({ x: f.x, y: f.y, age: 0, seed: 3, size: .8, high: .3 }); hear('grenade', f.x, f.y); } } } w.falls = w.falls.filter(f => !f.down); }
 }
 function stepDeck(m, dt) {
-  const s = m.squad, w = hangar(m), pace = atBase(s) ? 2 : 1;
+  const s = m.squad, w = hangar(m), W = wingsOf(m.team), pace = atBase(s) ? 2 : 1;
   w.rest = w.rest.map(v => v - dt * pace);
   while (w.rest.length && w.rest[0] <= 0) { w.rest.shift(); w.ready++; }
-  if (w.ready + w.rest.length + aloft(s) < WINGS.most) { if ((w.build += dt * pace) > WINGS.build) { w.build = 0; w.ready++; } } else w.build = 0;
+  if (w.ready + w.rest.length + aloft(s) < W.most) { if ((w.build += dt * pace) > W.build) { w.build = 0; w.ready++; } } else w.build = 0;
   w.next -= dt; w.look -= dt;
   if (w.wave) {
     if (w.next > 0) return;
     if (whyNoFlight(m) || w.wave.n < 1) { w.wave = null; return; }
     w.wave.n--; w.ready--; w.next = WINGS.gap;
     const list = planes(), k = (s.sent = (s.sent || 0) + 1), c = Math.cos(m.yaw), n = Math.sin(m.yaw);
-    list.push({ by: s, team: m.team, bomb: k % 2 === 0, x: m.x + c * 3, y: m.y + n * 3, z: 1.4, yaw: m.yaw, roll: 0, hp: WINGS.hp, home: false, armed: true, age: 0, to: w.wave.to, tx: w.wave.x, ty: w.wave.y });
+    list.push({ by: s, team: m.team, bomb: k % 2 === 0, x: m.x + c * 3, y: m.y + n * 3, z: 1.4, yaw: m.yaw, roll: 0, hp: W.hp, home: false, armed: true, age: 0, to: w.wave.to, tx: w.wave.x, ty: w.wave.y });
     hear('plane', m.x, m.y, { loud: .45 });
     return;
   }
@@ -107,7 +108,7 @@ function stepPlane(p, dt) {
     if (!p.to && Math.hypot(p.x - p.tx, p.y - p.ty) < WINGS.look) p.to = preyNear(p, p.tx, p.ty, WINGS.look);
     if (p.to) {
       const o = spotOf(p.to), d0 = Math.hypot(o.x - p.x, o.y - p.y), [vx, vy] = velocity(o), low = !p.bomb && o.ship && p.to.type !== 'boat' && p.to.type !== 'lander';
-      const late = low ? Math.min(d0, WINGS.drop) / NAVY.torpedo.speed + Math.max(0, d0 - WINGS.drop) / WINGS.speed : d0 / WINGS.speed + .3;
+      const late = low ? Math.min(d0, WINGS.drop) / fishOf(p.team).speed + Math.max(0, d0 - WINGS.drop) / WINGS.speed : d0 / WINGS.speed + .3;
       p.tx = o.x; p.ty = o.y; gx = o.x + vx * late; gy = o.y + vy * late;
       const d = Math.hypot(gx - p.x, gy - p.y), off = Math.abs(turnBy(p.yaw, Math.atan2(gy - p.y, gx - p.x)));
       if (low) {
@@ -126,7 +127,7 @@ function stepPlane(p, dt) {
     [gx, gy] = to ? [to.x - Math.cos(to.yaw) * 2, to.y - Math.sin(to.yaw) * 2] : BASES[p.team];
     const d = Math.hypot(gx - p.x, gy - p.y);
     high = to && d < 6 ? 1.4 + d * .4 : WINGS.high;
-    if (d < 1.6) { p.gone = true; if (to) hangar(to).rest.push(WINGS.rearm); return; }
+    if (d < 1.6) { p.gone = true; if (to) hangar(to).rest.push(wingsOf(p.team).rearm); return; }
     free = d < 3.5 && Math.abs(turnBy(p.yaw, Math.atan2(gy - p.y, gx - p.x))) > 1;
   }
   const off = turnBy(p.yaw, Math.atan2(gy - p.y, gx - p.x)), bend = free ? 0 : clamp(off, -WINGS.turn * dt, WINGS.turn * dt);
@@ -136,7 +137,7 @@ function stepPlane(p, dt) {
 }
 function letFall(p) { // a torpedo
   const slip = (Math.random() - .5) * .12;
-  sea().torpedoes.push({ id: sea().id++, x: p.x, y: p.y, yaw: p.yaw + slip, left: WINGS.run / NAVY.torpedo.speed, team: p.team, by: p.by, seen: [], light: WINGS.torpedo });
+  sea().torpedoes.push({ id: sea().id++, x: p.x, y: p.y, yaw: p.yaw + slip, left: WINGS.run / fishOf(p.team).speed, team: p.team, by: p.by, seen: [], light: WINGS.torpedo });
   splash(p.x, p.y, .8); hear('launch', p.x, p.y, { loud: .6 }); p.armed = false; p.home = true;
 }
 function dropBomb(p, o) {
@@ -153,7 +154,7 @@ function stepFlak(list, dt) {
     let near = null, top = FLAK_REACH;
     for (const p of list) if (p.team !== s.team && !p.gone) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < top) { top = d; near = p; } }
     if (!near) continue;
-    near.hp -= v * aimOf(s) * dt * (.4 + Math.random() * 1.2);
+    near.hp -= v * (m.ship ? careOf(s.team).flak : 1) * aimOf(s) * dt * (.4 + Math.random() * 1.2);
     if ((s.flakAt = (s.flakAt || 0) - dt) < 0) { s.flakAt = .28; w.flak.push({ x0: m.x, y0: m.y, x: near.x + (Math.random() - .5) * 1.6, y: near.y + (Math.random() - .5) * 1.6, z: near.z + (Math.random() - .5), age: 0, team: s.team }); if ((s.flakLoud = (s.flakLoud || 0) + 1) % 4 === 1) hear('autogun', m.x, m.y, { loud: .6 }); }
     if (near.hp <= 0) { near.gone = true; (w.falls ||= []).push({ x: near.x, y: near.y, z: near.z, yaw: near.yaw, team: near.team, age: 0 }); if (near.team !== me) tell('적 함재기 격추'); }
   }

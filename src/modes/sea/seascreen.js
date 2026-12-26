@@ -19,7 +19,7 @@ function beginFleet() { // right after newBattle()
   const zone = drawCallZone;
   drawCallZone = (kind, a, color, left, top) => { // a line from each ship that would fire, and a cross on the water
     if (kind !== 'torpedo') return zone(kind, a, color, left, top);
-    for (const m of tubesFor(me, a.x, a.y)) { const d = Math.hypot(a.x - m.x, a.y - m.y); for (let r = SHIPS[m.squad.type].long / 2; r < NAVY.torpedo.range; r += r < d ? .45 : .9) { const x = m.x + (a.x - m.x) / d * r, y = m.y + (a.y - m.y) / d * r; if (edgeOf(x, y) > .97 || solid(x, y)) break; groundDot(x, y, color, left, top); } }
+    for (const m of tubesFor(me, a.x, a.y)) { const d = Math.hypot(a.x - m.x, a.y - m.y); for (let r = SHIPS[m.squad.type].long / 2; r < fishOf(me).range; r += r < d ? .45 : .9) { const x = m.x + (a.x - m.x) / d * r, y = m.y + (a.y - m.y) / d * r; if (edgeOf(x, y) > .97 || solid(x, y)) break; groundDot(x, y, color, left, top); } }
     marker(a.x, a.y, color, left, top);
   };
 
@@ -36,9 +36,16 @@ function beginFleet() { // right after newBattle()
     return true;
   };
 }
-addEventListener('battlefieldready', () => { // on the page where the battle is set up: what there is to sail, and what lies in the water
-  $('fleet').innerHTML = Object.keys(SHIPS).map(k => `<div><canvas aria-hidden="true"></canvas><b>${UNITS[k].name}</b><small>${LINES[k]}</small></div>`).join('') + '<div class="spot"><b>바다의 시설과 지형</b><small>쏘면 폭발하는 유전, 점령한 쪽을 돕는 해안 포대, 주변을 비추는 등대, 떠다니는 기뢰, 움직이는 바다 안개, 큰 배가 못 지나는 여울(바위 해협), 큰 배만 깨는 얼음(얼음 바다)</small></div>';
-  $('fleet').querySelectorAll('canvas').forEach((c, k) => unitPortrait(c, { type: Object.keys(SHIPS)[k], team: 0, flag: 0 }));
+addEventListener('battlefieldready', () => { // on the page where the battle is set up: what there is to sail for the chosen army, and what lies in the water
+  const box = $('fleet'), types = Object.keys(LINES).filter(k => k !== 'lander'), own = () => $('sidepick').querySelector(':checked')?.value || 'allies';
+  box.innerHTML = '<div class="spot navy"><b></b><small></small></div>' + types.map(() => '<div><canvas aria-hidden="true"></canvas><b></b><small></small><small class="own"></small></div>').join('') + '<div class="spot"><b>바다의 시설과 지형</b><small>쏘면 폭발하는 유전, 점령한 쪽을 돕는 해안 포대, 주변을 비추는 등대, 떠다니는 기뢰, 움직이는 바다 안개, 큰 배가 못 지나는 여울(바위 해협), 큰 배만 깨는 얼음(얼음 바다), 물때에 따라 드러나는 산호초(산호 환초), 불덩이를 쏟는 화산(화산 군도)</small></div>';
+  const cards = [...box.children].slice(1, -1);
+  const fill = () => {
+    const side = own(), navy = FACTIONS[side], all = box.firstElementChild;
+    all.querySelector('b').textContent = `${navy.name} 함대`; all.querySelector('small').textContent = FLEETS[side].line;
+    cards.forEach((c, k) => { const type = types[k], more = FLEETS[side].ships[type]?.more; c.querySelector('b').textContent = navy.units[type].unit?.name || UNITS[type].name; c.querySelector('small').textContent = LINES[type]; c.querySelector('.own').textContent = more || ''; unitPortrait(c.querySelector('canvas'), { type, team: 0, flag: FLAG_OF[side] }); });
+  };
+  fill(); $('sidepick').addEventListener('change', fill);
 });
 function describeShip(s) { // on the card
   const m = s.men[0], q = m.sea, h = healthOf(s), wet = waterIn(m), out = q.guns.filter(g => g.out > 0).length;
@@ -49,7 +56,7 @@ function describeShip(s) { // on the card
   if (q.engine > 0) return ['기관 고장', 'bad'];
   if (wet > .12) return ['물이 참', 'warn'];
   if (out) return [`포탑 ${out}개 멈춤`, 'warn'];
-  if (s.type === 'flattop' && !s.home) { const w = hangar(m), up = aloft(s); return Math.abs(listOf(m)) > WINGS.tilt || waterIn(m) > .35 ? ['기울어 못 띄움', 'bad'] : up || w.wave ? [`공격 중인 함재기 ${up}대`, 'good'] : [`함재기 ${w.ready}/${WINGS.most}대 준비`, w.ready ? 'good' : 'warn']; }
+  if (s.type === 'flattop' && !s.home) { const w = hangar(m), up = aloft(s); return Math.abs(listOf(m)) > WINGS.tilt || waterIn(m) > .35 ? ['기울어 못 띄움', 'bad'] : up || w.wave ? [`공격 중인 함재기 ${up}대`, 'good'] : [`함재기 ${w.ready}/${wingsOf(s.team).most}대 준비`, w.ready ? 'good' : 'warn']; }
   if (s.home) return ['돌아가는 중', ''];
   if (s.siege) return ['시설 포격 중', ''];
   if (s.target) return ['공격 중', ''];
