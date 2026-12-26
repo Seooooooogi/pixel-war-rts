@@ -55,7 +55,7 @@ function crowdFor(p, g, blast) { // where a shell does most: a few of them at ra
 }
 const padMuzzle = (p, pose, type) => muzzles[frameOf(lookOf(0, type), dirOf(p), pose)];
 function tracer(p, mz, x, y, big) { const a = project(p.x, p.y, 0), b = project(x, y, .9); shots.push({ x0: Math.round(a.sx) + mz[0], y0: Math.round(a.sy) + mz[1], d0: a.d + mz[2], x1: b.sx, y1: b.sy, d1: b.d, age: 0, long: Math.hypot(x - p.x, y - p.y) / (big ? 60 : 95), big }); }
-const softness = (o, how) => o.vehicle ? { ball: .06 * (chart.thin?.[battle.mission?.level] ?? 1), shell: .8 }[how] : DEAD[o.squad.horde]?.[how] ?? 1;
+const softness = (o, how) => o.vehicle ? { ball: .06 * (chart.eases?.[battle.mission?.level] ?? 1), shell: .8 }[how] : DEAD[o.squad.horde]?.[how] ?? 1;
 function strike(o, amount, how, p) { if (o.hp <= 0) return; wound(o, amount * softness(o, how) * (.85 + Math.random() * .3), p.by); if (o.hp <= 0) kill(o); }
 function line(p, yaw, far, wide, most, each) { // whoever stands in the way of a shot, nearest first
   const c = Math.cos(yaw), s = Math.sin(yaw), hit = [];

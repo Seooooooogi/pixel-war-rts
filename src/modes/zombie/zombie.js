@@ -74,13 +74,14 @@ const bunkerOf = () => things.find(t => t.name === chart.heart);
 //   first, second  where the first two squads stand, clear of the pits; stand  how far outside the walls the general stops. Both may be left out
 //   core    the middle that has to be held, when it is not the origin          lines   x of each wall across a street, the outer one first: they come from smaller x only. Every gate stands on one of them
 //   march   (o) => the way one of them goes while he is far off, or nothing     words   what each gate is called; view: where the camera starts
-//   crowd, press, tide  instead of most, flow, tide in ZOMBIE                             frail, mix, toll  times their health, the share of the special ones, and the kills an air raid takes
+//   crowd, press, ebbs  instead of most, flow, tide in ZOMBIE                             frail, mix, toll  times their health, the share of the special ones, and the kills an air raid takes
 //   stream  how many there may be before the steady flow waits; what else comes may fill it up to crowd
-//   pierce, burn, thin  times the men a shell of the anti-tank gun goes through (rounded up), the heat of the flamethrower, and for each level what bullets do to armour
+//   pierce, burn, eases  times the men a shell of the anti-tank gun goes through (rounded up), the heat of the flamethrower, and for each level what bullets do to armour
 //   swap    [from, to] in the texts of what to do; tips: other words when a kind first comes
 //   prize   like pay, for the big ones only                                    bodies  how many of the fallen stay on the ground
+//   No name may be one of LANDLAW (terrain-story.js), as tide and thin are: a map that has such a field lives by that rule
 //   bosses  their order                                                    own     name of the rules that only this map has, see OWN in zombieboss.js
-const MIDDLE = [0, 0], coreAt = () => chart.core || MIDDLE, mostDead = () => chart.crowd ?? ZOMBIE.most, tideOf = () => chart.tide || ZOMBIE.tide;
+const MIDDLE = [0, 0], coreAt = () => chart.core || MIDDLE, mostDead = () => chart.crowd ?? ZOMBIE.most, tideOf = () => chart.ebbs || ZOMBIE.tide;
 const square = (x, y) => { const c = coreAt(); return Math.max(Math.abs(x - c[0]), Math.abs(y - c[1])); }, rimOf = (x, y) => chart.lines ? chart.lines[0] - x : Math.max(Math.abs(x) - chart.post[0], Math.abs(y) - chart.post[1]); // how far from the middle; how far outside the walls, below 0 inside
 const onX = g => !!chart.lines || Math.abs(g.x) > chart.post[0] - .5; // does this gate stand on one of the two walls across x?
 const outward = g => chart.lines ? -1 : Math.sign(onX(g) ? g.x : g.y), outOf = (g, x, y) => chart.lines ? g.x - x : rimOf(x, y); // which way is out at this gate; how far outside its wall

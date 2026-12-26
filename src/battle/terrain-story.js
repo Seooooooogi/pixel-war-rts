@@ -20,7 +20,7 @@
 const LANDLAW = {};
 let groundNow = []; // the entries of the map in play
 const groundRules = () => plainMission() ? [] : groundNow;
-function layRules() { groundNow = Object.keys(LANDLAW).filter(k => chart[k]).map(k => LANDLAW[k]); for (const g of groundNow) g.lay?.(); } // from layGround()
+function layRules() { groundNow = Object.keys(LANDLAW).filter(k => chart[k] && chart.only !== 'zombie').map(k => LANDLAW[k]); for (const g of groundNow) g.lay?.(); } // from layGround(). The zombie maps have rules and fields of their own (zombie.js)
 function resetRules() { for (const g of groundRules()) g.reset?.(); } // from resetTerrain()
 function stepRules(dt) { for (const g of groundRules()) g.step?.(dt); } // from stepFront()
 function cellRules() { for (const g of groundRules()) g.cells?.(); } // from mapCells()

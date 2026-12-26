@@ -185,7 +185,7 @@ GRAVE_MAPS.push((() => {
     swap: [['가운데 <b>대피소</b>', '대로 끝의 <b>대피소</b>'], ['문의 <b>바리케이드</b>', '벽은 <b>바깥과 안쪽 두 겹</b>입니다. 문의 <b>바리케이드</b>'], ['가운데 건물', '대피소']], // in the list of what to do
     tips: { runner: '질주형 좀비가 섞였습니다. 벽까지 순식간에 달려오니 문 앞을 비우지 마세요' },
     heart: '대피소', own: 'avenue', core: CORE, view: [-5, 0], lines: [OUTER, INNER], words: ['바깥 벽 오른쪽', '바깥 벽 가운데', '바깥 벽 왼쪽', '안쪽 벽 오른쪽', '안쪽 벽 왼쪽'],
-    crowd: 600, stream: 380, bodies: 320, pierce: .6, burn: 2, thin: [3, 1, 1, 1], press: [2.4, .016, .00001], tide: { rise: 90, ebb: 0, low: 1, high: 1, calm: 1 }, frail: .75, mix: .5, toll: 2.5, pay: .13, prize: 1, grow: [4.8, 5.6, 6.8, 5.7],
+    crowd: 600, stream: 380, bodies: 320, pierce: .6, burn: 2, eases: [3, 1, 1, 1], press: [2.4, .016, .00001], ebbs: { rise: 90, ebb: 0, low: 1, high: 1, calm: 1 }, frail: .75, mix: .5, toll: 2.5, pay: .13, prize: 1, grow: [4.8, 5.6, 6.8, 5.7],
     first: [2.8, 2], second: [2.8, -2.2], ground: avenueGround, place: placeAvenue, craters, trees: [0, 1, 2], turf: 0, grass: DUST, leafTones: [[96, 90, 88], [130, 124, 118], [70, 64, 66]],
     wet: x => x > QUAY + .6, shut: (x, y) => Math.abs(y) > HALFWAY || x > QUAY - .4, bases: [[17.4, 3.6], [-31, 0]], front: [Math.PI, 0], post: [HALFWAY, HALFWAY], gate: GATE, gates, pads, graves, bosses: ['giant', 'tiger', 'general'], points: rim(17.4, 3.6),
     march(o) { // in lanes, so that they fill the whole street: only near the wall does each make for a gate
