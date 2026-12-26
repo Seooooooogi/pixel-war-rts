@@ -6,7 +6,7 @@ const seen = [new Uint8Array(NAV * NAV), new Uint8Array(NAV * NAV)];
 const memory = [new Map(), new Map()]; // squad -> where and how it was last seen
 let fogClock = 0, fogTurn = 0;
 const spotted = (s, team) => s.team === team || battle.time - (s.seenAt ?? -99) < SIGHT.keep;
-const allSeen = () => !!(battle.over || battle.watch || battle.draft);      // the fog is lifted after a match, and for a spectator
+const allSeen = () => !!(battle.over || battle.watch && !replaying?.fog || battle.draft);      // the fog is lifted after a match, and for a spectator
 const shown = s => allSeen() || spotted(s, me);               // may the player see this squad?
 const shownAt = (x, y) => allSeen() || seen[me][cellAt(x, y)] > 0;
 const betray = s => { s.loud = battle.time; };             // firing gives a squad away

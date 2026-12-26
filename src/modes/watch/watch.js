@@ -39,7 +39,7 @@ let watchChosen, beginWatch, pauseWatch, showWatch, endWatch;   // called from c
     if (on === now) return;
     on = now;
     document.body.classList.toggle('watching', on);
-    $('usname').textContent = on ? SIDES[0] : first.us; $('themname').textContent = on ? SIDES[1] : first.them;
+    $('usname').textContent = on ? SIDES[me] : first.us; $('themname').textContent = on ? SIDES[1 - me] : first.them;
   }
   stepFast = dt => { // the same small steps as always, only more of them; a slow machine does fewer
     const from = performance.now();
@@ -48,7 +48,7 @@ let watchChosen, beginWatch, pauseWatch, showWatch, endWatch;   // called from c
   stepWatch = dt => { // every frame
     dress();
     if (!on || !running || halted || (beat -= dt) > 0) return;
-    beat = .25; report();
+    beat = .25; if (!replaying || replaying.watch) report(); // a battle of the player's own has its own words
   };
 
   /* ---------- what is said ---------- */
@@ -72,7 +72,7 @@ let watchChosen, beginWatch, pauseWatch, showWatch, endWatch;   // called from c
     if (news.length) toast(news[0]);
   }
   showWatch = (d, rate, left) => { // with every refresh of the panels. d: how many more stars the first side holds
-    const ahead = SIDES[d > 0 ? 0 : 1], behind = SIDES[d > 0 ? 1 : 0];
+    const ahead = SIDES[d > 0 ? me : 1 - me], behind = SIDES[d > 0 ? 1 - me : me];
     $('now').className = '';
     $('now').textContent = !d ? '★ 수가 같아 점수가 멈췄습니다' : phone.matches ? `${behind} 1분에 ${rate}점 감소, ${left}분 뒤 ${ahead} 승리` : `${behind} 점수가 1분에 ${rate}점씩 줄어듭니다. 이대로면 ${left}분 안에 ${ahead} 승리`;
     const home = [0, 1].map(homeOf).find(p => p.raid); // a headquarters being taken matters more than the stars

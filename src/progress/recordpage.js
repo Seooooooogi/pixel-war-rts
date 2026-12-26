@@ -2,7 +2,7 @@
 // The page is #records in index.html; ui.js opens it like the help. Everything is drawn anew each time it is opened.
 'use strict';
 {
-  const box = $('records'), news = $('medalnews'), panel = $('panel'), TABS = { medals: '업적', rates: '승률', squads: '최고 분대', list: '지난 전투' }, LEVELS = ['쉬움', '보통', '어려움', '매우 어려움'];
+  const box = $('records'), news = $('medalnews'), panel = $('panel'), TABS = { medals: '업적', rates: '승률', squads: '최고 분대', list: '지난 전투', replays: '다시보기' }, LEVELS = ['쉬움', '보통', '어려움', '매우 어려움'];
   const FALLS = { rain: '비', snow: '눈', mist: '짙은 안개', storm: '뇌우', blizzard: '눈보라', sand: '모래바람' }, PAGE = 20, BEST = 10;
   const safe = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const clock = t => t < 60 ? `${Math.round(t)}초` : `${Math.floor(t / 60)}분 ${Math.round(t) % 60}초`, long = t => t < 3600 ? `${Math.round(t / 60)}분` : `${Math.floor(t / 3600)}시간 ${Math.floor(t % 3600 / 60)}분`;
@@ -61,13 +61,14 @@
   }
 
   function draw() {
-    box.innerHTML = `${recordBook.whole() ? '' : '<p class="warn">이 브라우저에 기록을 저장할 수 없습니다. 화면을 닫으면 사라집니다.</p>'}<div class="pick tabs" role="group" aria-label="전적 갈래">${Object.entries(TABS).map(([k, name]) => button('tab', k, name, k === tab)).join('')}</div>${{ medals, rates, squads: squadsPage, list: battles }[tab]()}`;
+    box.innerHTML = `${recordBook.whole() ? '' : '<p class="warn">이 브라우저에 기록을 저장할 수 없습니다. 화면을 닫으면 사라집니다.</p>'}<div class="pick tabs" role="group" aria-label="전적 갈래">${Object.entries(TABS).map(([k, name]) => button('tab', k, name, k === tab)).join('')}</div>${{ medals, rates, squads: squadsPage, list: battles, replays: replays.page }[tab]()}`;
     if (tab === 'squads') faces();
   }
   function open(which) { if (which) tab = which; shown = PAGE; book = recordBook.load(); draw(); }
 
   box.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (replays.press(b, () => { if (tab === 'replays' && box.firstChild) draw(); })) return; // replay.js
     const { tab: to, level: lv } = b.dataset, said = box.querySelector('.said'), field = box.querySelector('textarea');
     if (to) { tab = to; shown = PAGE; draw(); box.querySelector(`[data-tab=${to}]`).focus({ preventScroll: true }); }
     else if (lv) { level = +lv; draw(); box.querySelector(`[data-level="${lv}"]`).focus({ preventScroll: true }); }

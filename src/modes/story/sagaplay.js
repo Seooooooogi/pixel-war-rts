@@ -113,7 +113,7 @@ let saga;
   /* ---------- the radio ---------- */
   const queue = []; let left = 0, spoken = 0;
   function quiet() { dubHush(); telling.box.hidden = true; left = 0; document.body.classList.remove('radioing'); }
-  sagaRadio = lines => { queue.push(...lines); };
+  sagaRadio = lines => { if (lines) queue.push(...lines); else { queue.length = 0; quiet(); } }; // without lines: be silent
   telling.box.addEventListener('click', () => { left = 0; });
   setInterval(() => { // it waits while the battle stands still
     if (!battle.saga || battle.over || !running) { if (!telling.box.hidden) { telling.box.hidden = true; dubHush(); } return; }
@@ -123,7 +123,7 @@ let saga;
     const [who, text, , only] = queue.shift();
     telling.box.innerHTML = `<canvas width="48" height="48" aria-hidden="true"></canvas><p><b>${CAST[who].name}</b>${telling.safe(text)}</p>`;
     showFace(telling.box.querySelector('canvas'), who, 72, only?.face);
-    telling.box.classList.toggle('foe', SAGAS[telling.tale].foes.includes(who)); telling.box.hidden = false; left = Math.max(4, 2 + text.length * .11); hear('tick');
+    telling.box.classList.toggle('foe', SAGAS[battle.saga.tale || telling.tale].foes.includes(who)); telling.box.hidden = false; left = Math.max(4, 2 + text.length * .11); hear('tick');
     const mine = ++spoken; dubSay(chapterOf(battle.saga).id, who, text).then(long => { if (long && mine === spoken && left > 0) left = Math.max(left, long + .5); }); // the box stays until it is said
     document.body.classList.add('radioing'); document.body.style.setProperty('--radio', telling.box.offsetHeight + 'px');
   }, 200);

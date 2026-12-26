@@ -309,7 +309,7 @@ let last = 0, frames = 0, since = 0, running = false;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
   clock += dt; moveCamera(dt); carry(dt); carryStrike(dt); carryPlacing(dt);
-  if (battle.online) stepOnline(dt); else if (running && !halted) { if (battle.watch) stepFast(dt); else step(dt); }
+  if (replaying) stepReplay(dt); else if (battle.online) stepOnline(dt); else if (running && !halted) { if (battle.watch) stepFast(dt); else step(dt); }
   stepDemo(dt);
   if (!screenCovered || $('panel').hidden) draw(); // app.js: a page may hide the whole field
   if (frames % 6 === 0) { refreshPanels(); hum(running && !halted); }

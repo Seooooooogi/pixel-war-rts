@@ -12,7 +12,7 @@ const survival = (() => {
   survivalNews = m => { // kept at once, so a match given up or left counts as far as it came
     const level = battle.level;
     m.before ??= best(level); // what there was to beat when this battle began
-    if (m.held <= best(level)) return;
+    if (replaying || m.held <= best(level)) return;
     saved[chart.name] = LEVELS.map((_, l) => l).map(l => l === level ? m.held : best(l));
     try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* not kept */ }
     if (m.before && m.held === m.before + 1) setTimeout(() => { if (surviving() && !battle.over) say(`새 기록입니다. 지금까지 ${m.before}번째가 최고였습니다`); }, 2700); // after the news of the attack itself

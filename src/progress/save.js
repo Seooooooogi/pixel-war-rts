@@ -80,6 +80,7 @@ const matchSave = (() => {
 
   const plain = step;
   step = dt => { // the fighting itself is untouched; this looks at it afterwards
+    if (replaying) return plain(dt);
     if (guard > 0) { guard -= dt; try { plain(dt); } catch (e) { fail(e); return; } } else plain(dt);
     if (battle.over) { if (!battle.lesson && !battle.watch && at) { at = 0; forget(); } }
     else if (battle.time < at) at = 0; // another match has begun

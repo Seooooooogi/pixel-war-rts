@@ -34,6 +34,7 @@ const DUEL = {
 /* ---------- orders ---------- */
 // what may be sent, and how each argument travels. own: a squad of whoever gives the order. The side is never sent: it is the sender's
 const relays = new Map();
+let taping = null; // replay.js writes every order down: { local(name, kinds, args, plain), sent(order, from) }
 const onMap = v => typeof v === 'number' && Number.isFinite(v) ? clamp(v, -34, 34) : undefined;
 const CARRY = {
   own: { put: s => s.id, take: (v, c) => { const [t, k] = placeOf(c); return squads.find(s => s.id === v && s.team === t && (k === undefined || s.seat === k) && s.men.length); } },
@@ -57,7 +58,8 @@ function relayOrder(name, kinds, likely = s => s.state !== 'retreat') {
   relays.set(name, { kinds, plain });
   globalThis[name] = (...a) => {
     const wait = !duel || duel.done;
-    if (inSim || wait && (!battle.online || battle.over)) return plain(...a);
+    if (inSim) return plain(...a);
+    if (wait && (!battle.online || battle.over)) return taping ? taping.local(name, kinds, a, plain) : plain(...a);
     if (!likely(...a)) return false;
     const order = [name, ...kinds.map((k, n) => a[n] === undefined ? null : CARRY[k].put(a[n]))];
     if (wait) holdOrder(order); else duel.out.push(order);
@@ -69,6 +71,7 @@ function carryOut(order, from) { // inside the simulation; an order that no long
   if (!Array.isArray(order)) return;
   const [name, ...sent] = order;
   if (name === 'halt') { duel.halted = !!sent[0]; duel.onHalt(duel.halted, from); return; }
+  taping?.sent(order, from);
   const r = relays.get(name);
   if (!r || battle.over) return;
   const args = r.kinds.map((k, n) => sent[n] === null || sent[n] === undefined ? undefined : CARRY[k].take(sent[n], from));

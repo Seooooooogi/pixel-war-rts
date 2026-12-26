@@ -14,7 +14,7 @@ const graveyard = (() => {
     kept[key] = LEVELS.map(() => null);
     try { const v = JSON.parse(localStorage.getItem(KEY + key)); kept[key] = kept[key].map((_, l) => v?.[l]?.time > 0 && v[l].kills >= 0 ? { time: +v[l].time, kills: +v[l].kills } : null); } catch { /* private window or damaged: no records yet */ }
   }
-  const pads = () => battle.mission.pads, playing = () => undead() && active(), put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  const pads = () => battle.mission.pads, playing = () => undead() && active() && !battle.watch, put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   const span = t => `${Math.floor(t / 60)}분 ${Math.floor(t % 60)}초`;
 
   /* ---------- the sheet of a pit ---------- */
@@ -139,7 +139,7 @@ const graveyard = (() => {
     put(raid.lastElementChild, aiming ? '취소' : ready ? '준비됨' : `${share}%`); raid.style.setProperty('--full', share + '%');
     raid.classList.toggle('ready', ready); raid.setAttribute('aria-pressed', !!aiming);
     if (!playing()) { if (open >= 0) show(-1); } else if (open >= 0) fill();
-    if (battle.demo || battle.lesson || m.helped) return; // helped: coopscreen.js keeps that record. demo.js: nobody's record
+    if (battle.demo || battle.lesson || m.helped || replaying) return; // helped: coopscreen.js keeps that record. demo.js: nobody's record
     m.before ??= saved[m.level]?.time || 0;
     if (!m.beaten && m.before && battle.time > m.before && !battle.over) { m.beaten = true; hear('promote'); say(`새 기록입니다. 지금까지 ${span(m.before)}가 최고였습니다`); }
     const held = battle.over ? m.end ??= battle.time : battle.time;

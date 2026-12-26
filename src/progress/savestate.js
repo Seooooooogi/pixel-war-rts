@@ -6,6 +6,7 @@
 //   saveMaker(name, make)       a thing put on the map during a match, which carries made: [name, ...args]
 // Loading starts from newBattle(), so whatever an older save does not mention has its normal value for a new match.
 'use strict';
+let replaying = null; // the finished battle being shown again, or null: replay.js. Here because the rules run without the screen too
 const SAVE_VERSION = 1; // raise it when a value keeps its name but changes its meaning
 const saveParts = new Map(), saveTables = new Map(), saveMakers = new Map();
 const savePart = (name, take, put) => { saveParts.set(name, { take, put }); };

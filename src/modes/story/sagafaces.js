@@ -1,7 +1,7 @@
 // The faces of the story, modelled out of the same spheres and capsules as the soldiers on the battlefield, only seen from close by.
 // sagaFace(name) gives a canvas, made once when it is first asked for.
 'use strict';
-let sagaFace, sagaLooks; // sagaLooks: other files may add faces of their own (bossfaces.js)
+let sagaFace, sagaLooks; // sagaLooks: other files may add faces of their own (facepics.js)
 {
   const SIZE = 72, CX = 36, CY = 36, made = new Map(), SKIN = [240, 190, 150], PALE = [246, 206, 172], TAN = [218, 164, 122], FIELD = [128, 140, 130];
   const LOOKS = {
