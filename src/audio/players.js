@@ -2,12 +2,12 @@
 'use strict';
 const tuning = {}; // what these parts share: players.js, tunes.js, music.js
 {
-  Object.assign(tuning, { marchCalm, marchTense, townCalm, townTense, winterCalm, winterTense, desertCalm, autumnCalm, harbourCalm, trenchCalm, plainCalm, railCalm, forgeCalm, write, learn });
+  Object.assign(tuning, { marchCalm, marchTense, townCalm, townTense, winterCalm, winterTense, desertCalm, autumnCalm, harbourCalm, trenchCalm, plainCalm, railCalm, forgeCalm, band, write, learn });
   /* ---------- the instruments ---------- */
   const breath = ms => new Promise(go => setTimeout(go, ms));
   let echo, noise; // the hall and the hiss, shared by every piece
   function tuneUp() {
-    echo = new AudioBuffer({ length: tuning.HZ * 2, sampleRate: tuning.HZ, numberOfChannels: 2 }); noise = new AudioBuffer({ length: tuning.HZ, sampleRate: tuning.HZ, numberOfChannels: 1 });
+    echo = new AudioBuffer({ length: tuning.HZ * 2, sampleRate: tuning.HZ, numberOfChannels: 2 }); noise = new AudioBuffer({ length: tuning.HZ * 4, sampleRate: tuning.HZ, numberOfChannels: 1 });
     for (const c of [0, 1]) { const d = echo.getChannelData(c); let soft = 0; for (let i = 0; i < d.length; i++) { soft += (Math.random() * 2 - 1 - soft) * .45; d[i] = soft * Math.exp(-i / tuning.HZ / .5); } }
     const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -43,6 +43,7 @@ const tuning = {}; // what these parts share: players.js, tunes.js, music.js
       brush(at, loud) { hit(at, loud, 7500, 'highpass', .04, -.3); },
       snare(at, loud) { hit(at, loud, 2600, 'bandpass', .11, .2); tone('triangle', 190, at, at + .06, shaped(at, .002, loud * .5, .002, .05, .2)); },
     };
+    if (tuning.extras) Object.assign(players, tuning.extras({ ctx, noise, pitch, shaped, tone, low, hit })); // more instruments, see players-more.js
     // the notes are only noted down at first and set up a few at a time, so the game's own drawing is never held up
     const sheet = [], b = {};
     for (const k in players) b[k] = (...note) => { sheet.push([k, note]); };

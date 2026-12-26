@@ -111,7 +111,7 @@
     plant([[23, -20], [26, -22], [22.4, 21], [25.6, 23], [32, -6], [33, 6.4], [31, 14], [34, -12]].map(([u, v]) => P(u, v))); // few trees stand the wind
   }
   HOUSES.cove = { naval: true, beach: true, mode: 'cove', name: '북쪽 곶', about: '절벽 사이의 좁은 자갈밭 세 곳으로 올라가는 상륙작전', ground, place, wet: (x, y) => !dry(x, y), dry, shoal, bridge: () => false, streaks: () => ({ list: [] }), flow: () => [0, 0], craters: holes, trees: [0, 1, 2], turf: .5, grass: TURF.concat(HEATH),
-    bases: [[-26.6, 26.6], [26.6, -26.6]], front: [-Math.PI / 4, Math.PI * .75], out: [5, 4], ring: 5, sight: 1.1, fuel: 1.7, income: 1.15, drain: .75, song: 15, points: POSTS, rigs: RIGS, lamps: LAMPS, forts: GUNS_ASHORE,
+    bases: [[-26.6, 26.6], [26.6, -26.6]], front: [-Math.PI / 4, Math.PI * .75], out: [5, 4], ring: 5, sight: 1.1, fuel: 1.7, income: 1.15, drain: .75, song: 22, points: POSTS, rigs: RIGS, lamps: LAMPS, forts: GUNS_ASHORE,
     sides: [['wing', 'guns', 'air', 'smoke', 'scout'], ['air', 'guns', 'smoke', 'scout']], held: [2, 4, 5, 6, 7, 8, 9], sites: COVES.map(v => P(8.6, v)), clear: true,
     mines: [[-7, -20], [-9, 20], [-6, -8], [-6.6, 8]].map(([u, v]) => P(u, v)),
     gate(x, y) { const v = vOf(x, y), c = COVES.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a), w = clamp(v, c - 2.6, c + 2.6); return P(shoreU(w) - 1, w); } }; // the water in front of the cove from which this spot is reached

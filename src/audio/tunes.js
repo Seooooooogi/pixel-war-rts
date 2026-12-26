@@ -1,6 +1,6 @@
 // The background music. Like the sounds, it is written out as notes here and played by simple synthesised
 // instruments; there are no audio files. Each piece is rendered once in the background when the page opens.
-// The start screen has its own theme, and every battlefield its own music (SONGS, in the order of MAPS).
+// The start screen has its own theme, and every battlefield its own music (SONGS: the one its song: names, or else in the order of MAPS).
 // In battle, eight-bar sections follow one another, each in two layers that fit on top of each other:
 // a calm one, and a tense one that fades in while the player's squads fight.
 // Only reads the game's state (running, halted, battle, squads, score, chart); nothing here changes the match.
@@ -165,5 +165,5 @@ let tuneDuck;
       c: { chords: 'Dm C Bb A Gm Dm Eb A'.split(' '), tune: [[4, 64, 2], [6, 67, 2], [12, 64, 4], [18, 62, 2], [20, 65, 3], [23, 64, 1], [24, 63, 2], [26, 67, 2], [28, 64, 3.5]] },
     },
   };
-  const SONGS = [VILLAGE, TOWN, WINTER, DESERT, AUTUMN, HARBOUR, TRENCHES, PLAIN, RAILWAY, FORGE, PASS, LIBRARY, SHEDS, MARSH, OILFIELD, ICEFIELD, HILL]; tuning.SONGS = SONGS; // a map says which: song
+  const SONGS = [VILLAGE, TOWN, WINTER, DESERT, AUTUMN, HARBOUR, TRENCHES, PLAIN, RAILWAY, FORGE, PASS, LIBRARY, SHEDS, MARSH, OILFIELD, ICEFIELD, HILL]; tuning.SONGS = SONGS; // a map says which: song. Ten more are added in tunes-more.js
 }

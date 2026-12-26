@@ -63,7 +63,7 @@ const storeyAt = (x, y) => (x < 0 ? 1 : 0) + (y < 0 ? 2 : 0);
   });
   const flags = [['경비실', 0, 22.5, 6], ['로비', 0, 14.5, 14.5], ['식당', 0, 5.5, 22.5], ['문서실', 1, 13.5, 5], ['타자실', 1, 6.5, 20], ['회의실', 1, 20, 21], ['통신실', 2, 4, 8], ['작전실', 2, 19.5, 21.5], ['무전탑', 3, 20, 9.5]];
   HOUSES.sweep = Object.assign(indoorMap({
-    name: '청사 별관', about: '세 층과 옥상으로 된 건물. 한 층씩 소탕하며 올라간다', mode: 'sweep', song: 1,
+    name: '청사 별관', about: '세 층과 옥상으로 된 건물. 한 층씩 소탕하며 올라간다', mode: 'sweep', song: 19,
     bases: [storeys[0].at, [0, 0]], front: [storeys[0].face, 0], out: [1.5, 1.5],
     points: [['계단', 'base', ...storeys[0].at], ...flags.map(([name, k, x, y]) => [name, 'manpower', x + HOUSE_AT[k][0], y + HOUSE_AT[k][1]]), ['', 'base', 0, 0]],
     plan: { turns: 'one', shell: [3, 3, 30, 30], paper: true, walls: [], doors: [], floors: [], things: [] },

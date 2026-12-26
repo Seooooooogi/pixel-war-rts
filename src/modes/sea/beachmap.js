@@ -91,7 +91,7 @@ const BEACHHEAD = (() => {
   return { naval: true, beach: true, mode: 'landing', name: '상륙 해안', about: '바다에서 해변으로 부대를 올려 보내는 상륙작전',
     story: '적이 지키는 해안에 상륙하세요. 부대는 상륙정을 타고 옵니다. 상륙정을 골라 땅을 누르면 그곳에 내립니다. 함포와 함재기로 토치카와 포대를 먼저 치고, 해변의 ★과 마을을 차지하세요.',
     ground, place, wet: (x, y) => !dry(x, y), dry, shoal, bridge: () => false, streaks: () => ({ list: [] }), flow: () => [0, 0], craters: holes, trees: [0, 1, 2], turf: .5, grass: TURF,
-    bases: [[-26.6, 26.6], [26.6, -26.6]], front: [-Math.PI / 4, Math.PI * .75], out: [5, 4], ring: 5, sight: 1.1, fuel: 1.7, income: 1.15, drain: .75, song: 5, points: POSTS, rigs: RIGS, lamps: LAMPS, forts: GUNS_ASHORE,
+    bases: [[-26.6, 26.6], [26.6, -26.6]], front: [-Math.PI / 4, Math.PI * .75], out: [5, 4], ring: 5, sight: 1.1, fuel: 1.7, income: 1.15, drain: .75, song: 21, points: POSTS, rigs: RIGS, lamps: LAMPS, forts: GUNS_ASHORE,
     sides: [['wing', 'guns', 'air', 'smoke', 'scout'], ['air', 'guns', 'smoke', 'scout']], held: [2, 4, 5, 6, 7, 8, 9], sites: [[5.4, -26], [5.4, 0], [5.4, 26]].map(([u, v]) => P(u, v)), clear: true, // sites: where boats are run ashore, and where the landed squads fall back to
     mines: [[-7, -20], [-9, -29], [-6.4, 19], [-8.4, 30], [-6, -5], [-6.6, 6]].map(([u, v]) => P(u, v)) };
 })();

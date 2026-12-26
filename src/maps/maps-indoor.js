@@ -222,7 +222,7 @@ const WALL = { half: .5, high: 1.7, back: 4.6, piece: 2 }; // half the thickness
   /* ---------- the government building: offices round a great hall, two corridors each way ---------- */
   MAPS.push(indoorMap({
     name: '정부청사', about: '방마다 문을 열고 들어가 싸우는 실내전. 벽을 폭파해 옆으로 칠 수 있다', hint: '닫힌 문은 시야와 총알을 막고, 사람이 다가가면 열립니다. 진지 단추의 폭약으로 벽에 구멍을 낼 수 있습니다',
-    song: 1, bases: [[-23, 23], [23, -23]], front: [-Math.PI / 4, Math.PI * 3 / 4], out: [2.5, 2.5],
+    song: 17, bases: [[-23, 23], [23, -23]], front: [-Math.PI / 4, Math.PI * 3 / 4], out: [2.5, 2.5],
     points: [['아군 본부', 'base', -23, 23], ['비서실', 'fuel', -23, -4], ['서쪽 접견실', 'manpower', -8.5, 8.5], ['회계과', 'manpower', 4, 23], ['국무회의실', 'victory', -23, -23], ['중앙 홀', 'victory', 0, 0], ['문서보관소', 'victory', 23, 23], ['외무과', 'manpower', -4, -23], ['동쪽 접견실', 'manpower', 8.5, -8.5], ['통신실', 'fuel', 23, 4], ['적 본부', 'base', 23, -23]],
     plan: {
       turns: 'four', shell: [-30, -30, 30, 30],
@@ -257,7 +257,7 @@ const WALL = { half: .5, high: 1.7, back: 4.6, piece: 2 }; // half the thickness
   const TRAIN = [178, 62, 52], TEAL = [62, 124, 128];
   MAPS.push(indoorMap({
     name: '지하철역', about: '긴 승강장의 사격선을 피해 멈춘 열차 칸과 직원실로 돌아 들어가는 실내전', hint: '승강장은 멀리까지 보여 기관총이 강합니다. 열차 칸을 지나거나 직원실 벽을 폭약으로 뚫어 돌아가세요',
-    song: 6, bases: [[-24, 24], [24, -24]], front: [-Math.PI / 4, Math.PI * 3 / 4], out: [2.5, 2.5],
+    song: 18, bases: [[-24, 24], [24, -24]], front: [-Math.PI / 4, Math.PI * 3 / 4], out: [2.5, 2.5],
     points: [['아군 본부', 'base', -24, 24], ['기계실', 'fuel', -24, -2], ['서쪽 승강장', 'manpower', -14.5, 7], ['남쪽 매점', 'manpower', 0, 23], ['관제실', 'victory', -24, -21], ['가운데 승강장', 'victory', 0, 0], ['매표소', 'victory', 24, 21], ['북쪽 매점', 'manpower', 0, -23], ['동쪽 승강장', 'manpower', 14.5, -7], ['배전실', 'fuel', 24, 2], ['적 본부', 'base', 24, -24]],
     plan: {
       turns: 'two', shell: [-30, -30, 30, 30], under: true, tile: TEAL, floor: 'tiles',
