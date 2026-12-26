@@ -9,11 +9,11 @@
 const JAPAN = 'japan';
 const AMBUSH = { still: 5, quiet: 7, found: 6.5, burst: 3, aim: 1.15, share: .5 }; // seconds without moving and without firing; how near an enemy finds them; for how long the first shots are better, and how much; share of the men who need cover
 const GRIT = { least: .7 };                                                       // what is left of a scare for the last man of a squad
-const BLADES_OF = { rifle: 1.1, assault: 1.3 };                                // times the damage of a blow
+const BLADES_OF = { rifle: 1.05, assault: 1.25 };                                // times the damage of a blow
 FACTIONS[JAPAN] = {
   name: '일본군', line: '숨어서 기다리다 바짝 붙어 싸웁니다', about: '엄폐물 옆에 가만히 있는 보병은 적이 가까이 오기 전까지 보이지 않습니다. 무기가 가볍고 빠르며 백병전에 강하고, 병사를 잃어도 덜 흔들립니다. 대신 전차와 대전차포가 약합니다',
   units: {
-    rifle: { unit: { name: '보병 분대', refill: 19 }, arms: { range: 14.5, every: [1.45, 2.7], near: .46, far: .19, damage: 38 }, line: '5명. 엄폐물 옆에 숨어 기다리고, 총검으로 맞붙으면 강합니다' },
+    rifle: { unit: { name: '보병 분대', refill: 19 }, arms: { range: 14.5, every: [1.45, 2.7], near: .45, far: .22, damage: 38 }, line: '5명. 엄폐물 옆에 숨어 기다리고, 총검으로 맞붙으면 강합니다' },
     mg: { unit: { name: '92식 기관총', refill: 23 }, arms: { range: 19.5, near: .2, far: .105, setup: 2.9, arc: .5, fear: 3.4, burst: 5, gap: .15, every: [1.6, 2.2] }, line: '멀리서 정확하게 쏩니다. 무거워 설치가 느리고 각도가 좁습니다' },
     assault: { unit: { name: '착검 돌격대', size: 5, refill: 23, extra: 20 }, arms: { range: 8, near: .41, far: .13, burst: 3, every: [1, 1.7] }, line: '5명. 기관단총이 적은 대신 백병전에서 가장 강합니다' },
     sniper: { unit: { name: '저격병' }, arms: { range: 21.5, every: [6.5, 7.9] }, line: '엄폐물 옆에 숨으면 적이 가까이 와야 들킵니다' },
