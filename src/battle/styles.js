@@ -18,7 +18,7 @@ const STYLES = {
   plain: PLAIN,
   rush: { ...PLAIN, name: '돌격형', about: '초반부터 돌격 분대를 뭉쳐 밀고 들어오고, 본부도 일찍 노립니다', tip: '기관총과 엄폐로 첫 공격을 막아내세요',
     build: ['rifle', 'assault', 'rifle', 'assault', 'mg', 'assault', 'rifle', 'tank', 'rifle', 'assault'],
-    tankTime: 1.5, line: 1, tanks: -1, odds: .75, nerve: .6, star: 6.2, side: 3, keep: .4, stay: .45, crowd: 1,
+    tankTime: 1.5, line: 1, tanks: -1, odds: .75, nerve: .65 /* a hair over .625, or the last man of a squad of four stays and dies: 1 / 4 of a squad against .4 * nerve */, star: 6.2, side: 3, keep: .4, stay: .45, crowd: 1,
     drive: { from: 260, force: 5, odds: 1.5, men: 4, pause: 90, behind: false }, dig: 0, sniper: false, cars: { scout: 0, carrier: 1 } },
   hold: { ...PLAIN, name: '방어형', about: '★을 차지하면 기관총과 진지로 굳게 지키고, 멀리서 포를 쏩니다', tip: '방어가 굳기 전에 ★을 먼저 차지하고, 박격포와 연막으로 뚫으세요',
     build: ['rifle', 'mg', 'rifle', 'rifle', 'mg', 'mortar', 'tank', 'rifle'],

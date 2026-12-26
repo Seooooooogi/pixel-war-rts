@@ -10,8 +10,8 @@ const FACTIONS = {
     name: '연합군', line: '빠르고 값싸게 보충합니다', about: '병사가 많고 충원 비용이 쌉니다. 무기를 빨리 설치하고 빨리 쏘지만, 사거리와 한 발의 위력은 조금 떨어집니다',
     units: {
       rifle: { unit: { name: '소총 분대', refill: 17 }, arms: { every: [1.2, 2.45], far: .18 }, line: '5명. 가까울수록 유리하고 충원 비용이 쌉니다' },
-      mg: { unit: { name: '기관총반', refill: 22 }, arms: { setup: 1.8, arc: .56, fear: 3.6 }, line: '빨리 설치하지만 쏘는 각도가 좁습니다' },
-      assault: { unit: { name: '레인저 분대', refill: 22 }, arms: { range: 10, near: .46, far: .19 }, line: '조금 떨어져서도 잘 싸웁니다' },
+      mg: { unit: { name: '기관총반', refill: 22 }, arms: { setup: 2.1, arc: .56, fear: 3.5 }, line: '빨리 설치하지만 쏘는 각도가 좁습니다' },
+      assault: { unit: { name: '레인저 분대', refill: 22 }, arms: { range: 9.6, near: .41, far: .16 }, line: '조금 떨어져서도 잘 싸웁니다' },
       sniper: { unit: { name: '저격수' }, arms: { range: 21, every: [6.1, 7.4] }, line: '조금 더 자주 쏩니다' },
       mortar: { unit: { name: '박격포반' }, arms: { range: 23.5, every: [4.5, 5.7], soft: 74, setup: 1.6 }, line: '포탄을 자주 쏘지만 사거리가 짧습니다' },
       at: { unit: { name: '대전차포반', fuel: 10 }, arms: { range: 20, every: [2.6, 3.3], pierce: 194, setup: 2 }, line: '가볍고 빨리 쏩니다' },
@@ -27,9 +27,9 @@ const FACTIONS = {
   axis: {
     name: '독일군', line: '수는 적지만 멀리, 강하게 쏩니다', about: '사거리가 길고 한 발이 강합니다. 대신 병사가 적어 한 명만 잃어도 타격이 크고, 무기 설치가 느리고 비용이 더 듭니다',
     units: {
-      rifle: { unit: { name: '척탄병 분대', size: 4, refill: 21, hp: 120 }, arms: { range: 15, near: .53, far: .27, damage: 46 }, line: '4명. 멀리서 잘 맞히고 한 발이 강합니다' },
-      mg: { unit: { name: '중기관총반', extra: 5, refill: 25 }, arms: { setup: 2.7, arc: .72, fear: 4.2 }, line: '넓게 제압하지만 설치가 느립니다' },
-      assault: { unit: { name: '돌격병 분대', refill: 25 }, arms: { near: .57, far: .14, every: [.85, 1.5] }, line: '바짝 붙으면 가장 강합니다' },
+      rifle: { unit: { name: '척탄병 분대', size: 4, refill: 21, hp: 116 }, arms: { range: 15, near: .53, far: .25, damage: 44 }, line: '4명. 멀리서 잘 맞히고 한 발이 강합니다' },
+      mg: { unit: { name: '중기관총반', extra: 5, refill: 25 }, arms: { setup: 2.7, arc: .66, fear: 3.9 }, line: '넓게 제압하지만 설치가 느립니다' },
+      assault: { unit: { name: '돌격병 분대', refill: 25 }, arms: { near: .5, far: .14, every: [.85, 1.5] }, line: '가까이 붙어 쉬지 않고 쏩니다' },
       sniper: { unit: { name: '저격수' }, arms: { range: 23, every: [7, 8.6] }, line: '더 멀리서 쏩니다' },
       mortar: { unit: { name: '중박격포반', extra: 10 }, arms: { range: 27, every: [5.6, 7.1], soft: 88, setup: 2.5 }, line: '멀리 강하게 쏘지만 느립니다' },
       at: { unit: { name: '대전차포반', extra: 15, fuel: 20 }, arms: { range: 22.5, every: [3.5, 4.4], pierce: 248, setup: 3.2 }, line: '멀리서도 장갑을 뚫지만 느립니다' },
@@ -38,7 +38,7 @@ const FACTIONS = {
       medic: { unit: { name: '위생반' }, aid: { carry: 2.4, wait: 4.5 }, line: '쓰러진 병사를 빨리 일으킵니다' },
       scout: { unit: { name: '장갑정찰차', fuel: 28 }, hull: { hp: 218, speed: 4.7 }, line: '느리고 튼튼합니다' },
       carrier: { unit: { name: '중장갑차', fuel: 42 }, hull: { hp: 410, speed: 3.6 }, line: '느리고 튼튼합니다' },
-      tank: { unit: { name: '4호 전차', extra: 10, fuel: 83, time: 26 }, arms: { every: [3.6, 4.5], pierce: 150, range: 17.5 }, hull: { hp: 620, speed: 2.7, turret: 1.9, armor: [.44, 1.08, 1.6] }, line: '앞이 단단하고 포가 강하지만, 옆과 뒤가 약합니다' },
+      tank: { unit: { name: '4호 전차', extra: 15, fuel: 83, time: 26 }, arms: { every: [3.6, 4.5], pierce: 150, range: 17.5 }, hull: { hp: 595, speed: 2.7, turret: 1.9, armor: [.47, 1.08, 1.6] }, line: '앞이 단단하고 포가 강하지만, 옆과 뒤가 약합니다' },
       heavy: { unit: { name: '티거 중전차', extra: 50, fuel: 130, time: 44 }, hull: { hp: 1050, speed: 2.1, turn: 1.05, turret: 1.4, armor: [.36, .72, 1.25] }, line: '앞에서는 거의 뚫리지 않고 포가 가장 강합니다. 대신 느립니다' },
     },
   },

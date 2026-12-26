@@ -10,9 +10,9 @@ const SOVIET = 'soviet';
 FACTIONS[SOVIET] = {
   name: '소련군', line: '수가 많고 전선에서 보충합니다', about: '병사가 가장 많고 충원 비용이 가장 쌉니다. 소총 분대는 아군 깃발 옆에서도 보충됩니다. 대신 한 발이 약하고, 무거운 무기는 설치와 장전이 느립니다',
   units: {
-    rifle: { unit: { name: '소총병 분대', size: 6, refill: 18, hp: 84, extra: 30 }, arms: { every: [1.45, 2.8], near: .43, far: .16, damage: 36 }, line: '6명. 한 발은 약하지만 수가 많고, 아군 깃발 옆에서도 천천히 보충됩니다' },
-    mg: { unit: { name: '맥심 기관총', refill: 20 }, arms: { setup: 3, arc: .6, fear: 3.9, burst: 9, every: [1.6, 2.2] }, line: '한 번에 오래 쏘지만, 바퀴 달린 무거운 총이라 설치가 느립니다' },
-    assault: { unit: { name: '근위 돌격대', size: 5, refill: 21, extra: 15 }, arms: { range: 8.6, near: .5, far: .12, damage: 22, burst: 6, gap: .07 }, line: '5명. 가슴에 강철판을 대고 가까이서 총알을 퍼붓습니다' },
+    rifle: { unit: { name: '소총병 분대', size: 6, refill: 18, hp: 84, extra: 30 }, arms: { every: [1.45, 2.8], near: .43, far: .19, damage: 36 }, line: '6명. 한 발은 약하지만 수가 많고, 아군 깃발 옆에서도 천천히 보충됩니다' },
+    mg: { unit: { name: '맥심 기관총', refill: 20 }, arms: { setup: 2.6, near: .185, far: .09, arc: .6, fear: 4.1, burst: 9, every: [1.6, 2.2] }, line: '한 번에 오래 쏘지만, 바퀴 달린 무거운 총이라 설치가 느립니다' },
+    assault: { unit: { name: '근위 돌격대', size: 5, refill: 19 }, arms: { range: 8.6, near: .5, far: .12, damage: 25, burst: 6, gap: .07 }, line: '5명. 가슴에 강철판을 대고 가까이서 총알을 퍼붓습니다' },
     sniper: { unit: { name: '저격조' }, arms: { range: 20.5, every: [5.6, 6.8], damage: 116 }, line: '가까이 가야 하지만 가장 자주 쏩니다' },
     mortar: { unit: { name: '중박격포반', extra: 15 }, arms: { range: 26, least: 9, every: [7.3, 9], setup: 3.2, blast: 3.2, soft: 100, pierce: 62, wreck: 110, fear: 42, size: 1.2, flight: 1.9 }, line: '120mm 포탄은 넓게 터지고 건물도 부수지만, 자주 쏘지 못합니다' },
     at: { unit: { name: '야포반', extra: 5 }, arms: { range: 21, every: [2.9, 3.7], pierce: 188, soft: 70, blast: 1.7, wreck: 130, fear: 19, size: .65, setup: 3 }, line: '전차와 보병을 모두 쏩니다. 관통력은 조금 약합니다' },

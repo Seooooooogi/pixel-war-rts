@@ -10,7 +10,7 @@
 const TERRAIN = {
   wade: .5,                                              // walking speed in a ford
   rooms: 7.5,                                            // how far from the flag such a house may be
-  window: { allies: 1.35, soviet: 1.9 },                 // in the town the riflemen of these factions hit so much better from a house: only a few men have a view from there, which favours the Axis, whose single men shoot best
+  window: { allies: 1.35, soviet: 1.9, japan: 1.5 },                 // in the town the riflemen of these factions hit so much better from a house: only a few men have a view from there, which favours the Axis, whose single men shoot best
   ice: { hole: 1.35, freeze: 70, most: 8, cold: 45 },    // size of a hole, seconds until it is closed, how many at once, damage to a man who falls in
   gale: { first: 110, every: 150, lasts: 40, warn: 10, sight: .6 }, // sight: on top of the sandstorm in weather.js
   ambush: { still: 4, quiet: 6, hedge: 2.4, found: 5.5, burst: 3, aim: 1.5 }, // seconds without moving and without firing; how near the hedge; how near an enemy finds them; for how long the first shots are better, and how much
