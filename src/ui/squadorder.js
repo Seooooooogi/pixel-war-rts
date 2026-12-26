@@ -108,12 +108,19 @@ function drawTie(s, x, y) { // from drawBadges(): the number of the group, right
   });
   row.addEventListener('pointermove', e => { if (act && act.group && act.moved && act.id === e.pointerId && !row.hasPointerCapture(e.pointerId)) row.setPointerCapture(e.pointerId); });
   row.addEventListener('contextmenu', e => e.preventDefault()); // a long press
-  addEventListener('keydown', e => {
-    const n = e.ctrlKey && !e.metaKey && !e.altKey && /^Digit([1-9])$/.exec(e.code);
-    if (!n || !active() || battle.watch || teaching) return;
-    e.preventDefault(); // some browsers go to another tab with it
+  // Tab held and a number. Ctrl and a number does the same where it arrives: in a browser on Windows it goes to another tab, and the page cannot stop that
+  let tab = false;
+  addEventListener('keydown', e => { // before controls.js, for which the number alone picks a squad
+    if (e.metaKey || e.altKey || !active() || battle.watch || teaching) return;
+    if (e.code === 'Tab' && !e.ctrlKey) { tab = true; if (chosen().length) e.preventDefault(); return; } // with nobody picked it goes from button to button, as everywhere
+    const n = (tab || e.ctrlKey) && /^Digit([1-9])$/.exec(e.code);
+    if (!n) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (tab) document.activeElement?.blur(); // Tab had gone to a button, and Space would press it
     if (!e.repeat) tieGroup(+n[1], e.shiftKey);
-  });
+  }, true);
+  addEventListener('keyup', e => { if (e.code === 'Tab') tab = false; }, true);
+  addEventListener('blur', () => { tab = false; }); // Alt and Tab: the release never comes
 }
 
 /* ---------- a card dragged along the row ---------- */
