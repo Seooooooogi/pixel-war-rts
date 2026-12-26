@@ -31,11 +31,12 @@ let music;
     tuning.learn().catch(() => { /* this map stays without music */ });
     const want = battle.over || battle.demo || (!running && !battle.time) ? 'theme' : 'battle';
     if (want !== mode) change(want);
-    const now = audio.currentTime; if (now < wait) return;
+    const now = audio.currentTime; if (mode === 'theme' && !tuning.pieces.theme && now > next - 25) tuning.compose().catch(() => { /* quiet from here on */ });
+    if (now < wait) return;
     const name = tuning.song ? tuning.song.order[count % tuning.song.order.length] : '', there = mode === 'theme' ? tuning.pieces.theme : tuning.pieces[name[0] + 'tense'];
     if (now > next - 1.5 && there) { // line up the next piece a little early, so there is no gap
       const at = Math.max(next, now + .1);
-      if (mode === 'theme') { play('theme', 'theme', at); next = at + tuning.THEME.chords.length * 4 * tuning.THEME.beat; }
+      if (mode === 'theme') { const t = tuning.theme; play('theme', 'theme', at); next = at + t.chords.length * (t.meter || 4) * t.beat; delete tuning.pieces.theme; tuning.turn = (tuning.turn + 1) % tuning.THEMES.length; keep(); }
       else { play(name[0] + 'calm', 'calm', at, name[1] ? .25 : 1); play(name[0] + 'tense', 'tense', at); next = at + 32 * tuning.song.beat; count++; }
     }
     if (mode === 'theme') { glide(bus.theme.gain, tuning.LEVEL.theme, .3); glide(veil.frequency, 11000, .2); return; }
@@ -46,8 +47,9 @@ let music;
 
   /* ---------- its own volume; the sound switch and M silence everything ---------- */
   let duck = 1; tuneDuck = to => { duck = to; if (out) glide(out.gain, tuning.volume * tuning.volume * 2 * duck, .15); }; // quieter while the story is read aloud (dub.js)
+  const keep = () => { try { localStorage.setItem('pixelwar-music', JSON.stringify({ volume: tuning.volume, turn: tuning.turn })); } catch { /* not kept */ } };
   function showVolume() { $('tune').value = Math.round(tuning.volume * 100); if (out) glide(out.gain, tuning.volume * tuning.volume * 2 * duck, .05); }
-  $('tune').addEventListener('input', () => { tuning.volume = $('tune').value / 100; showVolume(); try { localStorage.setItem('pixelwar-music', JSON.stringify({ volume: tuning.volume })); } catch { /* not kept */ } });
+  $('tune').addEventListener('input', () => { tuning.volume = $('tune').value / 100; showVolume(); keep(); });
   showVolume();
   tuning.write().catch(() => { /* the game goes on without music */ });
   setInterval(conduct, 200);

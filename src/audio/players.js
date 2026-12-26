@@ -55,8 +55,8 @@ const tuning = {}; // what these parts share: players.js, tunes.js, music.js
   }
 
   /* ---------- the arrangements ---------- */
-  function theme() {
-    const { beat, chords, tune } = tuning.THEME, b = band(chords.length * 4 * beat + tuning.TAIL);
+  function theme({ beat, chords, tune }) {
+    const b = band(chords.length * 4 * beat + tuning.TAIL);
     for (const [bar, name] of chords.entries()) {
       const [root, ...held] = tuning.CHORDS[name], at = bar * 4 * beat, late = bar >= 8, run = [held[0], held[1], held[2], held[0] + 12, held[2], held[1], held[2], held[1]];
       held.forEach((n, k) => b.strings(at, n, 4 * beat, late ? .05 : .036, (k - 1) * .5));
@@ -228,9 +228,24 @@ const tuning = {}; // what these parts share: players.js, tunes.js, music.js
   }
   const pieces = {}; tuning.pieces = pieces;
   tuning.song = null; let writing = 0; let ready = false;
+  // The start screen's pieces take turns (THEMES), and every visit begins with the one after the last that was heard. Only one is kept at a time.
+  let composing = false; tuning.compose = async () => {
+    if (composing) return; composing = true; // stays so if it fails: then no more music on the start screen
+    const up = tuning.THEMES[tuning.turn % tuning.THEMES.length], made = up.play ? await inParts(up) : await theme(up);
+    pieces.theme = made; tuning.theme = up; composing = false;
+  };
+  async function inParts({ beat, meter = 4, loud = 1, chords, tune, play }) { // eight bars at a time, which takes far less time than a long piece at once
+    const bar = meter * beat, whole = new AudioBuffer({ length: Math.ceil((chords.length * bar + tuning.TAIL) * tuning.HZ), sampleRate: tuning.HZ, numberOfChannels: 2 });
+    for (let from = 0; from < chords.length; from += 8) {
+      const part = await play({ beat, meter, from, chords: chords.slice(from, from + 8), tune: tune.filter(([t]) => t >= from * meter && t < (from + 8) * meter).map(([t, n, l]) => [t - from * meter, n, l]) }), start = Math.round(from * bar * tuning.HZ);
+      for (const c of [0, 1]) { const to = whole.getChannelData(c), d = part.getChannelData(c), end = Math.min(d.length, to.length - start); for (let i = 0; i < end; i++) to[start + i] += d[i] * loud; }
+      await breath(8);
+    }
+    return whole;
+  }
   async function write() { // one piece after another; the browser works them out away from the game's own thread
     if (typeof OfflineAudioContext === 'undefined') return;
-    tuneUp(); pieces.theme = await theme();
+    tuneUp(); await tuning.compose();
     while (todo.length) await breath(100); // the sounds of battle come first
     ready = true; learn();
   }

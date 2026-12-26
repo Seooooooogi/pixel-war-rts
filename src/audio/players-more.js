@@ -2,7 +2,7 @@
 // the abbey and the zombie maps are arranged for them. The notes are in tunes-more.js, how it all works is in tunes.js.
 'use strict';
 {
-  Object.assign(tuning, { officeCalm, stairCalm, roomTense, tunnelCalm, tunnelTense, seaCalm, seaTense, beachCalm, capeCalm, surgeTense, abbeyCalm, abbeyTense, graveCalm, graveTense, ghostCalm, ghostTense, lightCalm, lightTense });
+  Object.assign(tuning, { officeCalm, stairCalm, roomTense, tunnelCalm, tunnelTense, seaCalm, seaTense, beachCalm, capeCalm, surgeTense, abbeyCalm, abbeyTense, graveCalm, graveTense, ghostCalm, ghostTense, lightCalm, lightTense, letterTheme, marchTheme, dawnTheme, chargeTheme });
 
   /* ---------- the instruments ---------- */
   // called once for every piece by band() in players.js, which hands over its own tools
@@ -58,8 +58,8 @@
   /* ---------- the arrangements ---------- */
   const stage = BEAT => tuning.band(32 * BEAT + tuning.TAIL);
   // root: the written bass; deep: the same, never too low for a small speaker; fifth: of the chord, 6 where it is diminished; third: the bell's, major over a major chord
-  function bars(chords, BEAT, play) {
-    for (const [bar, name] of chords.entries()) { const [root, ...held] = tuning.CHORDS[name], has = k => held.some(n => (n - root) % 12 === k); play(bar * 4 * BEAT, { bar, root, held, deep: root < 36 ? root + 12 : root, fifth: has(6) && !has(7) ? 6 : 7, third: has(4) ? 1.26 : 1.19 }); }
+  function bars(chords, BEAT, play, meter = 4) {
+    for (const [bar, name] of chords.entries()) { const [root, ...held] = tuning.CHORDS[name], has = k => held.some(n => (n - root) % 12 === k); play(bar * meter * BEAT, { bar, root, held, deep: root < 36 ? root + 12 : root, fifth: has(6) && !has(7) ? 6 : 7, third: has(4) ? 1.26 : 1.19 }); }
   }
   const side = k => (k - 1) * .5;
 
@@ -271,6 +271,65 @@
       for (const [t, v] of [[1, .11], [3, .11], [3.75, .04]]) b.snare(at + t * BEAT, v);
       if (bar % 2) held.forEach((n, k) => b.choir(at, n, 3.2 * BEAT, .1, side(k))); else b.foghorn(at, horn(held), 1.4 * BEAT, .07, -.3);
     });
+    return b.done();
+  }
+
+  /* ---------- the start screen: four more pieces beside the one in players.js ---------- */
+  // each is worked out eight bars at a time (compose() in players.js); from: the bar this part begins with
+  const title = ({ beat, chords, meter = 4 }) => tuning.band(chords.length * meter * beat + tuning.TAIL);
+
+  function letterTheme(piece) { // a waltz for a clarinet and a musical box: somebody reads a letter from home
+    const { beat, chords, tune, from } = piece, b = title(piece);
+    bars(chords, beat, (at, { bar, held, root, deep }) => {
+      const full = from === 16; // the strings step forward in the middle
+      held.forEach((n, k) => b.strings(at, n, 3 * beat, full ? .055 : .03, side(k)));
+      b.bass(at, bar % 2 ? deep : root, 1.6 * beat, .15);
+      for (const t of [1, 2]) held.forEach((n, k) => b.harp(at + t * beat, n, t < 2 ? .05 : .038, side(k)));
+      if (!full) for (const [t, k] of [[0, 2], [1.5, 0], [2.5, 1]]) b.box(at + t * beat, held[k] + 24, .028, .45);
+      if (full && bar % 2 === 0) b.drum(at, deep, .08);
+    }, 3);
+    for (const [t, n, l] of tune) {
+      if (from === 16) { b.strings(t * beat, n, l * beat, .07, -.3); b.horn(t * beat, n - 12, l * beat, .09, 2.4, .2); } else b.reed(t * beat, n, l * beat * .97, .14);
+      if (from === 8) b.box(t * beat, n + 12, .05, .4);
+    }
+    return b.done();
+  }
+  function marchTheme(piece) { // the company marches out: side drum, low strings and brass
+    const { beat, chords, tune, from } = piece, b = title(piece);
+    bars(chords, beat, (at, { bar, held, deep, fifth }) => {
+      const loud = [1, 1.1, 1.25][from / 8], last = bar === 7;
+      held.forEach((n, k) => { b.strings(at, n, 4 * beat, .026 * loud, side(k)); for (const t of [1, 3]) b.bow(at + t * beat, n, .05 * loud, side(k)); });
+      b.bass(at, deep, .8 * beat, .17); b.bass(at + 2 * beat, deep + fifth - 12, .8 * beat, .15);
+      b.drum(at, deep, .16 * loud); b.drum(at + 2 * beat, deep, .1 * loud);
+      for (const [t, v] of last ? [[0, .06], [1, .05], [1.5, .03], [2, .05], [2.25, .03], [2.5, .035], [2.75, .04], [3, .05], [3.25, .05], [3.5, .06], [3.75, .065]] : [[0, .055], [.75, .025], [1, .045], [2, .055], [2.5, .025], [2.75, .025], [3, .045], [3.5, .03]]) b.snare(at + t * beat, v * loud);
+    });
+    for (const [t, n, l] of tune) { b.horn(t * beat, n, l * beat * .92, .1, 3.4, -.2); if (from) b.horn(t * beat, n - 12, l * beat * .92, .07, 3, .25); if (from === 16) b.strings(t * beat, n, l * beat, .03, .35); }
+    return b.done();
+  }
+  function dawnTheme(piece) { // before the attack: a choir far off, a tin whistle, guns beyond the hills
+    const { beat, chords, tune, from } = piece, b = title(piece);
+    bars(chords, beat, (at, { bar, held, root, deep, third }) => {
+      const near = from > 0;
+      held.forEach((n, k) => { b.choir(at, n, 4 * beat, near ? .07 : .055, side(k)); if (near) b.strings(at, n, 4 * beat, .026, -side(k)); });
+      b.strings(at, deep, 4 * beat, .07); b.bass(at, root, 3.8 * beat, .12);
+      if (near) [held[0], held[1], held[2], held[1]].forEach((n, k) => b.harp(at + k * beat, n + 12, .035, k % 2 ? .4 : -.4));
+      if (bar % 4 === 0) b.knell(at, deep + 12, .07, .3, third);
+      for (const [t, v] of bar % 2 ? [[1.33, .09], [1.6, .06]] : [[2.4, .1]]) b.drum(at + t * beat, deep, v);
+    });
+    for (const [t, n, l] of tune) { b.whistle(t * beat, n, l * beat * .97, .085); if (from) b.horn(t * beat, n - 12, l * beat, .055, 2, .3); }
+    return b.done();
+  }
+  function chargeTheme(piece) { // running strings, and over them a tune that keeps climbing
+    const { beat, chords, tune, from } = piece, b = title(piece);
+    bars(chords, beat, (at, { bar, held, deep }) => {
+      const part = from / 8, loud = [.8, .95, 1.15, 1][part], run = [held[0], held[1], held[2], held[1], held[0], held[2], held[1], held[2]];
+      held.forEach((n, k) => b.strings(at, n, 4 * beat, .03 * loud, side(k)));
+      run.forEach((n, k) => { b.bow(at + k * beat / 2, n, (k % 4 ? .055 : .085) * loud, -.35); b.bow(at + k * beat / 2, deep, (k % 2 ? .06 : .1) * loud, .3); });
+      b.bass(at, deep, 1.8 * beat, .13); b.bass(at + 2 * beat, deep, 1.7 * beat, .11);
+      for (const [t, v] of part ? [[0, .2], [1.5, .11], [2, .14], [3.5, .1]] : [[0, .16], [2, .1]]) b.drum(at + t * beat, deep, v * loud);
+      if (part) for (const [t, v] of bar % 4 === 3 ? [[1, .045], [2.5, .03], [3, .05], [3.25, .035], [3.5, .05], [3.75, .055]] : [[1, .045], [3, .045]]) b.snare(at + t * beat, v * loud);
+    });
+    for (const [t, n, l] of tune) { b.horn(t * beat, n - 12, l * beat * .97, .125, 3, -.15); if (from) b.strings(t * beat, n, l * beat, .05, .3); if (from === 16) b.horn(t * beat, n, l * beat * .97, .045, 2.2, .25); }
     return b.done();
   }
 }

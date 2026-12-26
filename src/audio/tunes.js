@@ -1,6 +1,6 @@
 // The background music. Like the sounds, it is written out as notes here and played by simple synthesised
 // instruments; there are no audio files. Each piece is rendered once in the background when the page opens.
-// The start screen has its own theme, and every battlefield its own music (SONGS: the one its song: names, or else in the order of MAPS).
+// The start screen has five pieces that take turns (THEMES: one here, four in tunes-more.js), and every battlefield its own music (SONGS: the one its song: names, or else in the order of MAPS).
 // In battle, eight-bar sections follow one another, each in two layers that fit on top of each other:
 // a calm one, and a tense one that fades in while the player's squads fight.
 // Only reads the game's state (running, halted, battle, squads, score, chart); nothing here changes the match.
@@ -9,8 +9,8 @@ let tuneDuck;
 {
   const HZ = 24000, TAIL = 2.6; tuning.HZ = HZ; tuning.TAIL = TAIL; // the last notes ring on over the start of the next section
   const LEVEL = { theme: .75, calm: .5, tense: .46 }; tuning.LEVEL = LEVEL;
-  tuning.volume = .6;
-  try { const v = JSON.parse(localStorage.getItem('pixelwar-music')); if (v && v.volume >= 0 && v.volume <= 1) tuning.volume = v.volume; } catch { /* start from the default */ }
+  tuning.volume = .6; tuning.turn = 0; // turn: which of THEMES comes next
+  try { const v = JSON.parse(localStorage.getItem('pixelwar-music')); if (v && v.volume >= 0 && v.volume <= 1) tuning.volume = v.volume; if (v && v.turn >= 0) tuning.turn = v.turn | 0; } catch { /* start from the default */ }
 
   /* ---------- the notes: [beat, pitch, length], pitch 60 is middle C ---------- */
   const CHORDS = { // bass, then the held notes
@@ -24,7 +24,7 @@ let tuneDuck;
     beat: 60 / 72, chords: 'Eb BbD Cm Ab EbG Fm Bs Bb Cm Gm Ab Eb Fm Cm Ab Bb'.split(' '),
     tune: [[0, 70, 2], [2, 75, 2], [4, 74, 3], [7, 72, 1], [8, 67, 4], [12, 68, 2], [14, 72, 2], [16, 70, 3], [19, 67, 1], [20, 68, 2], [22, 65, 2], [24, 63, 2], [26, 65, 2], [28, 62, 3],
       [32, 67, 2], [34, 72, 2], [36, 74, 3], [39, 70, 1], [40, 72, 2], [42, 75, 2], [44, 79, 4], [48, 77, 2], [50, 72, 2], [52, 75, 3], [55, 74, 1], [56, 72, 2], [58, 68, 2], [60, 70, 3.5]],
-  }; tuning.THEME = THEME;
+  }; tuning.THEMES = [THEME];
   // sections of a song end on a chord that leads back, so any of them can come next; in the order, - marks a
   // section where the calm layer nearly stops, to rest the ear
   const VILLAGE = { // C minor: a slow march of strings and a horn

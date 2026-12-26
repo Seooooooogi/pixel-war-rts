@@ -12,22 +12,42 @@ const SHOUT = {
   pick: { gap: 3, again: 14, near: true }, move: { gap: 1.5, again: 5, near: true }, attack: { gap: .8, again: 3, near: true }, house: { gap: .8, again: 3, near: true }, siege: { gap: .8, again: 3, near: true }, back: { gap: .3, again: 2.5, near: true },
   tank: { gap: 1, again: 15 }, pinned: { gap: 1.5, again: 12 }, toss: { gap: 1.2, again: 10 }, contact: { gap: 3, again: 20 }, hurt: { gap: 3, again: 15 }, down: { gap: 2, again: 9 }, hold: { gap: 2, again: 5 }, here: { gap: 3, again: 10 },
 };
+// Squads led by a woman speak with a woman's voice, all others with one of the three men's. The numbers are places in SHOUT_HER (voicebank.js):
+// 0 Minji, 1 Sora, 2 Cherry. 로테, 바랴 and 밀라 sound as in their dubbed lines (dub.js), the others have the nearest voice that is free in their story.
+const WOMEN = {
+  lead: { irena: 2, greta: 0, lotte: 0, varia: 1, mila: 2, dunya: 0, seta: 0, // by their name in HEROES
+    rowan: 1, mason: 2, brandt: 2, richter: 0, sokolova: 0, morozova: 2, minase: 0, hanabusa: 1 }, // by their name in BOSSES
+  // leaders in a story who have nothing but a name: those that are women's names, and the voices they share
+  names: { home: ['클라라', '니나', '헬가', '로자', '리제', '마그다', '베라', '에리카', '한나', '야나', '이다', '소피', '레아', '엘제', '마르타', '아그네스'], east: ['타냐', '다샤', '키라', '리다', '아샤', '세라', '조야', '벨라', '소냐', '타야', '루바'] },
+  share: { home: [1, 0, 2], east: [0, 1, 2] },
+};
+function herVoice(s) { // the number of her voice, or -1 when no woman leads this squad
+  const m = s.member, tale = battle.saga?.tale || 'home', k = m && !m.hero ? (WOMEN.names[tale] || []).indexOf((m.leader || '').split(' ')[0]) : -1;
+  return k >= 0 ? WOMEN.share[tale][k % WOMEN.share[tale].length] : WOMEN.lead[m ? m.hero : s.type] ?? -1;
+}
 let shoutOrder; // called from controls.js: kind, and the house when the order was about one
 const shoutLog = []; // the latest shouts, for testing and balancing how often they come
 {
-  let bank = null, shift = 0, out = null, loud = .8, talking = null, last = '', lastEnd = -99;
-  const lastKind = {}, lastLine = {}, lastSquad = new WeakMap();
+  let bank = null, out = null, loud = .8, talking = null, last = '', lastEnd = -99;
+  const lastKind = {}, lastLine = {}, lastSquad = new WeakMap(), hers = []; // bank, hers[n]: { made, shift }, a recording and how much silence the browser has put in front of it
   try { const v = JSON.parse(localStorage.getItem('pixelwar-voice')); if (v) loud = v.volume; } catch { /* start from the default */ }
 
   /* ---------- the sound ---------- */
   async function unpack() { // turned back into sound once the sounds of battle are ready
     if (typeof OfflineAudioContext === 'undefined') return;
     while (todo.length) await new Promise(go => setTimeout(go, 200));
-    const bytes = Uint8Array.from(atob(shoutData), c => c.charCodeAt(0)); shoutData = '';
+    const data = shoutData; shoutData = ''; bank = await wind(data);
+  }
+  function readyHer(n) { // a woman's voice is unpacked when a squad of hers takes the field, as most battles need one or none
+    if (n < 0 || hers[n] || !bank) return;
+    const v = SHOUT_HER[n], data = v.data; v.data = ''; hers[n] = {};
+    wind(data).then(tape => { hers[n] = tape; }, () => { /* she stays silent */ });
+  }
+  async function wind(data) {
+    const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
     const made = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(bytes.buffer), d = made.getChannelData(0);
     let k = 0; while (k < 12000 && Math.abs(d[k]) < .3) k++;
-    shift = k < 12000 ? k / made.sampleRate - .05 : 0;
-    bank = made;
+    return { made, shift: k < 12000 ? k / made.sampleRate - .05 : 0 };
   }
   function chain(ctx, style, to) { // what a voice passes through; returns where to plug it in
     const filter = (type, hz, q = .7) => { const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = hz; f.Q.value = q; return f; };
@@ -42,19 +62,21 @@ const shoutLog = []; // the latest shouts, for testing and balancing how often t
   }
   function showVolume() { $('shout').value = Math.round(loud * 100); if (out) out.gain.setTargetAtTime(loud * loud * SHOUT.level, audio.currentTime, .03); }
   function pickLine(kind, s) { // not the line this kind used last time, when there is another
-    const own = SHOUT_AT[kind][s.id % 4], rest = own.filter(l => l !== lastLine[kind]), from = rest.length ? rest : own;
+    const her = herVoice(s), own = her < 0 ? SHOUT_AT[kind][s.id % 3] : SHOUT_HER[her].at[kind], rest = own.filter(l => l !== lastLine[kind]), from = rest.length ? rest : own;
     return lastLine[kind] = from[Math.random() * from.length | 0];
   }
-  function speak(ctx, to, [at, long], when, { rate = 1, gain = 1, hz = 17000, pan = 0 } = {}) { // one shout; the way it sounds is laid out anew each time, as only one is heard at once
+  function speak(ctx, to, [at, long], when, { rate = 1, gain = 1, hz = 17000, pan = 0, tape = bank } = {}) { // one shout; the way it sounds is laid out anew each time, as only one is heard at once
     const from = ctx.createBufferSource(), g = ctx.createGain(), far = ctx.createBiquadFilter(), side = ctx.createStereoPanner();
-    from.buffer = bank; from.playbackRate.value = rate; g.gain.value = gain; far.type = 'lowpass'; far.frequency.value = hz; side.pan.value = pan;
+    from.buffer = tape.made; from.playbackRate.value = rate; g.gain.value = gain; far.type = 'lowpass'; far.frequency.value = hz; side.pan.value = pan;
     g.connect(far); far.connect(side); side.connect(to); from.connect(chain(ctx, SHOUT.style, g));
-    from.start(when, Math.max(0, at + shift - .02), long + .06);
+    from.start(when, Math.max(0, at + tape.shift - .02), long + .06);
     return { from, end: () => side.disconnect(), hush: now => { g.gain.setTargetAtTime(0, now, .02); from.stop(now + .12); } };
   }
   function shout(kind, s) { // true when it was said
     if (dubOn()) return false; // the story is being told
     if (!bank || !loud || muted || !audio || audio.state !== 'running' || !s || !s.men.length) return false;
+    const her = herVoice(s), tape = her < 0 ? bank : hers[her]; readyHer(her);
+    if (!tape?.made) return false; // hers is still being unpacked
     const rule = SHOUT[kind], now = audio.currentTime, spot = placed(s.x, s.y);
     const cuts = rule.near && kind !== 'pick' && last === 'pick'; // an order given right after picking a squad is answered at once
     if ((!cuts && now - lastEnd < rule.gap) || now - (lastKind[kind] ?? -99) < rule.again) return false;
@@ -62,10 +84,10 @@ const shoutLog = []; // the latest shouts, for testing and balancing how often t
     if (!out) { out = audio.createGain(); out.connect(mixer); out.gain.value = loud * loud * SHOUT.level; }
     if (talking && now < lastEnd) talking.hush(now);
     const line = pickLine(kind, s), rate = .98 + Math.random() * .06;
-    const said = speak(audio, out, line, now, { rate, gain: rule.near ? Math.max(.6, spot.gain) : spot.gain, hz: rule.near ? 17000 : spot.hz, pan: spot.pan * .7 });
+    const said = speak(audio, out, line, now, { rate, gain: rule.near ? Math.max(.6, spot.gain) : spot.gain, hz: rule.near ? 17000 : spot.hz, pan: spot.pan * .7, tape });
     said.from.onended = () => setTimeout(said.end, 400); // after the echo
     talking = said; last = kind; lastEnd = now + line[1] / rate; lastKind[kind] = now; lastSquad.set(s, now);
-    shoutLog.push({ kind, now, squad: s.id }); if (shoutLog.length > 400) shoutLog.shift();
+    shoutLog.push({ kind, now, squad: s.id, her }); if (shoutLog.length > 400) shoutLog.shift();
     return true;
   }
 
@@ -92,6 +114,7 @@ const shoutLog = []; // the latest shouts, for testing and balancing how often t
     const sighted = squads.filter(s => s.team !== me && s.men.length && shown(s));
     for (const s of squads) {
       if (s.team !== me || !s.men.length) continue;
+      readyHer(herVoice(s));
       const was = own.get(s), m = mood(s), near = calm(s) ? sighted.filter(o => Math.hypot(o.x - s.x, o.y - s.y) < 24) : [];
       if (!was) { own.set(s, { men: s.men.length, mood: m, met: fresh && near.length ? now : -99, tank: -99 }); if (!fresh) news.push(['here', s]); continue; }
       if (near.some(o => isTank(o) && !lobs(o))) { if (now - was.tank > 30) news.push(['tank', s]); was.tank = now; }
@@ -113,5 +136,5 @@ const shoutLog = []; // the latest shouts, for testing and balancing how often t
   showVolume();
   unpack().catch(() => { /* the game goes on without voices */ });
   setInterval(notice, 100);
-  SHOUT.test = { speak, ready: () => !!bank }; // used to make the preview files
+  SHOUT.test = { speak, ready: () => !!bank, hers, readyHer }; // used to make the preview files
 }
