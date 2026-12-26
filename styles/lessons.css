@@ -4,6 +4,9 @@
 @media(hover:hover){#lessons button:hover{background:var(--plate2)}}
 /* on a phone held sideways the card moves to the right when the fight is at the left end of the map: look() in tutorial.js */
 .lessonaside #lesson{left:auto;right:max(8px,env(safe-area-inset-right))}.lessonaside :is(#mini,#zoom){visibility:hidden}
+/* the row of groups in its own lesson: clear of the card on a phone held sideways, and its yellow frame inside, as the row cuts off what stands out */
+#groups .lessonpoint{outline-offset:-4px}
+@media(max-height:500px) and (min-width:560px){.teachgroups:not(.lessonaside) #groups{left:350px;max-width:calc(100vw - 420px);bottom:calc(var(--dock) + 10px)}}
 #learnmode{min-height:48px;width:100%;margin:0 0 14px}
 .lessonpoint{outline:4px solid var(--sun)!important;outline-offset:2px;animation:lessonpoint .9s steps(2) infinite}
 @keyframes lessonpoint{50%{outline-color:var(--ink)}}

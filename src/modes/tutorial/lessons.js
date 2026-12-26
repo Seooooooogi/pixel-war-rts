@@ -1,15 +1,56 @@
-// The other lessons: the commander, the sea battle, fighting indoors and the zombie defence. What runs them, and the shape of a course, is in tutorial.js.
+// The other lessons: control groups, the commander, the sea battle, fighting indoors, the zombie defence and what it sells late in a battle. What runs them, and the shape of a course, is in tutorial.js.
 // Nothing here goes by a commander's name or by how many there are: who leads, his squad, his call and its words are all read from BOSSES and CALLS.
 // Also the list of lessons on the start menu, and the button for it on the pages of the sea battle and the zombie defence.
 'use strict';
 {
-  const { mouse, finger, near, foes, flagged, enemy, noFlags } = lessonKit;
+  const { mouse, finger, near, foes, flagged, enemy, noFlags, look } = lessonKit;
   const press = (name, key) => `<b>${name}</b>${mouse(`(${key})`)}`, one = id => [$(id)];
   const rich = (manpower, fuel) => { stock[0].manpower = Math.max(stock[0].manpower, manpower); stock[0].fuel = Math.max(stock[0].fuel, fuel); };
   const peace = () => { score[1] = MATCH.score; noFlags(); };
   const put = (type, x, y, face) => { const s = missionSquad(0, type, x, y, face); s.dest = [x, y]; return s; };
   const aimingFor = kind => aiming?.kind === kind;
   const callTap = kind => aimingFor(kind) ? [] : callMenu.classList.contains('open') ? [...callMenu.querySelectorAll(`[data-call="${kind}"]`)] : one('strike');
+
+  /* ---------- several squads as one ---------- */
+  let pair = [], guns = [], calledUp = false, covering = false, seenLast = -1; // the two rifle squads, the two that support them; has the group been picked by its number?
+  const alive = list => list.filter(s => s.men.length), tiedAs = list => { const n = alive(list)[0]?.group; return n && alive(list).every(s => s.group === n) ? n : 0; }; // the number of the group these are in together
+  const only = list => chosen().length === alive(list).length && alive(list).every(s => picked.has(s)), names = list => list.map(s => s.name).join(', ');
+  const badgeOf = s => s && { x: s.x, y: s.y, high: 5.4, bare: true }, touching = () => document.body.classList.contains('touch');
+  const nextOf = list => only(list) || tiedAs(list) ? null : badgeOf(alive(list).find(s => !picked.has(s))), tieTap = list => only(list) && !tiedAs(list) ? one('tie') : touching() && !multi && !tiedAs(list) ? one('multi') : [];
+  const tieButton = n => [...$('ties').querySelectorAll(`[data-g="${n}"]`)];
+  const gather = (list, more) => only(list) ? '' : chosen().some(s => !list.includes(s)) ? `${names(alive(list))}만 고르세요` : more || '';
+  COURSES.push({ key: 'groups', name: '부대지정', icon: 'multi', about: '여러 분대를 묶어 한 번에 움직이기', unit: '분대', ground: () => MAPS[0], side: () => 'allies', teaches: 'groups',
+    begin() { guns = []; calledUp = false; pair = [put('rifle', ...freeNear(-13.6, -3.4), 0), put('rifle', ...freeNear(-12.6, 1.4), 0)]; return pair[0]; },
+    again() { pair = [put('rifle', ...freeNear(-13.6, -3.4), 0), put('rifle', ...freeNear(-12.6, 1.4), 0)]; say('본부에 새 분대가 왔습니다'); },
+    keep() { peace(); },
+    end: { title: '부대지정 튜토리얼 완료', story: () => `묶은 분대는 카드와 머리 위에 부대 번호가 붙습니다. ${touching() ? '부대에 분대를 더하려면 부대 번호를 누르고 여러 분대 버튼을 켠 다음, 더할 분대와 묶기를 차례로 누르세요.' : '분대를 고르고 Tab과 Shift를 누른 채 숫자를 누르면 그 부대에 더해집니다. 묶지 않은 숫자는 전처럼 그 번호의 분대를 고릅니다.'} 부대를 고르고 풀기를 누르면 다시 따로 움직입니다. 분대 하나는 한 부대에만 들어가고, 부대는 전투가 끝나면 사라집니다. 해상전의 배와 좀비 디펜스의 분대도 묶을 수 있습니다.` },
+    steps: [
+      { title: '여러 분대 함께 고르기', free: true, at: () => nextOf(pair), tap: () => touching() && !multi && !only(pair) ? one('multi') : [],
+        text: `소총 분대 두 개를 함께 고릅시다. ${mouse('빈 땅에서 <b>왼쪽 버튼을 누른 채 끌어</b> 두 분대를 상자 안에 넣으세요. <b>Shift</b>를 누른 채 하나씩 클릭해도 됩니다.')}${finger('<b>여러 분대</b> 버튼을 켜고 두 분대나 아래 카드를 차례로 누르세요.')}`,
+        now: () => gather(pair, chosen().length ? '한 분대를 더 고르세요' : ''), done: () => only(pair) },
+      { title: '부대로 묶기', free: true, at: () => nextOf(pair), tap: () => tieTap(pair),
+        text: `고른 분대를 한 부대로 묶습니다. ${mouse('<b>Tab</b>을 누른 채 <b>1</b>을 누르세요. <b>묶기</b> 버튼을 눌러도 됩니다.')}${finger('<b>묶기</b> 버튼을 누르세요.')}`,
+        now: () => gather(pair, '소총 분대 두 개를 먼저 고르세요'), done: () => tiedAs(pair) > 0 },
+      { title: '번호로 부르기', free: true, at: () => ({ x: -3.6, y: -1.4 }), tap: () => tiedNow() && tiedNow() === tiedAs(pair) ? [] : tiedAs(pair) ? tieButton(tiedAs(pair)) : tieTap(pair),
+        begin() { calledUp = false; pick([]); },
+        text: () => `이제 번호 하나로 부대 전체를 고릅니다. ${mouse(`숫자 <b>${tiedAs(pair)}</b>을 누르고 노란 표시를 <b>오른쪽 클릭</b>하세요. 숫자를 한 번 더 누르면 화면이 부대로 갑니다.`)}${finger(`번호 <b>${tiedAs(pair)}</b> 버튼을 누르면 골라집니다. 그 버튼을 노란 표시로 <b>끌어 놓으세요.</b>`)}`,
+        each() { if (tiedNow() && tiedNow() === tiedAs(pair)) calledUp = true; },
+        now: () => !tiedAs(pair) ? '부대가 풀렸습니다. 두 분대를 다시 묶으세요' : !calledUp ? touching() ? '번호 버튼을 누르거나 끌어 보세요' : `숫자 ${tiedAs(pair)}을 눌러 보세요` : '',
+        done: () => calledUp && alive(pair).every(s => Math.hypot(s.x + 3.6, s.y + 1.4) < 6) },
+      { title: '두 번째 부대', free: true, at: () => nextOf(guns), tap: () => tieTap(guns),
+        begin() { guns = [put('mg', ...freeNear(-12.4, -3.2), 0), put('mg', ...freeNear(-11.8, .6), 0)]; pick([]); setMulti(false); },
+        text: () => `기관총반 두 개가 왔습니다. 같은 방법으로 함께 고르고 ${mouse('<b>Tab</b>을 누른 채 <b>다른 숫자</b>를 눌러')}${finger('<b>묶기</b>를 눌러')} 두 번째 부대를 만드세요.`,
+        now: () => !tiedAs(pair) ? `${names(alive(pair))}의 부대가 풀렸습니다. 다시 묶으세요` : tiedAs(guns) && tiedAs(guns) === tiedAs(pair) ? '모두 한 부대가 됐습니다. 기관총반만 골라 따로 묶으세요' : gather(guns), done: () => tiedAs(guns) > 0 && tiedAs(pair) > 0 && tiedAs(guns) !== tiedAs(pair) },
+      { title: '두 부대로 싸우기', free: true, at: () => !covering && alive(guns).length ? { x: 1, y: .4 } : foes()[0] && { x: foes()[0].x, y: foes()[0].y, high: 6, bare: true },
+        begin() { pick([]); covering = false; seenLast = -1; for (const [x, y] of [[11, -7.6], [15.4, -4.4]]) { const o = enemy(...freeNear(x, y), 3); o.face = Math.PI; } },
+        text: () => `개울 건너에 적이 있습니다. 기관총 부대${tiedAs(guns) ? `(<b>${tiedAs(guns)}번</b>)` : ''}를 노란 표시로 보낸 다음, 소총 부대${tiedAs(pair) ? `(<b>${tiedAs(pair)}번</b>)` : ''}${mouse('를 고르고 적을 <b>오른쪽 클릭</b>하세요.')}${finger('를 적에게 <b>끌어 놓으세요.</b>')} 기관총이 엄호하는 동안 소총 분대가 다가갑니다.`,
+        each() {
+          foes().forEach(o => { o.seenAt = battle.time; if (o.men.length < 2) orderRetreat(o); });
+          if (alive(guns).every(s => Math.hypot(s.x - 1, s.y - .4) < 6)) covering = true;
+          const now = covering ? foes().length : -1; if (now !== seenLast) { seenLast = now; look(); } // the view goes on with the sign
+        },
+        now: () => `남은 적 ${foes().length}분대`, done: () => !foes().length },
+    ] });
 
   /* ---------- the commander ---------- */
   const leader = () => { const picked = bossPicked(), all = Object.keys(BOSSES); return BOSSES[picked] ? picked : all[0]; }; // whoever is chosen for the next battle
@@ -138,14 +179,14 @@
   let goal = 0, late = 0, raids = 0, raidAt = -1;
   const atPad = p => p ? { x: p.x, y: p.y, high: 1.6 } : null;
   function rouseAt(a, r, n) { for (let k = 0; k < n; k++) { const b = a + (Math.random() - .5) * .5, d = r + Math.random() * 5; rouse('walker', ...freeNear(Math.cos(b) * d, Math.sin(b) * d)); } }
+  const quietDead = () => { beginMission('zombie'); const m = battle.mission; m.tigers = 99; for (const kind in DEAD) m.told[kind] = true; }; // no big one comes in a lesson, and no news of those who would come later
+  const noNight = () => { battle.mission.purse = -1e9; const house = bunkerOf(); if (house) house.hp = Math.max(house.hp, house.full * .5); }; // the dead come only from here
+  const thickest = () => { const s = squads.filter(o => o.horde && o.men.length).sort((a, b) => b.men.length - a.men.length)[0], n = s?.men.length; return s ? { x: s.men.reduce((a, o) => a + o.x, 0) / n, y: s.men.reduce((a, o) => a + o.y, 0) / n } : null; }; // the middle of the largest horde
   COURSES.push({ key: 'zombie', name: '좀비 디펜스', icon: 'skull', about: '포좌, 바리케이드, 폭격으로 버티기', unit: '분대', ground: () => GRAVEYARD,
-    begin() { beginMission('zombie'); battle.mission.tigers = 99; return mine()[0]; }, // no big one comes in a lesson
+    begin() { quietDead(); return mine()[0]; },
     again() { put('rifle', ...freeNear(...BASES[0]), .8); },
-    keep() {
-      battle.mission.purse = -1e9; // the dead come only from here
-      const house = bunkerOf(); if (house) house.hp = Math.max(house.hp, house.full * .5);
-    },
-    end: { title: '좀비 튜토리얼 완료', story: '실제 방어전에서는 좀비가 사방에서 끝없이 몰려오고, 갈수록 빠른 좀비, 단단한 좀비, 보스가 섞입니다. 가운데 건물이 무너지면 끝나고, 얼마나 버텼는지가 기록으로 남습니다. 생산에서는 자금으로 분대와 전차도 뽑을 수 있습니다. 쓰러진 아군은 8초 뒤 좀비로 일어나니 조심하세요.' },
+    keep() { noNight(); },
+    end: { title: '좀비 튜토리얼 완료', story: '실제 방어전에서는 좀비가 사방에서 끝없이 몰려오고, 갈수록 빠른 좀비, 단단한 좀비, 보스가 섞입니다. 가운데 건물이 무너지면 끝나고, 얼마나 버텼는지가 기록으로 남습니다. 생산에서는 자금으로 분대와 전차도 뽑을 수 있습니다. 쓰러진 아군은 8초 뒤 좀비로 일어나니 조심하세요. 폭격은 지원 버튼을 누르면 나오는 창에 있습니다. 자금이 남기 시작하면 좀비 후반 강화 튜토리얼을 해 보세요.' },
     steps: [
       { title: '포좌에 무기 놓기', free: true, at: () => atPad(pads().find(p => !p.type)), text: `좀비를 막아 가운데 건물을 지키는 싸움입니다. 노란 표시의 <b>빈 포좌</b>를 ${mouse('클릭하고')}${finger('누르고')} 무기를 하나 고르세요. 무기값은 좀비를 처치해 번 <b>자금</b>으로 냅니다.`,
         begin: () => rich(320, 0), now: () => padOpen() >= 0 && !pads()[padOpen()]?.type ? '무기를 고르세요' : '', done: () => pads().filter(p => p.type).length > 2 },
@@ -159,11 +200,60 @@
         each: dt => { if ((late -= dt) < 0 && deadCount() < 14) { late = 2.4; const g = chart.graves[Math.random() * chart.graves.length | 0]; rouseAt(Math.atan2(g.y, g.x), 15, 2); } },
         now: () => `처치 ${Math.max(0, 15 - goal + battle.mission.kills)}/15`, done: () => battle.mission.kills >= goal },
       { title: '폭격 부르기', free: true, tap: () => raidAt >= 0 || aiming ? [] : one('raid'),
-        at: () => { const s = raidAt < 0 && squads.filter(o => o.horde && o.men.length).sort((a, b) => b.men.length - a.men.length)[0]; if (!s) return null; const n = s.men.length; return { x: s.men.reduce((a, o) => a + o.x, 0) / n, y: s.men.reduce((a, o) => a + o.y, 0) / n }; },
+        at: () => raidAt < 0 ? thickest() : null,
         begin() { const m = battle.mission; m.gauge = raidNeed(m); raids = m.raids; raidAt = -1; for (const s of squads) if (s.horde) { men = men.filter(o => o.squad !== s); s.men = []; } const g = chart.graves[0]; rouseAt(Math.atan2(g.y, g.x), 17, 26); },
         each() { const m = battle.mission; if (raidAt < 0 && m.raids > raids) raidAt = battle.time; if (raidAt < 0) { m.gauge = raidNeed(m); if (deadCount() < 12) { const g = chart.graves[0]; rouseAt(Math.atan2(g.y, g.x), 17, 14); } } },
         text: () => `좀비를 연달아 처치하면 <b>폭격</b>이 충전됩니다. 지금은 가득 찼습니다. ${press('폭격', CALLS.air.letter)}을 누르고 좀비가 가장 많이 뭉친 곳을 ${mouse('클릭하세요.')}${finger('눌렀다 떼세요.')}`,
         now: () => raidAt >= 0 ? '폭격기가 옵니다' : aiming ? '좀비 떼의 한가운데를 고르세요' : '', done: () => raidAt >= 0 && battle.time - raidAt > ZOMBIE.bombs.fuse + 2.5 },
+    ] });
+
+  /* ---------- the zombies, once every pit has its weapon ---------- */
+  const mission = () => battle.mission, best = () => pads().find(p => p.type === 'mg' && p.level > 2), fresh4 = () => pads().find(p => p.spare !== undefined); // the pit made in the lesson
+  const inMenu = (menu, ...acts) => $(menu).hidden ? [] : acts.flatMap(a => [...$(menu).querySelectorAll(a)]), openStudy = () => !$('studymenu').hidden ? [] : phone.matches && !$('make').classList.contains('open') ? one('open') : one('study');
+  const spend = n => { stock[0].manpower = Math.max(stock[0].manpower, n); }; // more than enough for this step
+  const afresh = n => { oneSheet(); spend(n); }; // the sheet of the step before is closed: on a phone it would lie over the next sign
+  const heartAt = () => { const [x, y] = coreAt(); return { x, y, high: 4 }; }, crowd = (g, n) => { if (deadCount() < 12) rouseAt(Math.atan2(chart.graves[g].y, chart.graves[g].x), 17, n); };
+  const bigCalls = () => spentOn(mission(), 'barrage') + spentOn(mission(), 'napalm');
+  const steeled = () => battle.mission.gates.some(g => g.tier > 0);
+  let before = 0, since = -1, turned = false;
+  COURSES.push({ key: 'late', name: '좀비 후반 강화', icon: 'gear', about: '포좌가 다 찬 뒤 자금 쓰는 법', unit: '분대', ground: () => GRAVEYARD, teaches: 'late',
+    begin() {
+      quietDead(); const kinds = ['mg', 'flame', 'mg', 'mortar', 'at'];
+      pads().forEach((p, k) => { armPad(p, kinds[k % kinds.length]); p.level = k ? 2 : 3; }); pitsOf(mission()).told = true;
+      return mine()[0];
+    },
+    again() { put('rifle', ...freeNear(...BASES[0]), .8); },
+    keep() { noNight(); },
+    end: { title: '좀비 후반 강화 튜토리얼 완료', story: '포좌가 다 차면 자금을 여러 곳에 나눠 쓰세요. 무기는 5단계부터 끝없이 강화할 수 있고, 새 포좌는 두 개까지 만듭니다. 문은 콘크리트까지 올라가고, 가운데 건물은 보강할수록 피해를 덜 받습니다. 연구의 막사를 올리면 병력을 더 뽑을 수 있습니다. 같은 것을 거듭 살수록 비싸집니다. 계약은 시간 안에 다 막지 못하거나 가운데 건물이 크게 부서지면 판돈을 잃으니 버틸 만할 때 거세요.' },
+    steps: [
+      { title: '두 갈래 중 하나로', free: true, at: () => atPad(best()), begin: () => afresh(1200), tap: () => padOpen() === best()?.k ? inMenu('padmenu', '[data-act^=way]') : [],
+        text: `포좌가 모두 찼습니다. 이제 무기를 더 키울 차례입니다. 노란 표시의 <b>3단계 무기</b>를 ${mouse('클릭하고')}${finger('누르고')} <b>두 갈래</b> 중 마음에 드는 쪽을 고르세요. 한번 고르면 철거하기 전에는 바꿀 수 없습니다.`,
+        done: () => pads().some(p => p.way) },
+      { title: '새 포좌 만들기', free: true, at: () => fresh4() ? atPad(fresh4()) : { ...pitSpots()[0], high: 2.4 }, begin: () => afresh(2700), tap: () => fresh4() ? [] : inMenu('padmenu', '[data-act=dig]'),
+        text: `<b>자물쇠 표시</b>가 있는 자리에는 포좌를 더 만들 수 있습니다. 노란 표시의 자물쇠를 ${mouse('클릭해')}${finger('눌러')} 포좌를 만들고, 이어서 무기를 하나 놓으세요.`,
+        now: () => fresh4() ? padOpen() === fresh4().k ? '놓을 무기를 고르세요' : '새 포좌를 눌러 무기를 놓으세요' : '', done: () => !!fresh4()?.type },
+      { title: '문과 건물 튼튼하게', free: true, at: () => steeled() ? heartAt() : { x: gateNow().x, y: gateNow().y, high: 2 },
+        begin() { afresh(900); turned = false; hurtGate(gateNow(), ZOMBIE.gate * .5); const house = bunkerOf(); house.hp = house.full * .7; },
+        tap: () => ($('padmenu').getAttribute('aria-label') === chart.heart) !== steeled() ? [] : inMenu('padmenu', steeled() ? '[data-post=fix]' : '[data-post=raise]'),
+        text: () => `문과 가운데 건물도 자금으로 손볼 수 있습니다. 노란 표시의 <b>문</b>을 ${mouse('클릭해')}${finger('눌러')} <b>${POSTWORK.gate.name[1]}</b>으로 강화하고, 다음에는 <b>${chart.heart}</b>를 ${mouse('클릭해')}${finger('눌러')} <b>수리</b>하세요. 분대가 없어도 바로 고쳐집니다.`,
+        each() { if (steeled() && !turned) { turned = true; oneSheet(); look(); } }, // on to the building
+        now: () => steeled() ? `${chart.heart} 수리하기` : '문 강화하기', done: () => steeled() && postOf(mission()).fixes > 0 },
+      { title: '연구하기', free: true, begin: () => afresh(1700), tap: () => $('studymenu').hidden ? openStudy() : inMenu('studymenu', '[data-act=ammo]'),
+        text: () => `연구는 진지 전체를 강하게 만듭니다. ${finger('<b>생산</b>을 열고 ')}<b>강화와 연구</b>를 눌러 <b>${STUDY.ammo.name}</b> 연구를 한 단계 올리세요. 포좌와 분대의 피해량이 함께 늘어납니다.`,
+        done: () => studied('ammo') > 0 },
+      { title: '분대 무장하기', free: true, at: () => chosen().some(s => takesKit(s, 'arms')) ? null : badgeOf(mine().find(s => takesKit(s, 'arms'))), begin: () => afresh(900), tap: () => !chosen().length ? [] : $('studymenu').hidden ? openStudy() : inMenu('studymenu', '[data-act=arms]', '[data-act=coat]'),
+        text: () => `같은 창에서 분대도 강화합니다. 분대를 고르고 <b>강화와 연구</b>에서 <b>${KIT.arms.name}</b>이나 <b>${KIT.coat.name}</b>를 올리세요. 분대가 전멸하면 함께 사라지니 오래 살릴 분대에 쓰세요.`,
+        now: () => chosen().length ? '' : '먼저 분대를 고르세요', done: () => mine().some(s => kitOf(s, 'arms') + kitOf(s, 'coat') > 0) },
+      { title: '포격과 네이팜 부르기', free: true, tap: () => since >= 0 || aiming ? [] : $('firemenu').hidden ? one('raid') : inMenu('firemenu', '[data-act=barrage]', '[data-act=napalm]'), at: () => since < 0 ? thickest() : null,
+        begin() { afresh(900); before = bigCalls(); since = -1; crowd(0, 26); },
+        each() { if (since < 0 && bigCalls() > before) since = battle.time; if (since < 0) { spend(400); crowd(0, 14); } },
+        text: () => `급할 때는 자금으로 포를 부릅니다. <b>지원</b>을 누르고 <b>${CALLS.barrage.name}</b>이나 <b>${CALLS.napalm.name}</b>을 고른 뒤, 좀비가 뭉친 곳을 ${mouse('클릭하세요.')}${finger('눌렀다 떼세요.')} 처치로 충전되는 무료 <b>폭격</b>도 이 창에 있습니다.`,
+        now: () => since >= 0 ? '곧 떨어집니다' : aiming ? '좀비 떼의 한가운데를 고르세요' : '', done: () => since >= 0 && battle.time - since > 7 },
+      { title: '위험한 계약', free: true, tap: () => dealsOf(mission()).pact ? [] : $('firemenu').hidden ? one('raid') : inMenu('firemenu', '[data-act=rush]'),
+        begin() { afresh(900); before = dealsOf(mission()).won; },
+        each() { const q = dealsOf(mission()); if (!q.pact) { q.next = Math.min(q.next, battle.time); spend(400); } }, // no waiting here, also after one that was lost
+        text: () => `<b>지원</b> 창 아래쪽의 <b>위험한 계약</b>에 판돈을 걸면 더 센 떼가 옵니다. 시간 안에 모두 처치하면 몇 배로 돌려받습니다. <b>${PACT.kinds.rush.name}</b>를 골라 막아 보세요.`,
+        now: () => { const m = mission(), { pact } = dealsOf(m); return !pact ? '' : battle.time < pact.at ? '곧 몰려옵니다' : `남은 좀비 ${pactLeft(m)}마리`; }, done: () => { const q = dealsOf(mission()); return q.won > before || !q.pact && q.n - q.won > 1; } }, // whoever has lost two has seen how it goes
     ] });
 
   /* ---------- choosing one ---------- */

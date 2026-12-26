@@ -79,10 +79,11 @@ MISSION_PLAY.zombie = {
     const rules = OWN[chart.own], counts = q => !m.fellBack || q.x > chart.lines[0] + 5; // fellBack: the outer wall is lost, and nobody is sent there any more
     const broken = m.gates.filter(g => g.hp <= 0 && counts(g)).length, down = m.pads.filter(p => p.type && p.hp <= 0 && counts(p)).length;
     if (battle.time - (m.soreAt ?? -9) < 2) return [`${josa(chart.heart, '이', '가')} 공격받고 있습니다`, 'bad'];
-    if (battle.time < ZOMBIE.first) return ['포좌를 눌러 무기를 놓으세요', ''];
+    if (battle.time < ZOMBIE.first) return [battle.lesson ? '노란 표시를 따라 해 보세요' : '포좌를 눌러 무기를 놓으세요', ''];
     if (rules?.first?.(m)) return rules.news(m);
     if (down) return [`쓰러진 사수 ${down}곳. 포좌를 눌러 다시 배치하세요`, 'bad'];
     if (broken) return [`문 ${broken}곳이 뚫렸습니다. 문을 누르거나 분대를 세워 고치세요`, 'bad'];
+    if (battle.lesson) return ['노란 표시를 따라 해 보세요', '']; // nothing comes by itself in one
     const t = battle.time - ZOMBIE.first, x = t % (tideOf().rise + tideOf().ebb), big = ZOMBIE.tiger * (m.tigers + 1) - battle.time, side = [...new Set(m.open.slice(0, 2).map(graveSide))].join(', ');
     const own = OWN[chart.own]?.news?.(m); if (own) return own;
     if (big < ZOMBIE.warn) return [`${bossesAt(m.tigers + 1).map(k => DEAD[k].name).join(', ')}까지 ${Math.ceil(big)}초`, 'bad'];

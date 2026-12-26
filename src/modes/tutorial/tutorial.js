@@ -1,7 +1,7 @@
 // The lessons: short, guided matches. This file holds what runs them and the first one, on the village map with one rifle squad:
 // move, take a flag, use cover, go into a house, take a star and hold it until the enemy's score is gone. The others are in lessons.js.
 // A lesson is an ordinary match with the computer player switched off; the few enemies are sent from here. battle.lesson is true in all of them.
-//   a course   { key, name, icon, about, unit: what the player commands, ground(): its battlefield, side(): the player's faction, teaches: 'calls' or 'dig' for what other lessons lock,
+//   a course   { key, name, icon, about, unit: what the player commands, ground(): its battlefield, side(): the player's faction, teaches: 'calls', 'dig', 'groups' or 'late' for what other lessons lock,
 //                begin(): sets the scene and returns the squad to look at, keep(dt, last): every frame, again(): help when every squad is lost, end: { title, story }, steps }
 //   a step     { title, text, at(): where the yellow sign stands, begin(), each(dt), now(): the line that keeps changing, done(): when to go on, tap(): the button to press now, free: needs no chosen squad }
 'use strict';
@@ -98,7 +98,7 @@ let lessonKit; // what lessons.js builds with
     },
     keep(dt, last) { if (!last) { score[1] = FOE_SCORE; noFlags(); } }, // a star taken early does not end the lesson
     end: { title: '승리. 이제 실제 전투입니다', story: '★을 적보다 많이 지켜 적 점수를 0으로 만들었습니다. 실제 전투에서도 똑같이 하면 이깁니다. 점수는 양쪽 모두 300점이고 ★은 세 곳입니다. 적 본부를 점령하면 점수와 상관없이 바로 이기고, 아군 본부를 빼앗기면 바로 집니다. 모은 인력과 연료로 병력을 더 뽑고, 병사가 많이 쓰러진 분대는 후퇴시켜 본부에서 보충하세요.' } });
-  lessonKit = { mouse, finger, near, foes, flagged, enemy, noFlags };
+  lessonKit = { mouse, finger, near, foes, flagged, enemy, noFlags, look };
   function begin(c) {
     if ($('go').disabled) return; // a battlefield is still being drawn
     const ground = c.ground();
@@ -119,7 +119,7 @@ let lessonKit; // what lessons.js builds with
     requestAnimationFrame(() => { if (teaching) { tidy(); look(); } }); // the card has a size only once the menu is gone
   }
   teachCourse = begin;
-  function end() { teaching = false; robots[1] = true; point([]); document.body.classList.remove('teaching', 'teachcalls', 'teachdig', 'lessonaside'); }
+  function end() { teaching = false; robots[1] = true; point([]); document.body.classList.remove('teaching', 'teachcalls', 'teachdig', 'teachgroups', 'teachlate', 'lessonaside'); }
   function quit() {
     end(); running = false; if (halted) setHalted(false);
     drop(); aimStrike(false); stopPlacing(); openDig(false); picked.clear(); newBattle(); fresh = true;
@@ -133,7 +133,7 @@ let lessonKit; // what lessons.js builds with
       if ($('panel').hidden) return; // refreshPanels() opens the result first
       end();
       $('title').textContent = course.end.title;
-      $('story').textContent = course.end.story;
+      $('story').textContent = typeof course.end.story === 'function' ? course.end.story() : course.end.story;
       campaign.rest(); $('lessonmore').hidden = false;
       return;
     }

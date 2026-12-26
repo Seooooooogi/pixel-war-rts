@@ -110,7 +110,7 @@ Object.assign(MORE, {
   callTerms = (t, kind) => undead() && isBought(kind) ? { manpower: boughtPrice(battle.mission, kind), fuel: 0, wait: SUPPORT[kind].wait } : terms(t, kind);
   whyNoCall = (t, kind) => {
     if (!undead() || !isBought(kind)) return able(t, kind);
-    if (battle.lesson) return '튜토리얼에서는 폭격만 부를 수 있습니다';
+    if (lateShut()) return '튜토리얼에서는 폭격만 부를 수 있습니다';
     support().ready[kind] ||= [0, 0]; // a match saved before there were any
     const wait = callWait(t, kind);
     return wait > 0 ? `${CALLS[kind].name}: ${Math.ceil(wait)}초 뒤에 준비됩니다` : funds() < boughtPrice(battle.mission, kind) ? '자금이 모자랍니다' : '';
@@ -129,7 +129,7 @@ const pactMen = m => { const list = [], { pact } = dealsOf(m); if (pact) for (co
 const pactLeft = m => pactMen(m).length + (dealsOf(m).pact?.left || 0);
 function whyNotFund(act) { // what stands in the way of the charge or of a contract
   const m = battle.mission;
-  if (battle.lesson) return '튜토리얼에서는 쓸 수 없습니다';
+  if (lateShut()) return '튜토리얼에서는 쓸 수 없습니다';
   if (act === 'charge') return m.gauge >= raidNeed(m) ? '폭격이 이미 준비됐습니다' : funds() < chargePrice(m) ? '자금이 모자랍니다' : '';
   if (!Object.hasOwn(PACT.kinds, act)) return '알 수 없는 명령입니다';
   const q = dealsOf(m);
@@ -202,7 +202,7 @@ function stepPact(m, dt) { // from stepUndead()
 /* ---------- the sheet, and the figures of the contract that is going on ---------- */
 {
   const button = $('raid'), menu = $('firemenu'), pill = $('pact'), title = button.querySelector('b'), put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
-  const playing = () => undead() && active() && !battle.lesson;
+  const playing = () => undead() && active() && !lateShut();
   let drawn = '', openedAt = 0;
   const ABOUT = { barrage: '넓은 곳에 포탄을 퍼붓습니다', napalm: `${SUPPORT.napalm.lasts}초 동안 불길로 길목을 막습니다`, air: '폭격기 세 대가 줄지어 폭탄을 떨어뜨립니다', charge: '폭격을 바로 부를 수 있습니다' };
   const open = on => {
@@ -227,7 +227,7 @@ function stepPact(m, dt) { // from stepUndead()
     menu.innerHTML = drawn = html;
     if (had) menu.querySelector(`[data-act="${had}"]`)?.focus({ preventScroll: true });
   }
-  openFire = () => { if (battle.lesson) aimStrike('air'); else open(menu.hidden); }; // from the button, in zombiescreen.js
+  openFire = () => { if (lateShut()) aimStrike('air'); else open(menu.hidden); }; // from the button, in zombiescreen.js
   menu.addEventListener('click', e => {
     const act = e.target.closest('button')?.dataset.act;
     if (!act || !playing() || performance.now() - openedAt < 350) return; // see zombiescreen.js: the tap that opened it
@@ -246,8 +246,8 @@ function stepPact(m, dt) { // from stepUndead()
 
   const plain = refreshPanels;
   refreshPanels = () => {
-    plain(); put(title, undead() && battle.lesson ? '폭격' : '지원');
-    const on = undead() && !battle.over && !battle.lesson, m = battle.mission;
+    plain(); put(title, undead() && lateShut() ? '폭격' : '지원');
+    const on = undead() && !battle.over && !lateShut(), m = battle.mission;
     if (!on || !playing() || padOpen() >= 0 || !digMenu.hidden) open(false);
     const deal = on && !!dealsOf(m).pact; if (pill.hidden === deal) pill.hidden = !deal;
     if (!on) return;
@@ -264,7 +264,7 @@ function stepPact(m, dt) { // from stepUndead()
 {
   const menu = $('padmenu'), BUILDING = -1, SHUT = null;
   let open = SHUT, built = '', openedAt = 0;
-  const playing = () => undead() && active() && !battle.watch && !battle.lesson;
+  const playing = () => undead() && active() && !battle.watch && !lateShut();
   const spotOf = k => { if (k !== BUILDING) return battle.mission.gates[k]; const [x, y] = coreAt(); return { x, y }; };
   const nameOf = k => { // as in hurtGate()
     if (k === BUILDING) return chart.heart;

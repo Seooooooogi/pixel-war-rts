@@ -74,7 +74,7 @@ function raiseGun(k, way = 0) { // way: 1 or 2, from level 3 to 4 only
 const pitsOf = m => m.pits ||= { later: [], told: false };
 const pitPrice = () => dealNow(PITS.dig[Math.min(battle.mission.pads.filter(p => p.spare !== undefined).length, PITS.dig.length - 1)]);
 function pitSpots() { // the places of this map where nobody has paid yet, in the shape of a pad
-  if (!undead() || battle.lesson || battle.demo) return [];
+  if (!undead() || lateShut() || battle.demo) return [];
   return (PITS.spare[chart.key] || []).flatMap(([x, y, face], n) => battle.mission.pads.some(p => p.spare === n) ? [] : [{ k: PITS.at + n, x, y, face, shut: true, type: null, level: 0, hp: 0 }]);
 }
 const padAt = k => k < PITS.at ? battle.mission.pads[k] : battle.mission.pads.find(p => p.spare === k - PITS.at) || pitSpots().find(p => p.k === k); // also by the number of the place it was

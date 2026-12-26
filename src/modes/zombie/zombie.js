@@ -70,6 +70,7 @@ Object.assign(MISSIONS, {
 MISSION_FORCES.zombie = [];
 const goalFor = (t, g) => (g.swap || []).reduce((t, [a, b]) => t.replace(a, b), t.replace('무전 벙커', g.heart)); // a line of the list of what to do, as it reads on this map
 const undead = () => battle.mission?.kind === 'zombie';
+const lateShut = () => battle.lesson && battle.teaches !== 'late'; // what is sold late in a battle stays shut in every lesson but its own (lessons.js)
 const funds = () => Math.floor(stock[0].manpower);
 const deadCount = () => squads.reduce((n, s) => n + (s.horde ? s.men.length : 0), 0);
 const bunkerOf = () => things.find(t => t.name === chart.heart);
