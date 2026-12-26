@@ -87,7 +87,7 @@ const graveyard = (() => {
     placeFirst(kind);
     if (!placing?.touch || !undead()) return;
     const own = crewFor(0, 0), g = [...battle.mission.gates].sort((a, b) => Math.hypot(a.x - own.x, a.y - own.y) - Math.hypot(b.x - own.x, b.y - own.y))[0], out = chart.own ? 3 : 3.5;
-    placing.x = g.x + (onX(g) ? Math.sign(g.x) * out : 0); placing.y = g.y + (onX(g) ? 0 : Math.sign(g.y) * out); if (chart.own) placing.turn = 2; // on a narrow dam only lengthwise
+    placing.x = g.x + (onX(g) ? outward(g) * out : 0); placing.y = g.y + (onX(g) ? 0 : outward(g) * out); if (chart.lines) placing.turn = Math.round(turnBy(facingFor(own, placing.x, placing.y), Math.PI) / (Math.PI / 4)); else if (chart.own) placing.turn = 2; // on a narrow dam only lengthwise
     placing.key = ''; focusOn(placing);
   };
 
@@ -152,7 +152,7 @@ const graveyard = (() => {
   }
   new MutationObserver(best).observe($('panel'), { attributes: true, attributeFilter: ['hidden'] });
   best();
-  $('help').addEventListener('click', () => { if (undead() && !$('panel').hidden) $('missiongoal').innerHTML = MISSIONS.zombie.goals.map(t => t.replace('무전 벙커', chart.heart)).map(t => `<li>${t}</li>`).join(''); });
+  $('help').addEventListener('click', () => { if (undead() && !$('panel').hidden) $('missiongoal').innerHTML = MISSIONS.zombie.goals.map(t => goalFor(t, chart)).map(t => `<li>${t}</li>`).join(''); });
   function over() { // from campaign.over(), right after the result is shown
     const m = battle.mission, t = Math.floor(m.end ??= battle.time);
     $('title').textContent = t > m.before && m.before ? `새 기록: ${span(t)}` : `${span(t)} 버팀`;

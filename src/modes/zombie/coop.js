@@ -34,7 +34,7 @@ function beginCoop(level) { // right after newBattle(level), on both machines al
   stock[0].manpower = share;
   Object.assign(m, { more: COOP.flow, tough: COOP.health, share: COOP.pay, helped: true, pings: [], given: [0, 0], purses: [stock[0], { ...stock[0], gain: [0, 0] }], lines: [queues[0], []] });
   for (const s of own) s.seat = 0;
-  withSeat(1, () => { for (const s of own) missionSquad(0, s.type, ...freeNear(-s.x, -s.y), s.face + Math.PI); }); // the friend's come out on the other side of the bunker
+  withSeat(1, () => { for (const s of own) missionSquad(0, s.type, ...freeNear(chart.lines ? s.x + 3.4 : -s.x, -s.y), chart.lines ? s.face : s.face + Math.PI); }); // the friend's come out on the other side of the bunker, or of the street
   m.pads.filter(p => p.type).forEach((p, k) => { p.seat = k % 2; });
   battle.record = { mode: 'coop', name: '좀비 디펜스 협동', rates: false, note: '버티지 못함' };
 }

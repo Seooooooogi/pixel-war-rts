@@ -1,10 +1,10 @@
 // Zombie defence: pay, the air raid, fresh men, every step, and what is different from other battles.
 'use strict';
 /* ---------- pay, chains and the air raid ---------- */
-const raidNeed = m => ZOMBIE.bombs.need + ZOMBIE.bombs.more * m.raids;
+const raidNeed = m => (ZOMBIE.bombs.need + ZOMBIE.bombs.more * m.raids) * (chart.toll ?? 1);
 function reward(o) { // one of them is down
   if (battle.over) return;
-  const m = battle.mission, k = DEAD[o.squad.horde], pay = k.pay * (chart.pay ?? 1) * ZOMBIE.level.pay[m.level] / EASE * (m.share || 1), by = o.slain || 'other'; // the fewer they are, the more each brings in
+  const m = battle.mission, k = DEAD[o.squad.horde], pay = k.pay * ((k.boss ? chart.prize : 0) || (chart.pay ?? 1)) * ZOMBIE.level.pay[m.level] / EASE * (m.share || 1), by = o.slain || 'other'; // the fewer they are, the more each brings in
   if (k === DEAD.bomber) m.booms.push({ x: o.x, y: o.y, at: battle.time + .12, by });
   if (k.last) k.last(o, m);
   if (by === 'self') return; // he got where he wanted to go
@@ -40,7 +40,7 @@ function stepTroops(dt) { // they come out of the bunker, as from a headquarters
   const q = queues[0][0];
   if (!q || (q.left -= dt) > 0) return;
   queues[0].shift();
-  const s = missionSquad(0, q.type, ...freeNear(BASES[0][0], BASES[0][1] + 1, gridOf(q.type)), Math.PI / 2);
+  const s = missionSquad(0, q.type, ...freeNear(BASES[0][0], BASES[0][1] + 1, gridOf(q.type)), chart.lines ? Math.PI : Math.PI / 2);
   hear('ready'); tell(`${s.name} 도착`);
 }
 
@@ -73,17 +73,19 @@ function stepUndead(dt) {
 MISSION_PLAY.zombie = {
   clock: '버틴 시간',
   begin: beginZombies,
-  step() {}, pull: () => 0, marks: () => [], spot: () => ({ x: 0, y: 0 }),
+  step() {}, pull: () => 0, marks: () => [], spot: () => { const [x, y] = chart.view || coreAt(); return { x, y }; },
   news(m) {
-    const broken = m.gates.filter(g => g.hp <= 0).length, down = m.pads.filter(p => p.type && p.hp <= 0).length;
+    const rules = OWN[chart.own], counts = q => !m.fellBack || q.x > chart.lines[0] + 5; // fellBack: the outer wall is lost, and nobody is sent there any more
+    const broken = m.gates.filter(g => g.hp <= 0 && counts(g)).length, down = m.pads.filter(p => p.type && p.hp <= 0 && counts(p)).length;
     if (battle.time - (m.soreAt ?? -9) < 2) return [`${josa(chart.heart, '이', '가')} 공격받고 있습니다`, 'bad'];
     if (battle.time < ZOMBIE.first) return ['포좌를 눌러 무기를 놓으세요', ''];
+    if (rules?.first?.(m)) return rules.news(m);
     if (down) return [`쓰러진 사수 ${down}곳. 포좌를 눌러 다시 배치하세요`, 'bad'];
     if (broken) return [`문 ${broken}곳이 뚫렸습니다. 분대를 세워 고치세요`, 'bad'];
-    const t = battle.time - ZOMBIE.first, x = t % (ZOMBIE.tide.rise + ZOMBIE.tide.ebb), big = ZOMBIE.tiger * (m.tigers + 1) - battle.time, side = [...new Set(m.open.slice(0, 2).map(graveSide))].join(', ');
+    const t = battle.time - ZOMBIE.first, x = t % (tideOf().rise + tideOf().ebb), big = ZOMBIE.tiger * (m.tigers + 1) - battle.time, side = [...new Set(m.open.slice(0, 2).map(graveSide))].join(', ');
     const own = OWN[chart.own]?.news?.(m); if (own) return own;
     if (big < ZOMBIE.warn) return [`${bossesAt(m.tigers + 1).map(k => DEAD[k].name).join(', ')}까지 ${Math.ceil(big)}초`, 'bad'];
-    return x > ZOMBIE.tide.rise ? ['잠시 잦아듭니다. 지금 고치고 강화하세요', 'good'] : [`${side}에서 몰려옵니다`, ''];
+    return x > tideOf().rise ? ['잠시 잦아듭니다. 지금 고치고 강화하세요', 'good'] : [`${side}에서 몰려옵니다`, ''];
   },
   amount: m => `${chart.heart.split(' ').at(-1)} ${Math.ceil(m.done * 100)}%`,
   report: m => `${missionClock(Math.floor(battle.time))} 동안 좀비 ${m.kills}마리를 처치했습니다.`,

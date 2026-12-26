@@ -58,7 +58,7 @@ const campaign = (() => {
     $('brief').hidden = !on();
     $('brief').textContent = s.brief + (d ? ` ${bestOf(s, d)}` : '');
     $('panel').classList.toggle('goals', !!mission);
-    if (mission) $('missiongoal').innerHTML = MISSIONS[mission].goals.map(t => `<li>${grave() ? t.replace('무전 벙커', yardPicked().heart) : t}</li>`).join('');
+    if (mission) $('missiongoal').innerHTML = MISSIONS[mission].goals.map(t => `<li>${grave() ? goalFor(t, yardPicked()) : t}</li>`).join('');
     if (battle?.over && battle.stage === (on() ? cur : undefined)) return; // the result screen keeps its own buttons
     if (!drawing) plain();
   }

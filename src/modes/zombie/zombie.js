@@ -61,6 +61,7 @@ Object.assign(MISSIONS, {
   },
 });
 MISSION_FORCES.zombie = [];
+const goalFor = (t, g) => (g.swap || []).reduce((t, [a, b]) => t.replace(a, b), t.replace('무전 벙커', g.heart)); // a line of the list of what to do, as it reads on this map
 const undead = () => battle.mission?.kind === 'zombie';
 const funds = () => Math.floor(stock[0].manpower);
 const deadCount = () => squads.reduce((n, s) => n + (s.horde ? s.men.length : 0), 0);
@@ -71,9 +72,18 @@ const bunkerOf = () => things.find(t => t.name === chart.heart);
 //   pads    { x, y, face } of the weapon pits                              graves  { x, y, way? } where the dead come out; way: what a heavy one drives along to its gate
 //   rate, pay, grow  times how many come, what each brings in and how fast their health grows, 1 when left out
 //   first, second  where the first two squads stand, clear of the pits; stand  how far outside the walls the general stops. Both may be left out
+//   core    the middle that has to be held, when it is not the origin          lines   x of each wall across a street, the outer one first: they come from smaller x only. Every gate stands on one of them
+//   march   (o) => the way one of them goes while he is far off, or nothing     words   what each gate is called; view: where the camera starts
+//   crowd, press, tide  instead of most, flow, tide in ZOMBIE                             frail, mix, toll  times their health, the share of the special ones, and the kills an air raid takes
+//   stream  how many there may be before the steady flow waits; what else comes may fill it up to crowd
+//   pierce, burn, thin  times the men a shell of the anti-tank gun goes through (rounded up), the heat of the flamethrower, and for each level what bullets do to armour
+//   swap    [from, to] in the texts of what to do; tips: other words when a kind first comes
+//   prize   like pay, for the big ones only                                    bodies  how many of the fallen stay on the ground
 //   bosses  their order                                                    own     name of the rules that only this map has, see OWN in zombieboss.js
-const square = (x, y) => Math.max(Math.abs(x), Math.abs(y)), rimOf = (x, y) => Math.max(Math.abs(x) - chart.post[0], Math.abs(y) - chart.post[1]); // how far from the middle; how far outside the walls, below 0 inside
-const onX = g => Math.abs(g.x) > chart.post[0] - .5; // does this gate stand on one of the two walls across x?
+const MIDDLE = [0, 0], coreAt = () => chart.core || MIDDLE, mostDead = () => chart.crowd ?? ZOMBIE.most, tideOf = () => chart.tide || ZOMBIE.tide;
+const square = (x, y) => { const c = coreAt(); return Math.max(Math.abs(x - c[0]), Math.abs(y - c[1])); }, rimOf = (x, y) => chart.lines ? chart.lines[0] - x : Math.max(Math.abs(x) - chart.post[0], Math.abs(y) - chart.post[1]); // how far from the middle; how far outside the walls, below 0 inside
+const onX = g => !!chart.lines || Math.abs(g.x) > chart.post[0] - .5; // does this gate stand on one of the two walls across x?
+const outward = g => chart.lines ? -1 : Math.sign(onX(g) ? g.x : g.y), outOf = (g, x, y) => chart.lines ? g.x - x : rimOf(x, y); // which way is out at this gate; how far outside its wall
 
 /* ---------- the beginning ---------- */
 function beginZombies(m) {
@@ -90,7 +100,7 @@ function beginZombies(m) {
     pads: chart.pads.map((p, k) => ({ k, x: p.x, y: p.y, face: p.face, yaw: p.face, type: null, level: 0, hp: 0 })),
   });
   battle.record = { mode: 'zombie', name: '좀비 디펜스', rates: false, note: '버티지 못함' };
-  missionSquad(0, 'rifle', ...(chart.first || [3.4, 4.2]), .8); missionSquad(0, 'flamer', ...(chart.second || [-4.2, .5]), 3.1);
+  missionSquad(0, 'rifle', ...(chart.first || [3.4, 4.2]), chart.lines ? Math.PI : .8); missionSquad(0, 'flamer', ...(chart.second || [-4.2, .5]), 3.1);
   for (const k of [0, 2]) armPad(m.pads[k], 'mg');
   deadWays = null;
 }
@@ -99,21 +109,22 @@ function waysIn() {
   if (deadWays) return deadWays;
   const kept = [];
   for (let c = 0; c < NAV * NAV; c++) if (nav[c]) { const x = NAV0 + (c % NAV + .5) * CELL, y = NAV0 + ((c / NAV | 0) + .5) * CELL; if (square(x, y) < 2.6) { kept.push(c, nav[c]); nav[c] = 0; } } // to its middle, or they would all come to one side of it
-  deadWays = distanceField(0, 0, -1);
+  deadWays = distanceField(...coreAt(), -1);
   for (let k = 0; k < kept.length; k += 2) nav[kept[k]] = kept[k + 1];
   return deadWays;
 }
 
 /* ---------- where and when they come ---------- */
-function tideNow(t) { const d = ZOMBIE.tide, x = t % (d.rise + d.ebb); return x < d.rise ? lerp(d.low, d.high, x / d.rise) : d.calm; }
-const flowNow = (t, level) => { const [a, b, c] = ZOMBIE.flow; return (a + b * t + c * t * t) * (chart.rate ?? 1) * ZOMBIE.level.flow[level] * EASE * tideNow(t) * (battle.mission.more || 1); }; // EASE: match.js
-const healthNow = (t, level) => (1 + (Math.max(0, t - ZOMBIE.tough[0]) * ZOMBIE.tough[1] + Math.max(0, t - ZOMBIE.tough[2]) * Math.max(0, t - ZOMBIE.tough[2]) * ZOMBIE.tough[3]) * (chart.grow ?? 1)) * ZOMBIE.level.health[level] * EASE * (battle.mission.tough || 1); // more, tough, share: coop.js
+function tideNow(t) { const d = tideOf(), x = t % (d.rise + d.ebb); return x < d.rise ? lerp(d.low, d.high, x / d.rise) : d.calm; }
+const flowNow = (t, level) => { const [a, b, c] = chart.press || ZOMBIE.flow; return (a + b * t + c * t * t) * (chart.rate ?? 1) * ZOMBIE.level.flow[level] * EASE * tideNow(t) * (battle.mission.more || 1); }; // EASE: match.js
+const healthNow = (t, level) => (1 + (Math.max(0, t - ZOMBIE.tough[0]) * ZOMBIE.tough[1] + Math.max(0, t - ZOMBIE.tough[2]) * Math.max(0, t - ZOMBIE.tough[2]) * ZOMBIE.tough[3]) * (chart.grow?.[level] ?? chart.grow ?? 1)) * (chart.frail ?? 1) * ZOMBIE.level.health[level] * EASE * (battle.mission.tough || 1); // more, tough, share: coop.js
 function graveSide(k) { // where a grave lies, as seen on the screen
-  const g = chart.graves[k], a = project(0, 0, 0), b = project(g.x, g.y, 0);
+  const g = chart.graves[k], a = project(...coreAt(), 0), b = project(g.x, g.y, 0);
   return COMPASS[(Math.round(Math.atan2((b.sy - a.sy) * 1.6, b.sx - a.sx) / (Math.PI / 4)) + 8) % 8];
 }
 function openGraves(m) { // every so often other graves open: neighbours first, and more of them as time goes by
   const all = chart.graves, count = all.length, ring = all.map((g, k) => k).sort((a, b) => Math.atan2(all[a].y, all[a].x) - Math.atan2(all[b].y, all[b].x));
+  if (chart.lines) { const k = Math.random() * count | 0; m.open = all.map((g, n) => (n + k) % count); m.turnAt = battle.time + 45; return; } // across the whole street at all times
   const many = Math.min(count - 2, 2 + Math.floor(battle.time / 110)), was = m.open[0], from = (ring.indexOf(was ?? ring[Math.random() * count | 0]) + 2 + (Math.random() * (count - 3) | 0)) % count;
   m.open = [];
   for (let k = 0; k < many; k++) { const far = k > 1 && k % 2; m.open.push(ring[(from + (far ? (count >> 1) + (k >> 1) : (k + 1 >> 1))) % count]); }
@@ -129,7 +140,7 @@ const hordeOf = kind => { // the squad all of one kind belong to
 };
 function rouse(kind, x, y, slow = 1.3) { // one more of them, climbing out for so many seconds
   const k = DEAD[kind], s = hordeOf(kind), hp = k.hp * healthNow(battle.time, battle.mission.level) * (.85 + Math.random() * .3);
-  const o = { squad: s, team: 1, look: deadLook(kind), vehicle: false, turret: 0, rolled: 0, coax: 0, prey: null, x, y, yaw: Math.atan2(-y, -x), max: hp, hp, goal: null, field: null, gait: Math.random(), pace: k.pace[0] + Math.random() * (k.pace[1] - k.pace[0]), pose: POSE_CRAWL, shot: 0, recoil: 0, burst: 0, scan: 0, target: null, stuck: 0, moving: true, think: Math.random() * .2, up: slow, bite: Math.random() * .6 };
+  const o = { squad: s, team: 1, look: deadLook(kind), vehicle: false, turret: 0, rolled: 0, coax: 0, prey: null, x, y, yaw: Math.atan2(coreAt()[1] - y, coreAt()[0] - x), max: hp, hp, goal: null, field: null, gait: Math.random(), pace: k.pace[0] + Math.random() * (k.pace[1] - k.pace[0]), pose: POSE_CRAWL, shot: 0, recoil: 0, burst: 0, scan: 0, target: null, stuck: 0, moving: true, think: Math.random() * .2, up: slow, bite: Math.random() * .6 };
   s.men.push(o); men.push(o);
   return o;
 }
@@ -137,16 +148,16 @@ function spawnDead(m, dt) {
   const t = battle.time - ZOMBIE.first;
   if (t < 0) return;
   if (battle.time > m.turnAt) openGraves(m);
-  const room = ZOMBIE.most - deadCount();
+  const room = Math.min(mostDead(), chart.stream ?? 1e9) - deadCount();
   m.purse = Math.min(m.purse + flowNow(t, m.level) * dt, 12);
   for (let n = Math.min(room, Math.floor(m.purse), 4); n > 0; n--) { // never many in one step
     m.purse--;
     const g = chart.graves[Math.random() < .12 ? Math.random() * chart.graves.length | 0 : m.open[Math.random() * m.open.length | 0]], a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 4.6;
     rouse(kindNow(t), ...freeNear(g.x + Math.cos(a) * r, g.y + Math.sin(a) * r));
   }
-  for (const kind in DEAD) if (DEAD[kind].news && t > DEAD[kind].from && !m.told[kind]) { m.told[kind] = true; hear('alarm'); tell(DEAD[kind].news); }
+  for (const kind in DEAD) if (DEAD[kind].news && t > DEAD[kind].from && !m.told[kind]) { m.told[kind] = true; hear('alarm'); tell(chart.tips?.[kind] || DEAD[kind].news); }
   const next = bossesAt(m.tigers + 1), name = next.map((k, i) => i < next.length - 1 ? josa(DEAD[k].name, '과', '와') : DEAD[k].name).join(' ');
-  if (battle.time > ZOMBIE.tiger * (m.tigers + 1) - ZOMBIE.warn && (m.warnedOf || 0) <= m.tigers) { m.warnedOf = m.tigers + 1; hear('siren'); tell(`${ZOMBIE.warn}초 뒤 ${josa(name, '이', '가')} 옵니다. ${DEAD[next[0]].advice}`); }
+  if (battle.time > ZOMBIE.tiger * (m.tigers + 1) - ZOMBIE.warn && (m.warnedOf || 0) <= m.tigers) { m.warnedOf = m.tigers + 1; hear('siren'); tell(`${ZOMBIE.warn}초 뒤 ${josa(name, '이', '가')} 옵니다. ${next.some(k => DEAD[k].hard) && m.pads.every(p => p.type && p.type !== 'at' && p.type !== 'quad') ? '빈 포좌가 없으니 하나를 철거하고 대전차포를 놓으세요' : DEAD[next[0]].advice}`); }
   if (battle.time > ZOMBIE.tiger * (m.tigers + 1)) { m.tigers++; next.forEach((kind, k) => wakeBoss(m, kind, m.open[k * 2 % m.open.length] ?? 0)); }
 }
 const SHARED = ['officer', 'bomber', 'helmet', 'runner']; // whoever comes among the common ones; zombieboss.js adds to it
@@ -155,7 +166,7 @@ function kindNow(t) {
   for (const kind of SHARED) {
     const k = DEAD[kind];
     if (t < k.from) continue;
-    pick -= lerp(...k.share, Math.min(1, (t - k.from) / 300));
+    pick -= lerp(...k.share, Math.min(1, (t - k.from) / 300)) * (chart.mix ?? 1);
     if (pick < 0) return k.most && (battle.mission.hordes?.[kind]?.men.length || 0) >= k.most ? 'walker' : kind;
   }
   return 'walker';

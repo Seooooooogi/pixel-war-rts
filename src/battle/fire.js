@@ -152,7 +152,7 @@ function kill(o) {
   else if (o.vehicle) { if (s.type === 'heavy') heavyLost(s); wrecks.push({ type: s.type, flag: flagOf(s.team), x: o.x, y: o.y, hull: o.yaw, turret: o.turret + .4, at: battle.time }); blasts.push({ x: o.x, y: o.y, age: 0, seed: 7, size: 1.5, high: 1 }); hear('blast', o.x, o.y, { loud: 1.2 }); hear('stone', o.x, o.y, { late: .2 }); }
   else hear('fall', o.x, o.y);
   if (!o.vehicle && !s.inside) fallen.push({ x: o.x, y: o.y, team: o.look, dir: dirOf(o), at: battle.time, who: s.id });
-  if (fallen.length > (s.horde ? 110 : 40)) fallen.shift();
+  if (fallen.length > (s.horde ? chart.bodies ?? 110 : 40)) fallen.shift();
   lost[o.team]++;
   if (crewed(s.type) && s.men.length) s.setup = Math.max(s.setup, 1.4); // someone else takes over the gun
   if (o.vehicle) spillOut(s);

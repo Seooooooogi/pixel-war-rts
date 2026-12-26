@@ -66,18 +66,18 @@ WAKE.giant = wakeOnFoot('giant', '걸어옵니다. 문에 닿기 전에 쓰러�
 WAKE.general = wakeOnFoot('general', '나타났습니다. 쓰러진 좀비가 다시 일어납니다');
 function burstGiant(o, m) { // what he was sewn together from
   blasts.push({ x: o.x, y: o.y, age: 0, seed: Math.random() * 99 | 0, size: 1.3, high: 1 });
-  for (let n = Math.min(ZOMBIE.most - deadCount(), Math.round(HAUNT.burst * EASE)); n > 0; n--) { const a = Math.random() * 6.283, r = .6 + Math.random() * 2.2; rouse('walker', ...freeNear(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r), .6 + Math.random() * .8); }
+  for (let n = Math.min(mostDead() - deadCount(), Math.round(HAUNT.burst * EASE)); n > 0; n--) { const a = Math.random() * 6.283, r = .6 + Math.random() * 2.2; rouse('walker', ...freeNear(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r), .6 + Math.random() * .8); }
 }
 function raiseDead(o, dt, m) {
   const rule = HAUNT.rite;
   if ((o.rite = (o.rite ?? 1.5) - dt) < 0) {
     o.rite = rule.every;
-    const near = fallen.filter(f => f.team >= deadFrom() && battle.time - f.at > 1.5 && Math.hypot(f.x - o.x, f.y - o.y) < rule.reach).map(f => [Math.hypot(f.x - o.x, f.y - o.y), f]).sort((a, b) => a[0] - b[0]).slice(0, Math.max(0, Math.min(rule.most, ZOMBIE.most - deadCount())));
+    const near = fallen.filter(f => f.team >= deadFrom() && battle.time - f.at > 1.5 && Math.hypot(f.x - o.x, f.y - o.y) < rule.reach).map(f => [Math.hypot(f.x - o.x, f.y - o.y), f]).sort((a, b) => a[0] - b[0]).slice(0, Math.max(0, Math.min(rule.most, mostDead() - deadCount())));
     for (const [, f] of near) { fallen.splice(fallen.indexOf(f), 1); const q = rouse('walker', f.x, f.y, 1.2); q.hp *= rule.health; }
     if (near.length) { m.rites = (m.rites || []).filter(r => battle.time - r.at < 1.5); m.rites.push({ x: o.x, y: o.y, at: battle.time }); hear('groan', o.x, o.y, { loud: 2 }); }
   }
   if (rimOf(o.x, o.y) > (chart.stand ?? rule.stand) || (o.prey && Math.hypot(o.prey.x - o.x, o.prey.y - o.y) < 3)) return false; // he goes no nearer than he must
-  turn(o, Math.atan2(-o.y, -o.x), dt * 5); o.pose = o.rite > rule.every - 1 ? POSE_WINDUP : POSE_IDLE;
+  turn(o, Math.atan2(coreAt()[1] - o.y, coreAt()[0] - o.x), dt * 5); o.pose = o.rite > rule.every - 1 ? POSE_WINDUP : POSE_IDLE;
   return true;
 }
 

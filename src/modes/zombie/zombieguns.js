@@ -55,7 +55,7 @@ function crowdFor(p, g, blast) { // where a shell does most: a few of them at ra
 }
 const padMuzzle = (p, pose, type) => muzzles[frameOf(lookOf(0, type), dirOf(p), pose)];
 function tracer(p, mz, x, y, big) { const a = project(p.x, p.y, 0), b = project(x, y, .9); shots.push({ x0: Math.round(a.sx) + mz[0], y0: Math.round(a.sy) + mz[1], d0: a.d + mz[2], x1: b.sx, y1: b.sy, d1: b.d, age: 0, long: Math.hypot(x - p.x, y - p.y) / (big ? 60 : 95), big }); }
-const softness = (o, how) => o.vehicle ? { ball: .06, shell: .8 }[how] : DEAD[o.squad.horde]?.[how] ?? 1;
+const softness = (o, how) => o.vehicle ? { ball: .06 * (chart.thin?.[battle.mission?.level] ?? 1), shell: .8 }[how] : DEAD[o.squad.horde]?.[how] ?? 1;
 function strike(o, amount, how, p) { if (o.hp <= 0) return; wound(o, amount * softness(o, how) * (.85 + Math.random() * .3), p.by); if (o.hp <= 0) kill(o); }
 function line(p, yaw, far, wide, most, each) { // whoever stands in the way of a shot, nearest first
   const c = Math.cos(yaw), s = Math.sin(yaw), hit = [];
@@ -91,11 +91,11 @@ function stepGun(p, dt) {
     }
     p.recoil = .05; hear('flak', p.x, p.y); p.shot = p.mag > 0 ? g.gap * 2 : val(g.load, p); if (p.mag <= 0) p.mag = val(g.mag, p);
   } else if (p.type === 'at') {
-    const r = val(g.range, p), far = line(p, to, r, .65, val(g.through, p), q => strike(q, val(g.damage, p) * (q.vehicle ? 1.25 : 1), 'shell', p)) || Math.hypot(o.x - p.x, o.y - p.y), x = p.x + Math.cos(to) * far, y = p.y + Math.sin(to) * far;
+    const r = val(g.range, p), far = line(p, to, r, .65, Math.ceil(val(g.through, p) * (chart.pierce ?? 1)), q => strike(q, val(g.damage, p) * (q.vehicle ? 1.25 : 1), 'shell', p)) || Math.hypot(o.x - p.x, o.y - p.y), x = p.x + Math.cos(to) * far, y = p.y + Math.sin(to) * far;
     tracer(p, padMuzzle(p, POSE_AT, 'at'), x, y, true); blasts.push({ x, y, age: -far / 60, seed: Math.random() * 99 | 0, size: .45, high: .6 }); hear('at', p.x, p.y); p.recoil = .2; p.shot = val(g.every, p);
   } else if (p.type === 'flame') {
     flames().push({ m: p, by: p.by, team: 0, x: p.x, y: p.y, yaw: to, far: Math.min(val(g.range, p), Math.hypot(o.x - p.x, o.y - p.y) + 2), to: o.squad, house: null, age: 0, hit: false, seed: Math.random() * 99 | 0 });
-    p.by.power = val(g.power, p); p.moving = false; p.fired = WEAPONS.flamer.long; hear('flame', p.x, p.y); p.shot = val(g.every, p);
+    p.by.power = val(g.power, p) * (chart.burn ?? 1); p.moving = false; p.fired = WEAPONS.flamer.long; hear('flame', p.x, p.y); p.shot = val(g.every, p);
   } else { // mortar and howitzer
     const w = WEAPONS['pad' + p.type + p.level], a = Math.random() * 6.28, r = Math.random() * w.scatter, slow = o.vehicle || o.up > 0 || battle.time - (o.rest ?? -9) < .1 ? 0 : o.pace * w.flight * .85, [ux, uy] = o.way || [0, 0];
     shells.push({ x0: p.x, y0: p.y, x: o.x + ux * slow + Math.cos(a) * r, y: o.y + uy * slow + Math.sin(a) * r, age: 0, team: 0, by: p.by, w });

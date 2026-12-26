@@ -176,6 +176,7 @@ const GRAVE_MAPS = (() => {
   }
   const shores = [[-11.4, -6], [-11.4, 0], [-11.4, 6], [-6, -11.4], [6.4, -11.4], [11.4, -6.4], [11.4, 6.4], [6, 11.4], [-6, 11.4]]; // where the drowned climb out
 
+  Object.assign(mapKit, { padFloor, wallRow, rim }); // for zombieavenue.js
   return [GRAVEYARD,
     { ...none, key: 'zombie-station', song: 25, name: '유령 열차역', about: '빈 열차가 긴 벽 옆에 멈춰 좀비를 한꺼번에 쏟아 냅니다', story: '선로 사이의 신호소를 지키세요. 기적이 울리면 어느 쪽 선로인지 보고, 그쪽 긴 벽에 화력을 모으세요.', heart: '신호소', own: 'train', first: [6.4, .4], second: [-8.6, 0], stand: 7.6, rate: .76, grow: 1.4, ground: stationGround, place: placeStation, craters: railHoles, trees: [3, 4, 5], turf: 0, grass: SNOW, leafTones: [[226, 232, 238], [198, 210, 226], [96, 90, 88]],
       bases: [[-3.4, .6], [31, -6]], front: [Math.PI / 2, Math.PI], post: [HX, HY], gate: GATE, gates: railGates, pads: railPads, graves: railGraves, track: TRACK, train: TRACK, bosses: ['armor', 'tiger', 'general'], points: rim(-3.4, .6) },

@@ -110,7 +110,7 @@ function padReach(p, type, level, left, top) { // the ground a weapon covers
 }
 Object.assign(MISSION_PLAY.zombie, {
   over(m, left, top) {
-    for (const k of m.open) graveSign(chart.graves[k].x, chart.graves[k].y, left, top);
+    for (const k of chart.lines ? m.open.slice(0, 1) : m.open) graveSign(chart.graves[k].x, chart.graves[k].y, left, top);
     const at = q => { const p = project(q.x, q.y, 0); return [Math.round(p.sx) - left, Math.round(p.sy) - top]; };
     for (const g of m.gates) gateSign(g, ...at(g));
     for (const p of m.pads) padSign(p, ...at(p), m);
@@ -119,7 +119,7 @@ Object.assign(MISSION_PLAY.zombie, {
     const put = (q, c, r) => { const p = project(q.x, q.y, 0); mctx.fillStyle = c; mctx.fillRect((p.sx / MINI | 0) - r, (p.sy / MINI | 0) - r, r * 2 + 1, r * 2 + 1); };
     for (const p of m.pads) put(p, p.type ? p.hp > 0 ? '#ffd60a' : '#de4a3a' : '#1c1b19', 1);
     for (const g of m.gates) if (g.hp <= 0) put(g, '#de4a3a', 1);
-    put({ x: 0, y: 0 }, '#f4f0e4', 2);
+    put({ x: coreAt()[0], y: coreAt()[1] }, '#f4f0e4', 2);
   },
 });
 { // the weapons stay in the picture after the battle, when missions draw nothing more

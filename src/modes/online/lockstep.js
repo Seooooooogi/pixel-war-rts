@@ -108,7 +108,7 @@ function duelSum() {
   for (const s of stock) { add(s.manpower); add(s.fuel); }
   for (const p of POINTS) { add(p.owner); add(p.hold); }
   for (const t of [0, 1]) for (const p of sharesOf(t)?.purses || []) { add(p.manpower); add(p.fuel); }
-  if (undead()) { const m = battle.mission; add(m.gauge); add(m.kills); for (const p of m.pads) { add(p.hp); add(p.level); add(p.yaw); add(p.shot); } for (const g of m.gates) add(g.hp); for (const q of m.lobs || []) { add(q.x); add(q.y); add(q.at); } for (const w of [m.rail, m.deep]) if (w) { add(w.at); add(w.n); add(w.left); add(w.load); } }
+  if (undead()) { const m = battle.mission; add(m.gauge); add(m.kills); for (const p of m.pads) { add(p.hp); add(p.level); add(p.yaw); add(p.shot); } for (const g of m.gates) add(g.hp); for (const q of m.lobs || []) { add(q.x); add(q.y); add(q.at); } for (const w of [m.rail, m.deep, m.surge]) if (w) { add(w.at); add(w.n); add(w.left); add(w.load); } }
   for (const s of squads) { add(s.id); add(s.fear); add(s.setup); add(s.men.length); add(s.face); add(s.seenAt); }
   for (const m of men) { add(m.x); add(m.y); add(m.hp); add(m.yaw); }
   for (const t of things) if (t.hp !== undefined && t.hp !== t.full) add(t.hp);
