@@ -38,27 +38,27 @@ const WAR_KINDS = {
   post: { name: '관측소', icon: 'eye', pay: [15, 0], line: '맞닿은 지역에서 싸울 때 적의 조준이 나빠집니다' },
   port: { name: '항구', icon: 'anchor', pay: [30, 15], line: '해전에서 구축함이 한 척 더 나옵니다' },
 };
-// at: on the picture (480 x 280). map: a name in MAPS, or a sea in SEAS. strength: 1 to 3, how well the enemy holds it. hard: times his aim and pay there, so that regions of one strength are about as hard (measured with war-sim.js). land: how it looks. sky: the weather there, one of these in turn. style: how the enemy fights there (styles.js)
+// at: on the picture (480 x 280). map: a name in MAPS, or a sea in SEAS. strength: 1 to 3, how well the enemy holds it. hard: times his aim and pay there, so that regions of one strength are about as hard (measured with war-sim.js). land: how it looks. sign: what stands on it in the picture, if it is not that of its kind. sky: the weather there, one of these in turn. style: how the enemy fights there (styles.js)
 const WAR_LAND = [
   { id: 'home', name: '출발 기지', map: '강변 마을', kind: 'base', at: [42, 148], strength: 1, land: 'grass', sky: ['clear'], links: ['hedge', 'marsh'], own: true },
   { id: 'hedge', name: '산울타리 마을', map: '가을 산울타리', kind: 'farm', at: [96, 92], strength: 1, land: 'autumn', sky: ['clear', 'mist'], links: ['home', 'marsh', 'pass', 'plain'], own: true },
   { id: 'marsh', name: '갈대 습지', map: '갈대 습지', kind: 'farm', at: [98, 200], strength: 1, land: 'marsh', sky: ['mist', 'rain', 'clear'], links: ['home', 'hedge', 'trench', 'oasis'], own: true },
   { id: 'pass', name: '구름 고개', map: '구름 고개', kind: 'radio', at: [150, 40], strength: 1, land: 'snow', sky: ['clear', 'snow'], links: ['hedge', 'plain', 'winter'], style: 'hold' },
-  { id: 'plain', name: '벌판 비행장', map: '끝없는 벌판', kind: 'air', at: [160, 112], strength: 1, hard: 1.1, land: 'wheat', sky: ['clear', 'storm'], links: ['hedge', 'pass', 'trench', 'rail'] },
-  { id: 'trench', name: '참호 훈련장', map: '진흙 참호선', kind: 'camp', at: [166, 174], strength: 1, hard: 1.06, land: 'mud', sky: ['rain', 'clear'], links: ['marsh', 'plain', 'oasis', 'rail', 'hill', 'depot'], style: 'hold' },
-  { id: 'oasis', name: '사막 유전', map: '사막 오아시스', kind: 'oil', at: [156, 240], strength: 1, hard: 1.2, land: 'desert', sky: ['clear', 'sand'], links: ['marsh', 'trench', 'depot'], style: 'rush' },
-  { id: 'winter', name: '얼음 숲 비행장', map: '얼어붙은 숲', kind: 'air', at: [226, 48], strength: 2, hard: .96, land: 'snow', sky: ['clear', 'snow', 'blizzard'], links: ['pass', 'rail', 'ice', 'works'] },
+  { id: 'plain', name: '벌판 비행장', map: '벌판 비행장', kind: 'air', at: [160, 112], strength: 1, hard: 1.1, land: 'wheat', sky: ['clear', 'storm'], links: ['hedge', 'pass', 'trench', 'rail'] },
+  { id: 'trench', name: '참호 훈련장', map: '참호 훈련장', kind: 'camp', at: [166, 174], strength: 1, hard: 1.06, land: 'mud', sky: ['rain', 'clear'], links: ['marsh', 'plain', 'oasis', 'rail', 'hill', 'depot'], style: 'hold' },
+  { id: 'oasis', name: '사막 유전', map: '사막 유전', kind: 'oil', at: [156, 240], strength: 1, hard: 1.2, land: 'desert', sky: ['clear', 'sand'], links: ['marsh', 'trench', 'depot'], style: 'rush' },
+  { id: 'winter', name: '얼음 숲 비행장', map: '얼음 숲 비행장', kind: 'air', at: [226, 48], strength: 2, hard: .86, land: 'snow', sky: ['clear', 'snow', 'blizzard'], links: ['pass', 'rail', 'ice', 'works'] },
   { id: 'rail', name: '철교 마을', map: '철교', kind: 'farm', at: [228, 120], strength: 2, hard: 1.06, land: 'grass', sky: ['clear', 'rain'], links: ['plain', 'trench', 'winter', 'works', 'yard', 'hill'] },
-  { id: 'depot', name: '저유소', map: '저유소', kind: 'oil', at: [228, 222], strength: 2, hard: 1.05, land: 'desert', sky: ['clear', 'sand'], links: ['oasis', 'trench', 'hill', 'yard', 'port'], style: 'armour' },
+  { id: 'depot', name: '저유소', map: '사막 저유소', kind: 'oil', sign: 'tanks', at: [228, 222], strength: 2, hard: 1.05, land: 'desert', sky: ['clear', 'sand'], links: ['oasis', 'trench', 'hill', 'yard', 'port'], style: 'armour' },
   { id: 'hill', name: '무명 고지', map: '무명 고지', kind: 'post', at: [230, 171], strength: 2, land: 'mud', sky: ['clear', 'rain', 'mist'], links: ['trench', 'rail', 'depot', 'yard'], style: 'hold' },
   { id: 'ice', name: '얼음 바다', map: 'icesea', kind: 'port', at: [302, 26], strength: 2, land: 'sea', sky: ['clear', 'snow'], links: ['winter', 'library'] },
   { id: 'works', name: '전차 공장', map: '전차 공장', kind: 'works', at: [296, 92], strength: 2, hard: 1.08, land: 'grass', sky: ['clear', 'rain'], links: ['winter', 'rail', 'yard', 'library', 'town'], style: 'armour' },
-  { id: 'yard', name: '차량기지', map: '차량기지', kind: 'works', at: [292, 162], strength: 2, hard: 1.1, land: 'wheat', sky: ['clear'], links: ['rail', 'hill', 'depot', 'works', 'port', 'town', 'subway'] },
+  { id: 'yard', name: '차량기지', map: '조차장', kind: 'works', sign: 'yard', at: [292, 162], strength: 2, hard: .97, land: 'wheat', sky: ['clear'], links: ['rail', 'hill', 'depot', 'works', 'port', 'town', 'subway'] },
   { id: 'port', name: '운하 항구', map: '운하 항구', kind: 'port', at: [296, 236], strength: 2, hard: 1.06, land: 'marsh', sky: ['clear', 'rain', 'mist'], links: ['depot', 'yard', 'strait', 'subway'] },
   { id: 'strait', name: '바위 해협', map: 'naval', kind: 'port', at: [378, 254], strength: 3, land: 'sea', sky: ['clear', 'mist'], links: ['port', 'capital'] },
-  { id: 'library', name: '도서관 거리', map: '도서관', kind: 'radio', at: [366, 58], strength: 3, hard: 1.15, land: 'autumn', sky: ['clear'], links: ['ice', 'works', 'town', 'capital'], style: 'hold' },
+  { id: 'library', name: '도서관 거리', map: '도서관', kind: 'radio', sign: 'library', at: [366, 58], strength: 3, hard: 1.15, land: 'autumn', sky: ['clear'], links: ['ice', 'works', 'town', 'capital'], style: 'hold' },
   { id: 'town', name: '대도시', map: '시가지 교차로', kind: 'city', at: [364, 124], strength: 3, land: 'grass', sky: ['clear', 'rain'], links: ['works', 'yard', 'library', 'subway', 'capital'], style: 'hold' },
-  { id: 'subway', name: '지하 훈련소', map: '지하철역', kind: 'camp', at: [366, 190], strength: 3, hard: 1.03, land: 'wheat', sky: ['clear'], links: ['yard', 'port', 'town', 'capital'] },
+  { id: 'subway', name: '지하 훈련소', map: '지하철역', kind: 'camp', sign: 'metro', at: [366, 190], strength: 3, hard: 1.03, land: 'wheat', sky: ['clear'], links: ['yard', 'port', 'town', 'capital'] },
   { id: 'capital', name: '적 사령부', map: '정부청사', kind: 'base', at: [436, 134], strength: 3, hard: 1.2, land: 'grass', sky: ['clear'], links: ['library', 'town', 'subway', 'strait'], style: 'hold' },
 ];
 const WAR_AT = Object.fromEntries(WAR_LAND.map(r => [r.id, r])), WAR_HOME = ['home', 'capital']; // the headquarters of the player and of the enemy
@@ -214,7 +214,7 @@ const warStyle = g => g.kind === 'defend' ? 'rush' : WAR_AT[g.region].style || '
   };
   whyNot = (t, type) => { const g = battle.conquest; return terms(t, type) || (g && !chart.naval && headcount(t) + missing(t) + room(type, t) > g.power[t].cap ? '병력 상한에 닿았습니다' : ''); };
   for (const k of ['para', 'drop']) if (MORE[k]?.not) { const no = MORE[k].not; MORE[k] = { ...MORE[k], not: t => no(t) || (battle.conquest && fielded(t) + dropping(t) + missing(t) + unitOf(t, 'para').size > battle.conquest.power[t].cap ? '병력 상한에 닿았습니다' : '') }; }
-  whyNoStrike = t => battle.conquest && !battle.conquest.power[t].air ? '비행장을 차지해야 폭격을 부를 수 있습니다' : strike(t);
+  whyNoStrike = t => battle.conquest && !battle.conquest.power[t].air && !runwayFor(t) ? chart.runway ? '활주로 한가운데를 차지해야 폭격을 부를 수 있습니다' : '비행장을 차지해야 폭격을 부를 수 있습니다' : strike(t);
 }
 function conquestAfter(s, won, level) { // the campaign as this battle has left it. Changes s; returns what is worth telling
   const g = battle.conquest, r = WAR_AT[g.region], attack = g.kind === 'attack', news = { up: [], fallen: [], joined: [], land: [] }, alive = id => squads.find(q => q.id === id && q.men.length);

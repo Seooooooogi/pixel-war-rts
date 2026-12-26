@@ -42,6 +42,7 @@ function stepFront(dt) { // from stepTerrain()
   if (chart.train) stepTrain(dt);
   if (chart.works) stepWorks(dt);
   if (battle.oil) stepOil();
+  if (chart.runway || chart.drill) stepLand(dt); // terrain-land.js
 }
 
 /* ---------- the train ---------- */
@@ -147,7 +148,7 @@ function reedsHide(s, team) { // from lurksFrom()
 }
 
 /* ---------- the assembly hall ---------- */
-const groundPull = (t, p) => chart.beach && chart.wet(p.x, p.y) ? -99 : (tall === null ? 0 : FRONT.high.pull * levelAt(p.x, p.y)) + (chart.works && p === POINTS[chart.works] && !plainMission() ? FRONT.works.pull : 0); // what high ground, and the hall, are worth to the computer beside their star
+const groundPull = (t, p) => chart.beach && chart.wet(p.x, p.y) ? -99 : (tall === null ? 0 : FRONT.high.pull * levelAt(p.x, p.y)) + (chart.works && p === POINTS[chart.works] && !plainMission() ? FRONT.works.pull : 0) + landPull(p); // what high ground, and the hall, are worth to the computer beside their star
 function stepWorks(dt) {
   const w = battle.works ||= { by: NONE, part: 0, made: [0, 0] }, p = POINTS[chart.works], t = p.owner;
   if (plainMission() || t === NONE || p.hold < 1 || p.fight) return;

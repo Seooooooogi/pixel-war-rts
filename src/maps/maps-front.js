@@ -21,13 +21,13 @@ function hitGround(t, most, x, y) { // (x, y): where a line of sight would meet 
 }
 const frontKit = {}; // what these parts share: maps-front.js, maps-pass.js, maps-under.js
 {
-  Object.assign(frontKit, { pipes, bridgeGround, placeBridge, worksGround, placeWorks });
+  Object.assign(frontKit, { pipes, railAt, waterTower, chimney, bridgeGround, placeBridge, worksGround, placeWorks });
   const { offMap, hole, homes, ruins, walls, bags, rows, crates, tents, twice, turned, still, soft, points, distanceTo, rock } = mapKit;
   const none = { wet: () => false, bridge: () => false, streaks: () => ({ list: [] }), flow: () => [0, 0], trees: [0, 1, 2], out: [3, 3] }; frontKit.none = none;
   const even = (x, y, k, o) => (noise(x * k + o, y * k + o) + noise(o - x * k, o - y * k)) / 2; frontKit.even = even; // rough, and the same after half a turn
   const lines = list => list.flatMap(([a, b, c, d]) => [[a, b, c, d], [-a, -b, -c, -d]]); frontKit.lines = lines;
   const BRICK = [160, 92, 76], OLDBRICK = [136, 84, 76], IRON = [96, 104, 112], RUSTY = [142, 88, 64], SOOT = [86, 78, 82], CONCRETE = [164, 160, 152]; frontKit.BRICK = BRICK; frontKit.OLDBRICK = OLDBRICK; frontKit.IRON = IRON; frontKit.RUSTY = RUSTY; frontKit.SOOT = SOOT;
-  const GRAVEL = [[92, 86, 88], [114, 106, 104], [134, 126, 120], [156, 148, 138]], ASH = [[70, 66, 70], [90, 84, 84], [110, 102, 98], [130, 122, 112]]; frontKit.ASH = ASH;
+  const GRAVEL = [[92, 86, 88], [114, 106, 104], [134, 126, 120], [156, 148, 138]], ASH = [[70, 66, 70], [90, 84, 84], [110, 102, 98], [130, 122, 112]]; frontKit.ASH = ASH; frontKit.GRAVEL = GRAVEL;
   const grassAt = (tones, x, y, fine) => rgb(...tones[clamp(Math.floor((noise(x * .9, y * .9) * .85 + noise(x * .16 + 5, y * .16) * .35 + (fine - .5) * .5 - .06) * 4.2), 0, 4)]); frontKit.grassAt = grassAt;
   const plank = (x, y, along, ix, iy) => { const a = (along ? x : y) * 1.7, row = Math.floor(a); return a - row < .16 ? rampOf(WOOD)[0] : rampOf(WOOD)[clamp(2 + (hash(row, 7) > .6 ? 1 : 0) - (hash(ix, iy) > .92 ? 1 : 0), 0, 4)]; }; frontKit.plank = plank;
   function railAt(x, off, ix, iy) { // off: across the track, from its middle

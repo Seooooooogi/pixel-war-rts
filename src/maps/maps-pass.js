@@ -2,7 +2,7 @@
 'use strict';
 {
   const { offMap, hole, homes, ruins, walls, bags, crates, tents, twice, still, soft, points, distanceTo, rock } = mapKit;
-  Object.assign(frontKit, { marshGround, placeMarsh, oilGround, placeOil });
+  Object.assign(frontKit, { marshGround, placeMarsh, oilGround, placeOil, oilTank, drums });
   /* ---------- the pass ---------- */
   const SNOW = [[168, 182, 206], [192, 204, 222], [210, 219, 232], [226, 232, 238]], SLUSH = [[124, 112, 110], [148, 136, 130], [174, 164, 158], [198, 192, 190]], CRAG = [[72, 70, 84], [96, 94, 106], [124, 122, 130], [156, 154, 158]];
   const HIGH = 2.4, TOPS = [[0, 0, 7.2, 6.2], ...twice([[-12.6, -11, 4.9, 4.6], [-8.6, 14, 4.4, 4]])];
