@@ -89,7 +89,7 @@ const cloud = (() => {
         else {
           later = false;
           for (const key of open) {
-            const k = put ? 2 : await ask(key === 'pixelwar-maps' ? '만든 전장이 두 곳에서 다릅니다' : key === 'pixelwar-conquest' ? '점령 캠페인 진행이 두 곳에서 다릅니다' : `"${SAGAS[key === 'pixelwar-saga' ? 'home' : key.slice(14)]?.name || '스토리'}" 진행이 두 곳에서 다릅니다`, '고르지 않은 쪽은 지워집니다.', [['이 기기의 것으로 계속', outline(key, mine[key])], ['저장된 것으로 계속', outline(key, server.data[key])], ['나중에 고르기', '그때까지 양쪽 모두 그대로 둡니다']]);
+            const k = put ? 2 : await ask(key === 'pixelwar-maps' ? '만든 전장이 두 곳에서 다릅니다' : key === 'pixelwar-conquest' ? '점령 캠페인 진행이 두 곳에서 다릅니다' : `"${SAGAS[key === 'pixelwar-saga' ? 'home' : key.slice(14)]?.name || '스토리'}" 진행이 두 곳에서 다릅니다`, '고르지 않은 쪽은 지워집니다.', [['이 기기의 진행으로 계속', outline(key, mine[key])], ['저장된 진행으로 계속', outline(key, server.data[key])], ['나중에 고르기', '그때까지 양쪽 모두 그대로 둡니다']]);
             if (k < 2) out[key] = k ? server.data[key] : mine[key]; else put = true;
           }
           const land = lands();
@@ -132,7 +132,7 @@ const cloud = (() => {
   const press = (id, what) => $(id).addEventListener('click', async () => {
     const all = [...box.querySelectorAll('button')]; for (const b of all) b.disabled = true; tell('');
     try { await what(); } catch (e) {
-      tell(e.name === 'NotAllowedError' ? '취소했거나, 쓸 패스키를 찾지 못했습니다.' : e.status === 404 ? '저장된 기록이 없는 패스키입니다. 다른 패스키를 고르거나 새로 만드세요.' : e.status === 429 || e.status === 503 ? '지금은 받을 수 없습니다. 조금 뒤에 다시 눌러 주세요.' : '저장 서버에 닿지 못했습니다. 조금 뒤에 다시 눌러 주세요.');
+      tell(e.name === 'NotAllowedError' ? '취소했거나 쓸 수 있는 패스키를 찾지 못했습니다.' : e.status === 404 ? '저장된 기록이 없는 패스키입니다. 다른 패스키를 고르거나 새로 만드세요.' : e.status === 429 || e.status === 503 ? '지금은 처리할 수 없습니다. 잠시 뒤에 다시 눌러 주세요.' : '저장 서버에 연결하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.');
     }
     for (const b of all) b.disabled = false;
   });
@@ -148,7 +148,7 @@ const cloud = (() => {
   function show(how) { // in, out, far: signed in but out of reach, '': there is no save server here
     box.classList.toggle('none', !how); $('cloudsigned').hidden = how === 'out'; $('cloudopen').hidden = how !== 'out'; if (!how) return;
     const t = savedAt && new Date(savedAt);
-    $('cloudwho').textContent = how === 'far' ? '지금은 저장 서버에 닿지 않습니다. 기록은 이 기기에 남아 있고, 다시 연결되면 저장됩니다.' : `${user ? nickname(user) : ''} 이름으로 저장하고 있습니다.${t ? ` 마지막 저장은 ${t.getMonth() + 1}월 ${t.getDate()}일 ${t.getHours()}시 ${t.getMinutes()}분입니다.` : ''}${put ? ' 다른 진행이 남아 있어 게임을 다시 열면 또 묻습니다.' : ''}`;
+    $('cloudwho').textContent = how === 'far' ? '지금은 저장 서버에 연결할 수 없습니다. 기록은 이 기기에 남아 있고, 다시 연결되면 저장됩니다.' : `${user ? nickname(user) : ''} 이름으로 저장하고 있습니다.${t ? ` 마지막 저장은 ${t.getMonth() + 1}월 ${t.getDate()}일 ${t.getHours()}시 ${t.getMinutes()}분입니다.` : ''}${put ? ' 다른 진행이 남아 있어 게임을 다시 열면 또 묻습니다.' : ''}`;
     $('cloudout').hidden = $('cloudforget').hidden = how === 'far';
   }
   const able = window === window.top && location.protocol.startsWith('http') && !!window.PublicKeyCredential;

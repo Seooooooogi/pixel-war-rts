@@ -75,7 +75,7 @@ const seatHead = (t, k) => { // the men of one of the two, with those on their w
     + withPurse(k, () => guardWait(t) ? unitOf(t, battle.boss[t]).size : 0, t);
 };
 const seatCap = t => aloneOn(t) ? MATCH.cap : PAIR.cap;
-const seatFull = (t, more) => seatHead(t, purseAt[t]) + more > seatCap(t) ? aloneOn(t) ? '병력 한도에 닿았습니다' : `분대는 각자 ${PAIR.cap}명까지입니다` : '';
+const seatFull = (t, more) => seatHead(t, purseAt[t]) + more > seatCap(t) ? aloneOn(t) ? '병력 한도에 닿았습니다' : `분대는 각자 ${PAIR.cap}명까지 뽑을 수 있습니다` : '';
 const pairOn = t => battle.pair?.sides[t] || null;
 const everyBoss = () => [...battle.boss || [], ...(battle.pair?.sides || []).flatMap(S => S ? S.boss : [])]; // from wreckStay() in sovietboss.js
 {
@@ -105,10 +105,10 @@ const everyBoss = () => [...battle.boss || [], ...(battle.pair?.sides || []).fla
     });
   };
   whyNot = (t, type) => able(t, type) || (pairOn(t) ? seatFull(t, room(type, t)) : '');
-  whyNoHeavy = t => heavyWhy(t) || (pairOn(t)?.lines.some(line => line.some(q => q.type === 'heavy')) ? '중화기는 한편에 한 대만 둘 수 있습니다' : '');
+  whyNoHeavy = t => heavyWhy(t) || (pairOn(t)?.lines.some(line => line.some(q => q.type === 'heavy')) ? '중화기는 편마다 한 대만 둘 수 있습니다' : '');
   for (const kind of JUMPS) { // paratroop.js: the number of such squads goes for the side, the men for whoever calls them
     const why = MORE[kind].not;
-    MORE[kind].not = t => !pairOn(t) ? why(t) : seatFull(t, unitOf(t, 'para').size) || (paraSquads(t) >= CHUTE.most ? `공수부대는 한편에 ${CHUTE.most}개 분대까지입니다` : '');
+    MORE[kind].not = t => !pairOn(t) ? why(t) : seatFull(t, unitOf(t, 'para').size) || (paraSquads(t) >= CHUTE.most ? `공수부대는 편마다 ${CHUTE.most}개 분대까지입니다` : '');
   }
   const reserves = MORE.reserve.not, mended = MORE.salvage.where;
   MORE.reserve.not = t => reserves(t) || (pairOn(t) ? seatFull(t, SUPPORT.reserve.squads * unitOf(t, 'rifle').size - (aloneOn(t) ? 0 : PAIR.over)) : '');
@@ -146,6 +146,6 @@ function giveFuel(t, sum) { // manpower goes through giveFunds() in coop.js
   const S = pairOn(t), from = purseAt[t];
   if (!S || S.gone[1 - from] || !(sum > 0) || S.purses[from].fuel < sum) return false;
   S.purses[from].fuel -= sum; S.purses[1 - from].fuel += sum;
-  toldFriend(t, from, 'ready', `한편이 연료 ${sum}을 보냈습니다`);
+  toldFriend(t, from, 'ready', `팀원이 연료 ${sum}을 보냈습니다`);
   return true;
 }

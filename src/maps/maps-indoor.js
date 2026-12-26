@@ -221,7 +221,7 @@ const WALL = { half: .5, high: 1.7, back: 4.6, piece: 2 }; // half the thickness
 
   /* ---------- the government building: offices round a great hall, two corridors each way ---------- */
   MAPS.push(indoorMap({
-    name: '정부청사', about: '방마다 문을 열고 들어가 싸우는 실내전. 벽을 폭파해 옆으로 칠 수 있다', hint: '닫힌 문은 시야와 총알을 막고, 사람이 다가가면 열립니다. 진지 단추의 폭약으로 벽에 구멍을 낼 수 있습니다',
+    name: '정부청사', about: '방마다 문을 열고 들어가 싸우는 실내전. 벽을 폭파해 옆에서 칠 수 있다', hint: '닫힌 문은 시야와 총알을 막고, 사람이 다가가면 열립니다. 진지 버튼의 폭약으로 벽에 구멍을 낼 수 있습니다',
     song: 17, bases: [[-23, 23], [23, -23]], front: [-Math.PI / 4, Math.PI * 3 / 4], out: [2.5, 2.5],
     points: [['아군 본부', 'base', -23, 23], ['비서실', 'fuel', -23, -4], ['서쪽 접견실', 'manpower', -8.5, 8.5], ['회계과', 'manpower', 4, 23], ['국무회의실', 'victory', -23, -23], ['중앙 홀', 'victory', 0, 0], ['문서보관소', 'victory', 23, 23], ['외무과', 'manpower', -4, -23], ['동쪽 접견실', 'manpower', 8.5, -8.5], ['통신실', 'fuel', 23, 4], ['적 본부', 'base', 23, -23]],
     plan: {

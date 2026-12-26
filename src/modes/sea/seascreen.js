@@ -1,7 +1,7 @@
 // What the player sees and presses in the sea battle: the ships to build in place of the squads, what a card says about a ship, the torpedo mark, firing at rigs and coastal guns.
 // The rules are in sea.js, the pictures in sealook.js; choosing the mode is in stages.js, with the other modes.
 'use strict';
-const FLEET_WORDS = { title: '해상전: 바위 해협', story: '함대를 이끌고 ★ 세 곳을 지키세요. 적보다 ★을 많이 쥐면 적 점수가 줄고, 배를 격침하면 더 크게 줄어듭니다.' };
+const FLEET_WORDS = { title: '해상전: 바위 해협', story: '함대를 이끌고 ★ 세 곳을 지키세요. ★을 적보다 많이 차지하면 적 점수가 줄고, 배를 격침하면 더 크게 줄어듭니다.' };
 function beginFleet() { // right after newBattle()
   battle.record = { mode: 'naval', name: `해상전: ${chart.name}`, rates: false, note: '' };
   const [aim, pay] = [[1, 1], [.96, .96], [1.04, 1.05], [1.04, 1.05]][battle.level]; battle.aim[1] *= aim; battle.pay[1] *= pay; // at sea the levels alone lie too close together
@@ -37,7 +37,7 @@ function beginFleet() { // right after newBattle()
   };
 }
 addEventListener('battlefieldready', () => { // on the page where the battle is set up: what there is to sail, and what lies in the water
-  $('fleet').innerHTML = Object.keys(SHIPS).map(k => `<div><canvas aria-hidden="true"></canvas><b>${UNITS[k].name}</b><small>${LINES[k]}</small></div>`).join('') + '<div class="spot"><b>바다에서 만나는 것</b><small>쏘면 폭발하는 유전, 점령한 쪽을 돕는 해안 포대, 둘레를 비추는 등대, 떠다니는 기뢰, 움직이는 바다 안개, 큰 배가 못 지나는 여울(바위 해협), 큰 배만 깨는 얼음(얼음 바다)</small></div>';
+  $('fleet').innerHTML = Object.keys(SHIPS).map(k => `<div><canvas aria-hidden="true"></canvas><b>${UNITS[k].name}</b><small>${LINES[k]}</small></div>`).join('') + '<div class="spot"><b>바다의 시설과 지형</b><small>쏘면 폭발하는 유전, 점령한 쪽을 돕는 해안 포대, 주변을 비추는 등대, 떠다니는 기뢰, 움직이는 바다 안개, 큰 배가 못 지나는 여울(바위 해협), 큰 배만 깨는 얼음(얼음 바다)</small></div>';
   $('fleet').querySelectorAll('canvas').forEach((c, k) => unitPortrait(c, { type: Object.keys(SHIPS)[k], team: 0, flag: 0 }));
 });
 function describeShip(s) { // on the card
@@ -55,7 +55,7 @@ function describeShip(s) { // on the card
   if (s.target) return ['공격 중', ''];
   if (s.state === 'move') return ['항해 중', ''];
   const at = POINTS.find(p => (p.owner !== me || p.hold < 1) && standsAt(s, p));
-  if (at) return at.fight ? ['거점 다투는 중', 'warn'] : ['점령 중', ''];
+  if (at) return at.fight ? ['거점 쟁탈 중', 'warn'] : ['점령 중', ''];
   if (SHIPS[s.type].tubes) return q.load > 0 ? [`장전 중 ${Math.ceil(q.load)}초`, ''] : ['어뢰 준비됨', 'good'];
   return h < .4 ? ['파손 심함', 'bad'] : h < .75 ? ['파손됨', 'warn'] : ['정상', 'good'];
 }

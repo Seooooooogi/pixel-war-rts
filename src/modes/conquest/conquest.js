@@ -33,9 +33,9 @@ const WAR_KINDS = {
   oil: { name: '유전', icon: 'fuel', pay: [0, 30], oil: 1, line: '전투 중에 연료가 더 빨리 모입니다' },
   works: { name: '공장', icon: 'gear', pay: [10, 10], line: '전투마다 4분이 지나면 전차가 한 대 옵니다. 군에 전차를 둘 수 있습니다' },
   air: { name: '비행장', icon: 'air', pay: [10, 10], line: '전투에서 폭격과 공수부대를 부를 수 있습니다' },
-  camp: { name: '훈련소', icon: 'helmet', pay: [15, 0], line: '출전 분대가 하나 늘고, 새로 모은 분대가 숙련 계급으로 옵니다' },
-  radio: { name: '통신소', icon: 'scout', pay: [15, 5], line: '적이 다음에 칠 곳을 미리 압니다' },
-  post: { name: '관측소', icon: 'eye', pay: [15, 0], line: '맞닿은 지역에서 싸울 때 적의 조준이 나빠집니다' },
+  camp: { name: '훈련소', icon: 'helmet', pay: [15, 0], line: '출전 분대가 하나 늘고, 새로 모집한 분대가 숙련 계급으로 들어옵니다' },
+  radio: { name: '통신소', icon: 'scout', pay: [15, 5], line: '적이 다음에 공격할 곳을 미리 알 수 있습니다' },
+  post: { name: '관측소', icon: 'eye', pay: [15, 0], line: '맞닿은 지역에서 싸울 때 적의 명중률이 떨어집니다' },
   port: { name: '항구', icon: 'anchor', pay: [30, 15], line: '해전에서 구축함이 한 척 더 나옵니다' },
 };
 // at: on the picture (480 x 280). map: a name in MAPS, or a sea in SEAS. strength: 1 to 3, how well the enemy holds it. hard: times his aim and pay there, so that regions of one strength are about as hard (measured with war-sim.js). land: how it looks. sign: what stands on it in the picture, if it is not that of its kind. sky: the weather there, one of these in turn. style: how the enemy fights there (styles.js)
@@ -112,7 +112,7 @@ function warPower(s, t, r) { // what the land gives a side in a battle for regio
 }
 
 /* ---------- between the battles ---------- */
-const warWhyNot = (s, type) => { const [man, fuel] = warPrice(s, type); return s.army.length >= WAR.most ? `군에는 분대를 ${WAR.most}개까지 둡니다` : type === 'tank' && !warHas(s, 0, 'works') ? '공장이 있어야 합니다' : s.stock[0] < man ? '인력이 모자랍니다' : s.stock[1] < fuel ? '연료가 모자랍니다' : ''; };
+const warWhyNot = (s, type) => { const [man, fuel] = warPrice(s, type); return s.army.length >= WAR.most ? `군에는 분대를 ${WAR.most}개까지 둘 수 있습니다` : type === 'tank' && !warHas(s, 0, 'works') ? '공장이 있어야 합니다' : s.stock[0] < man ? '인력이 모자랍니다' : s.stock[1] < fuel ? '연료가 모자랍니다' : ''; };
 function warRecruit(s, type) {
   if (warWhyNot(s, type)) return null;
   const [man, fuel] = warPrice(s, type), drilled = warHas(s, 0, 'camp') > 0;
@@ -158,7 +158,7 @@ function warLost(s, k) {
   s.owner[k] = 1; s.guards[k] = 0;
   if (k === WAR_HOME[0]) { s.over = 'lost'; return ['사령부를 빼앗겨 전쟁에서 졌습니다.']; }
   const linked = warLinked(s, 0), cut = WAR_LAND.filter(q => s.owner[q.id] === 0 && !linked.has(q.id));
-  return [`적이 ${josa(WAR_AT[k].name, '을', '를')} 빼앗았습니다.`, ...cut.length ? [`${cut.map(q => q.name).join(', ')}: 사령부와 길이 끊겨 아무것도 보내지 못합니다.`] : []];
+  return [`적이 ${josa(WAR_AT[k].name, '을', '를')} 빼앗았습니다.`, ...cut.length ? [`${cut.map(q => q.name).join(', ')}: 사령부와 길이 끊겨 혜택을 얻지 못합니다.`] : []];
 }
 function warLeave(s, level) { // the guards are left alone with it
   const a = s.siege; if (!a) return null;

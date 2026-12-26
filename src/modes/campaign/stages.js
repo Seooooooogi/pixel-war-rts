@@ -7,7 +7,7 @@ const STAGES = [
   { id: 'village', map: 0, aim: .92, pay: .85, brief: '적의 보급이 적고 사격이 서툽니다. 다리와 두 여울을 지키세요.' },
   { id: 'bridge', map: 0, mission: 'bridge', aim: 1.02, pay: .95, hard: [1.1, 1.25], brief: '적 기관총이 다리를 겨누고 있습니다. 정면을 피하거나 박격포로 먼저 누르세요.' },
   { id: 'town', map: 1, aim: 1, pay: 1, brief: '적이 제 실력으로 싸웁니다. 건물을 먼저 차지하세요.' },
-  { id: 'convoy', map: 1, mission: 'convoy', aim: .88, pay: .55, hard: [1.1, 1.35], brief: '한 분대는 전차 곁에 남기고, 나머지는 앞서 가서 대전차포와 로켓조를 치우세요.' },
+  { id: 'convoy', map: 1, mission: 'convoy', aim: .88, pay: .55, hard: [1.1, 1.35], brief: '한 분대는 전차 옆에 남기고, 나머지는 앞서 가서 대전차포와 로켓조를 치우세요.' },
   { id: 'winter', map: 2, aim: 1, pay: 1, brief: '숨을 곳이 적으니 가운데 섬을 먼저 차지하세요.' },
   { id: 'hold', map: 2, mission: 'hold', aim: 1, pay: .69, brief: '바위 뒤에 기관총을 두고, 전차가 오기 전에 대전차포나 로켓조를 준비하세요.' },
   { id: 'raid', map: 3, mission: 'raid', aim: .92, pay: .75, hard: [1.1, 1.35], brief: '점선이 꺾이는 오아시스 옆이 막기 좋은 길목입니다. 로켓조를 길가에 숨겨 두세요.' },
@@ -17,7 +17,7 @@ const STAGES = [
   { id: 'armour', map: 7, mission: 'armour', aim: .88, pay: .6, hard: [1.08, 1.2], brief: '이 벌판에서는 차량이 싸고 연료가 넉넉합니다. 전차를 두세 대씩 묶어 움직이세요.' },
   { id: 'hostages', map: 8, mission: 'hostages', aim: .95, pay: .85, hard: [.95, .85], brief: '방 옆 복도에서 벽에 폭약을 붙이세요. 터지는 순간 방 안의 적이 제압되고, 인질은 다치지 않습니다.' },
   { id: 'sweep', map: 'sweep', mission: 'sweep', aim: 1, pay: 1, brief: '문마다 기관총이 기다립니다. 한 분대가 문을 겨누는 동안 다른 분대가 옆 벽을 뚫고 들어가세요.' },
-  { id: 'jump', map: 10, mission: 'jump', aim: .85, pay: .8, hard: [1.05, 1.06], brief: '내리자마자 흩어진 적부터 치고 대공포로 가세요. 본부의 분대는 다리 쪽에서 적의 눈을 끌어 주세요.' },
+  { id: 'jump', map: 10, mission: 'jump', aim: .85, pay: .8, hard: [1.05, 1.06], brief: '내리자마자 흩어진 적부터 치고 대공포로 가세요. 본부의 분대로 다리 쪽에서 적의 시선을 끄세요.' },
 ];
 const stageMap = s => HOUSES[s.map] || MAPS[s.map];
 const campaign = (() => {

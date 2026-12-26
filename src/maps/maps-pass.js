@@ -147,7 +147,7 @@
       wet: (x, y) => Math.abs(x - frontKit.riverX(y)) < frontKit.riverHalf(y) && frontKit.islet(x, y) > .97 && !frontKit.over(x, y) && !frontKit.plankWay(x, y), bridge: (x, y) => frontKit.over(x, y) || frontKit.plankWay(x, y), flow: (x, y) => [frontKit.riverX(y + .5) - frontKit.riverX(y - .5), 1].map(v => v * .8), lane: (x, y) => [y, x - frontKit.riverX(y)],
       bases: [[-27, 9], [27, -9]], front: [-.3, Math.PI - .3],
       points: points([['아군 본부', 'base', -27, 9], ['신호소', 'fuel', -17, -20], ['서쪽 둑길', 'manpower', -15, 7], ['벽돌 가마', 'fuel', -17, 21], ['북쪽 모래섬', 'victory', 0, -21], ['철교', 'victory', 0, 0], ['남쪽 모래섬', 'victory', 0, 21], ['급수탑', 'fuel', 17, -21], ['동쪽 둑길', 'manpower', 15, -7], ['침목 야적장', 'fuel', 17, 20], ['적 본부', 'base', 27, -9]]) },
-    { ...frontKit.none, name: '전차 공장', about: '조립 공장을 쥐고 있으면 완성된 전차가 나오는 공업 지대', hint: '가운데 조립 공장을 계속 쥐고 있으면 거기서 전차가 완성되어 나옵니다', ground: frontKit.worksGround, place: frontKit.placeWorks, craters: frontKit.worksHoles, turf: .1, works: 5, song: 9, roof: '#6e6864',
+    { ...frontKit.none, name: '전차 공장', about: '조립 공장을 차지하고 있으면 완성된 전차가 나오는 공업 지대', hint: '가운데 조립 공장을 계속 차지하고 있으면 거기서 완성된 전차가 나옵니다', ground: frontKit.worksGround, place: frontKit.placeWorks, craters: frontKit.worksHoles, turf: .1, works: 5, song: 9, roof: '#6e6864',
       bases: [[-24, 22], [24, -22]], front: [-Math.PI / 4, Math.PI * .75],
       points: points([['아군 본부', 'base', -24, 22], ['석탄 야적장', 'fuel', -25, 0], ['서쪽 하역장', 'manpower', -11, 12], ['보일러실', 'fuel', 0, 25], ['주물 공장', 'victory', -20, -20], ['조립 공장', 'victory', 0, 0], ['압연 공장', 'victory', 20, 20], ['변전소', 'fuel', 0, -25], ['동쪽 하역장', 'manpower', 11, -12], ['부품 창고', 'fuel', 25, 0], ['적 본부', 'base', 24, -22]]) });
 }

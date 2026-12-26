@@ -69,7 +69,7 @@ const BERGS = (() => {
     harbour(0); harbour(1);
     for (const [, kind, x, y] of flags) if (kind !== 'base') buoy(x, y);
   }
-  return { naval: true, white: true, mode: 'icesea', name: '얼음 바다', about: '큰 배만 얼음을 깨고 지나가는 바다', story: '가운데 바다는 두꺼운 얼음에 덮여 있습니다. 순양함과 전함만 얼음을 깨고 지나가고, 그 뒤에 열린 물길은 적도 쓸 수 있습니다. 작은 배는 얼음 끝을 돌아가세요.',
+  return { naval: true, white: true, mode: 'icesea', name: '얼음 바다', about: '큰 배만 얼음을 깨고 지나가는 바다', story: '가운데 바다는 두꺼운 얼음에 덮여 있습니다. 순양함과 전함만 얼음을 깨고 지나갈 수 있고, 그 뒤에 열린 물길은 적도 쓸 수 있습니다. 작은 배는 얼음 가장자리로 돌아가세요.',
     ground, place, floe, water, wet: (x, y) => !dry(x, y), dry, shoal: () => false, bridge: () => false, streaks: () => ({ list: [] }), flow: () => [0, 0], craters: [], trees: [0, 1, 2], turf: 0, grass: SNOW.concat([[244, 248, 250]]),
     bases: [[-26.6, 26.6], [26.6, -26.6]], front: [-Math.PI / 4, Math.PI * .75], out: [5, 5], ring: 5.6, sight: 1.15, fuel: 2.4, income: 1.25, drain: .7, calls: ['torpedo', 'wing', 'air', 'smoke', 'scout'], song: 15, points: points(flags), rigs: RIGS, lamps: LAMPS, forts: GUNS_ASHORE,
     mines: both([[-14.6, -21.8], [-23.4, -24.6], [-27.6, -19.2], [-9.8, 25.4]]) };

@@ -61,7 +61,7 @@ const seatMen = k => squads.reduce((n, s) => n + (s.seat === k && s.men.length ?
     if (!coop()) return able(type);
     if (!(type in TROOPS)) return '여기서는 뽑을 수 없습니다';
     if (queues[0].length >= ZOMBIE.troops.queue) return '대기열이 가득 찼습니다';
-    if (seatMen(purseAt[0]) + room(type, 0) > COOP.cap) return `분대는 각자 ${COOP.cap}명까지입니다`;
+    if (seatMen(purseAt[0]) + room(type, 0) > COOP.cap) return `분대는 각자 ${COOP.cap}명까지 뽑을 수 있습니다`;
     return funds() < TROOPS[type][0] ? '자금이 모자랍니다' : '';
   };
   stepTroops = dt => { if (coop()) for (const k of [0, 1]) withSeat(k, () => { stock[0].fuel = 999; line(dt); }); else line(dt); };
@@ -93,7 +93,7 @@ function whyNotPad(k, act) { // what can be told before it is tried
   if (act in GUNS) return p.type ? '이미 무기가 있습니다' : cash < padPrice(act, 1) ? '자금이 모자랍니다' : '';
   if (!p.type) return '빈 포좌입니다';
   if (act === 'raise') return p.hp <= 0 || p.level > 2 ? '더 강화할 수 없습니다' : cash < padPrice(p.type, p.level + 1) ? '자금이 모자랍니다' : '';
-  if (act === 'crew') return p.hp > 0 ? '사수가 있습니다' : crowdAt(p.x, p.y, 2) ? '포좌에 좀비가 있습니다' : cash < padAgain(p) ? '자금이 모자랍니다' : '';
+  if (act === 'crew') return p.hp > 0 ? '이미 사수가 있습니다' : crowdAt(p.x, p.y, 2) ? '포좌에 좀비가 있습니다' : cash < padAgain(p) ? '자금이 모자랍니다' : '';
   return act === 'sell' && coop() && p.seat !== seat ? '친구가 놓은 무기는 철거할 수 없습니다' : '';
 }
 function padOrder(k, act, face) { // everything that is done to a weapon pit; also what the friend's page asks for, so nothing is taken on trust
@@ -108,13 +108,13 @@ function giveFunds(t, sum) {
   const S = sharesOf(t), from = purseAt[t];
   if (!S || S.gone?.[1 - from] || !(sum > 0) || S.purses[from].manpower < sum) return false;
   S.purses[from].manpower -= sum; S.purses[1 - from].manpower += sum; S.given[from] += sum;
-  toldFriend(t, from, 'ready', coop() ? `친구가 자금 ${sum}을 보냈습니다` : `한편이 인력 ${sum}을 보냈습니다`);
+  toldFriend(t, from, 'ready', coop() ? `친구가 자금 ${sum}을 보냈습니다` : `팀원이 인력 ${sum}을 보냈습니다`);
   return true;
 }
 const pingsOf = t => coop() ? battle.mission.pings : (battle.pair?.pings || []).filter(q => q.t === t);
 function sendPing(t, x, y) { // "look here"
   if (!sharesOf(t)) return false;
   const box = coop() ? battle.mission : battle.pair, by = purseAt[t]; box.pings = box.pings.filter(q => q.by !== by || (q.t || 0) !== t); box.pings.push({ x, y, by, t, at: battle.time });
-  toldFriend(t, by, 'alarm', coop() ? '친구가 신호를 보냈습니다' : '한편이 신호를 보냈습니다');
+  toldFriend(t, by, 'alarm', coop() ? '친구가 신호를 보냈습니다' : '팀원이 신호를 보냈습니다');
   return true;
 }

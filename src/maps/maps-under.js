@@ -74,7 +74,7 @@
   MAPS.push(library, frontKit.pass,
     { ...frontKit.none, name: '갈대 습지', about: '차량은 널빤지 둑길로만 다니고, 보병은 갈대밭에 숨어 다가가는 늪', hint: '갈대밭에서 총을 쏘지 않는 보병은 가까이 오기 전에는 보이지 않습니다. 차량은 둑길로만 다닙니다', ground: frontKit.marshGround, place: frontKit.placeMarsh, craters: [], turf: .2, grass: frontKit.MOSS, leafTones: [[150, 146, 76], [178, 168, 100], [120, 128, 62]], reeds: frontKit.reedsAt, wade: .68, sight: .85, song: 13, roof: '#a8905a',
       wet: frontKit.poolAt, ford: (x, y) => !frontKit.firm(x, y) && !frontKit.poolAt(x, y), bases: [[22, 24], [-22, -24]], front: [-Math.PI * .74, Math.PI * .26], points: points(frontKit.marshFlags) },
-    { ...frontKit.none, name: '저유소', about: '포탄에 맞은 기름 탱크가 잇달아 터지고 땅이 불타는 항구 뒤편', hint: '기름 탱크 곁에 오래 서 있지 마세요. 포탄이나 수류탄에 터지면 둘레가 한동안 불탑니다', ground: frontKit.oilGround, place: frontKit.placeOil, craters: frontKit.oilHoles, turf: .12, oil: true, song: 14, roof: '#77706c',
+    { ...frontKit.none, name: '저유소', about: '포탄에 맞은 기름 탱크가 잇달아 터지고 땅이 불타는 항구 뒤편', hint: '기름 탱크 옆에 오래 서 있지 마세요. 포탄이나 수류탄에 터지면 주변이 한동안 불탑니다', ground: frontKit.oilGround, place: frontKit.placeOil, craters: frontKit.oilHoles, turf: .12, oil: true, song: 14, roof: '#77706c',
       bases: [[-28, -4], [28, 4]], front: [.1, Math.PI + .1],
       points: points([['아군 본부', 'base', -28, -4], ['정유탑', 'fuel', -19, -19], ['서쪽 배관로', 'manpower', -15, 4], ['드럼통 야적장', 'fuel', -18, 20], ['북쪽 저유 탱크', 'victory', 0, -20], ['중앙 밸브실', 'victory', 0, 0], ['남쪽 저유 탱크', 'victory', 0, 20], ['펌프장', 'fuel', 18, -20], ['동쪽 배관로', 'manpower', 15, -4], ['유조차 차고', 'fuel', 19, 19], ['적 본부', 'base', 28, 4]]) },
     depot);

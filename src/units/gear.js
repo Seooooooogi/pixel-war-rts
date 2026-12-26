@@ -18,12 +18,12 @@ for (const kind of ['bar', 'lmg']) WEAPONS[kind].kind = kind;
 for (const kind of ['bazooka', 'faust']) WEAPONS[kind].kind = 'rocket'; // they sound and fly like one
 const GEARS = {
   allies: {
-    auto: { name: '자동소총', arms: 'bar', carriers: 2, manpower: 70, fuel: 10, line: '두 명이 듭니다. 멈추면 바로 쏩니다' },
-    tube: { name: '바주카', arms: 'bazooka', carriers: 1, manpower: 60, fuel: 5, line: '전차를 멀리서 자주 쏩니다. 든 병사는 약한 카빈을 씁니다' },
+    auto: { name: '자동소총', arms: 'bar', carriers: 2, manpower: 70, fuel: 10, line: '두 명이 씁니다. 멈추면 바로 쏠 수 있습니다' },
+    tube: { name: '바주카', arms: 'bazooka', carriers: 1, manpower: 60, fuel: 5, line: '전차를 멀리서 자주 쏩니다. 바주카를 든 병사는 약한 카빈을 씁니다' },
   },
   axis: {
-    auto: { name: '경기관총', arms: 'lmg', carriers: 1, manpower: 70, fuel: 10, line: '한 명이 듭니다. 멀리 묶지만 멈춘 뒤 잠깐 거치합니다' },
-    tube: { name: '판처파우스트', arms: 'faust', carriers: 1, manpower: 60, fuel: 5, line: '전차를 가까이서 한 방에 크게 부숩니다. 다시 쏘기까지 깁니다' },
+    auto: { name: '경기관총', arms: 'lmg', carriers: 1, manpower: 70, fuel: 10, line: '한 명이 씁니다. 멀리서도 제압하지만 멈춘 뒤 잠깐 거치해야 합니다' },
+    tube: { name: '판처파우스트', arms: 'faust', carriers: 1, manpower: 60, fuel: 5, line: '가까이서 한 방으로 전차를 크게 부숩니다. 다시 쏘기까지 오래 걸립니다' },
   },
 };
 const gearFor = (t, kind) => GEARS[sideOf(t)][kind];
@@ -42,8 +42,8 @@ const tankReach = s => { const w = tubeArms(s), o = s.target; return w && o && M
 const onOwnLand = s => { if (nearPoint(s, homeOf(s.team), 10)) return true; const p = POINTS[sectorOf[cellAt(s.x, s.y)]]; return p.owner === s.team && (p.supplied || p.kind === 'base'); };
 function whyNotGear(s, kind) {
   const g = gearFor(s.team, kind), st = stock[s.team];
-  return battle.lesson ? '안내 판에서는 쓸 수 없습니다' : !s.men.length || !takesGear(s) ? '소총 분대와 돌격 분대만 장비를 받습니다' : !takesGear(s, kind) ? `${josa(g.name, '은', '는')} 소총 분대만 받습니다` : s.gear || s.gearing ? '한 분대에 장비는 하나입니다'
-    : s.state === 'retreat' ? '후퇴 중에는 받을 수 없습니다' : s.riding ? '차에서 내린 뒤 받을 수 있습니다' : !onOwnLand(s) ? '본부와 이어진 아군 구역에서만 받습니다'
+  return battle.lesson ? '튜토리얼에서는 쓸 수 없습니다' : !s.men.length || !takesGear(s) ? '소총 분대와 돌격 분대만 장비를 받을 수 있습니다' : !takesGear(s, kind) ? `${josa(g.name, '은', '는')} 소총 분대만 받을 수 있습니다` : s.gear || s.gearing ? '한 분대에 장비는 하나만 줄 수 있습니다'
+    : s.state === 'retreat' ? '후퇴 중에는 받을 수 없습니다' : s.riding ? '차에서 내린 뒤 받을 수 있습니다' : !onOwnLand(s) ? '본부와 이어진 아군 구역에서만 받을 수 있습니다'
     : st.manpower < g.manpower ? '인력이 모자랍니다' : st.fuel < g.fuel ? '연료가 모자랍니다' : '';
 }
 function orderGear(s, kind) { // pays at once

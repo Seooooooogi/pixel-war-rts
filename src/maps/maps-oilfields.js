@@ -118,10 +118,10 @@
   }
 
   MAPS.push(
-    { ...none, name: '사막 유전', about: '시추탑이 줄지어 불타오르고 송유관이 길을 막는 모래벌판', hint: '시추탑과 기름 탱크는 포탄에 맞으면 터지고 옆의 것까지 불을 옮깁니다. 연료는 넉넉합니다', ground: wellGround, place: placeWells, prepare: MAPS[3].prepare, craters: wellHoles, trees: [6, 7, 8], turf: .16, dim: 1.06, air: 'sand', oil: true, gale: true, fuel: 1.35, roof: '#d8b182', leafTones: MAPS[3].leafTones, song: 30,
+    { ...none, name: '사막 유전', about: '시추탑이 줄지어 불타오르고 송유관이 길을 막는 모래벌판', hint: '시추탑과 기름 탱크는 포탄에 맞으면 터지고 옆으로 불이 번집니다. 연료는 넉넉합니다', ground: wellGround, place: placeWells, prepare: MAPS[3].prepare, craters: wellHoles, trees: [6, 7, 8], turf: .16, dim: 1.06, air: 'sand', oil: true, gale: true, fuel: 1.35, roof: '#d8b182', leafTones: MAPS[3].leafTones, song: 30,
       bases: [[-26, 8], [26, -8]], front: slant(-26, 8),
       points: points([['아군 본부', 'base', -26, 8], ['서쪽 채유장', 'fuel', -19, -17.6], ['송유관 갈림길', 'manpower', -14.6, .8], ['인부 숙소', 'fuel', -20.6, 22.4], ['북쪽 유정', 'victory', -3, -21], ['첫 유정', 'victory', 0, 0], ['남쪽 유정', 'victory', 3, 21], ['정유 천막', 'fuel', 20.6, -22.4], ['동쪽 송유관', 'manpower', 14.6, -.8], ['동쪽 채유장', 'fuel', 19, 17.6], ['적 본부', 'base', 26, -8]]) },
-    { ...none, name: '사막 저유소', about: '사막을 흐르는 강의 다리 세 개와 다리목마다 늘어선 기름 탱크', hint: '다리목의 기름 탱크를 터뜨리면 한동안 불길이 길을 막습니다. 건너기 전에 쏠지, 건넌 뒤에 쓸지 고르세요', ground: depotGround, place: placeDepot, prepare: MAPS[3].prepare, craters: depotHoles, trees: [6, 7, 8], turf: .16, dim: 1.04, air: 'sand', oil: true, roof: '#c89a70', leafTones: MAPS[3].leafTones, song: 31,
+    { ...none, name: '사막 저유소', about: '사막을 흐르는 강의 다리 세 개와 다리목마다 늘어선 기름 탱크', hint: '다리목의 기름 탱크를 터뜨리면 한동안 불길이 길을 막습니다. 건너기 전에 터뜨릴지, 건넌 뒤에 터뜨릴지 고르세요', ground: depotGround, place: placeDepot, prepare: MAPS[3].prepare, craters: depotHoles, trees: [6, 7, 8], turf: .16, dim: 1.04, air: 'sand', oil: true, roof: '#c89a70', leafTones: MAPS[3].leafTones, song: 31,
       wet: (x, y) => Math.abs(y - flowY(x)) < flowHalf(x) && !onSpan(x, y), bridge: onSpan, flow: (x, y) => [.8, (flowY(x + .5) - flowY(x - .5)) * .8], lane: (x, y) => [x, y - flowY(x)],
       bases: [[-7, 26], [7, -26]], front: slant(-7, 26),
       points: points([['아군 본부', 'base', -7, 26], ['펌프장', 'fuel', -22, 14.4], ['남쪽 다리목', 'manpower', -1.4, 13.6], ['유조차 차고', 'fuel', 9.2, 27], ['북쪽 탱크 단지', 'victory', -18.6, -11], ['가운데 다리', 'victory', 0, 0], ['남쪽 탱크 단지', 'victory', 18.6, 11], ['드럼통 야적장', 'fuel', -9.2, -27], ['북쪽 다리목', 'manpower', 1.4, -13.6], ['적 펌프장', 'fuel', 22, -14.4], ['적 본부', 'base', 7, -26]]) },

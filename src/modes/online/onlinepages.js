@@ -21,7 +21,7 @@
       : meeting.net.back || meeting.net.need ? '하던 대전에 다시 들어가는 중입니다.'
       : !p ? (host ? '친구에게 초대 주소나 방 번호를 보내세요. 들어오면 여기에 표시됩니다.' : '방을 찾는 중입니다. 번호가 맞는지, 친구가 방을 열어 두었는지 확인하세요.')
       : wrong ? '게임 버전이 다른 사람이 있습니다. 모두 페이지를 새로고침하세요.'
-      : host ? (!meeting.enough() ? `${K.word}에는 ${K.least || 2}명부터 필요합니다. 친구를 더 부르거나 대전 종류를 바꾸세요.` : meeting.sending() ? '친구에게 직접 만든 지도를 보내는 중입니다.' : meeting.ready() ? `${meeting.net.order.filter(id => meeting.near(id)).length > 2 ? '친구들이' : '친구가'} 들어왔습니다. ${K.level ? '전장과 난이도를' : '전장을'} 고르고 시작하세요.` : meeting.awaited().some(q => q.live) ? '다른 사람들이 아직 싸우고 있습니다.' : '친구가 지난 결과를 보고 있습니다.')
+      : host ? (!meeting.enough() ? `${K.word}에는 ${K.least || 2}명 이상 필요합니다. 친구를 더 부르거나 대전 종류를 바꾸세요.` : meeting.sending() ? '친구에게 직접 만든 지도를 보내는 중입니다.' : meeting.ready() ? `${meeting.net.order.filter(id => meeting.near(id)).length > 2 ? '친구들이' : '친구가'} 들어왔습니다. ${K.level ? '전장과 난이도를' : '전장을'} 고르고 시작하세요.` : meeting.awaited().some(q => q.live) ? '다른 사람들이 아직 싸우고 있습니다.' : '친구가 지난 결과를 보고 있습니다.')
       : p.live && !p.match?.ids?.includes(meeting.net.id) ? '다른 사람들이 대전하고 있습니다. 끝날 때까지 기다리세요.'
       : Array.isArray(p.plan) && !p.plan.includes(meeting.net.id) ? `이번에는 다른 사람들이 ${K.word}을 합니다. 자리가 나면 함께할 수 있습니다.`
       : K.level ? `친구가 ${josa(K.word, '을', '를')} 골랐습니다. ${where}, 난이도는 ${levelWord()}입니다. ${K.coop ? '잠시 기다리세요' : `우리는 ${FACTIONS[meeting.camp()]?.name || ''}입니다. 지휘관을 고르고 기다리세요`}.`

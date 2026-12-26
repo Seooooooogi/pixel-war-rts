@@ -88,7 +88,7 @@
   }
   const hill = {
     wet: () => false, bridge: () => false, streaks: () => ({ list: [] }), flow: () => [0, 0], trees: [0, 1, 2], out: [3, 3],
-    name: '무명 고지', about: '포탄에 벗겨진 산꼭대기 참호를 두고 오르내리며 싸우는 고지전', hint: '높은 곳에 선 쪽이 더 멀리 보고, 더 멀리 쏘고, 더 잘 맞힙니다. 오르막에서는 느려지니 박격포와 연막으로 먼저 길을 여세요',
+    name: '무명 고지', about: '포탄에 벗겨진 산꼭대기 참호를 두고 오르내리며 싸우는 고지전', hint: '높은 곳에 선 쪽이 더 멀리 보고 쏘며, 더 잘 맞힙니다. 오르막에서는 느려지니 박격포와 연막으로 먼저 길을 여세요',
     ground: hillGround, place: placeHill, high: true, lift: hillLift, most: PEAK + .1, sunk: () => -up, dug: (x, y) => toDug(x, y) < WIDE - .08 ? 1 : 0, deep: deepAt, craters: holes, turf: .07, grass: DRY, leafTones: [[196, 178, 130], [168, 148, 104], [212, 198, 156]], roof: '#8a6a4a', song: 16,
     bases: [[28, -4], [-28, 4]], front: [Math.PI - .14, -.14], points: points(hillFlags),
   };

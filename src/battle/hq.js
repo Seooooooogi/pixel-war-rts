@@ -18,7 +18,7 @@ function stepBase(p, dt) {
   if (battle.lesson || battle.mission) return; // the first lesson is about the stars, and a mission has its own end
   const t = p.owner, here = [0, 0];
   for (const s of squads) if (standsAt(s, p)) here[s.team]++;
-  if (battle.time < HQ.open) { if (here[1 - t] && !p.told) { p.told = true; if (t === me) hear('alarm'); tell(t !== me ? `적 본부는 ${HQ.open / 60}분이 지나야 점령할 수 있습니다` : '적이 아군 본부에 들어왔습니다. 곧 점령할 수 있게 됩니다'); } if (!here[1 - t]) p.told = false; return; }
+  if (battle.time < HQ.open) { if (here[1 - t] && !p.told) { p.told = true; if (t === me) hear('alarm'); tell(t !== me ? `적 본부는 ${HQ.open / 60}분이 지나야 점령할 수 있습니다` : '적이 아군 본부에 들어왔습니다. 곧 점령을 시작할 수 있습니다'); } if (!here[1 - t]) p.told = false; return; }
   if (!p.raid && here[1 - t]) p.told = false; // say it once for each attack
   p.raid = here[1 - t]; p.fight = here[0] > 0 && here[1] > 0;
   if (!p.raid) { p.hold = Math.min(1, p.hold + dt / (here[t] ? HQ.back : HQ.rest)); return; }

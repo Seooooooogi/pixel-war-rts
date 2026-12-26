@@ -144,7 +144,7 @@ function refreshPlacing() { // from refreshPanels()
   if (placing) $('digyes').disabled = !!placing.why;
 }
 function fortWords(s) { // the line on the squad's card
-  if (!s.dig) return ['적 시설 걷어내는 중', ''];
+  if (!s.dig) return ['적 시설 제거 중', ''];
   const w = s.dig[0];
   return s.busy ? [`${FORT[w.kind].name} ${Math.floor(w.done * 100)}%`, 'good'] : s.state === 'move' ? ['지으러 가는 중', ''] : ['짓다가 멈춤', 'warn'];
 }

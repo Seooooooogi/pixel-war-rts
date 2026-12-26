@@ -13,17 +13,17 @@ const MISSIONS = {
   bridge: {
     title: '다리 확보', stars: [5], tag: '확보',
     story: '적이 먼저 다리를 차지했습니다. 다리를 빼앗아 1분 30초 동안 지키면 승리합니다.',
-    goals: ['적이 지키는 <b>★ 다리</b>에 분대를 세워 점령하세요', '다리를 쥔 동안 막대가 차오릅니다. 모두 <b>1분 30초</b>를 채우면 이깁니다. 도로 빼앗겨도 채운 만큼은 남습니다', '<b>12분</b> 안에 채우지 못하면 집니다'],
+    goals: ['적이 지키는 <b>★ 다리</b>에 분대를 세워 점령하세요', '다리를 차지하고 있으면 막대가 차오릅니다. 모두 합쳐 <b>1분 30초</b>를 채우면 이깁니다. 다시 빼앗겨도 채운 만큼은 남습니다', '<b>12분</b> 안에 채우지 못하면 집니다'],
   },
   convoy: {
     title: '호송', stars: [], tag: '호송',
     story: '주포가 고장 난 전차 두 대를 동쪽 끝까지 데려가세요. 한 대라도 도착하면 승리합니다.',
-    goals: ['호송 전차는 노란 점선을 따라 <b>스스로</b> 움직입니다. 쏘지는 못합니다', '아군 분대가 <b>곁에 있을 때만</b> 나아가고, 적이 가까이 있으면 멈춥니다. 앞을 먼저 치우세요', '두 대를 모두 잃거나 <b>15분</b>이 지나면 집니다'],
+    goals: ['호송 전차는 노란 점선을 따라 <b>스스로</b> 움직입니다. 쏘지는 못합니다', '아군 분대가 <b>옆에 있을 때만</b> 나아가고, 적이 가까이 있으면 멈춥니다. 앞쪽의 적을 먼저 치우세요', '두 대를 모두 잃거나 <b>15분</b>이 지나면 집니다'],
   },
   hold: {
     title: '버티기', stars: [5], tag: '버티기',
     story: '지원군이 올 때까지 8분 동안 호수 섬을 지키세요. 적이 여러 차례 몰려옵니다.',
-    goals: ['가운데 <b>★ 호수 섬</b>을 <b>8분</b> 동안 지키면 이깁니다', '적은 점점 크게 몰려옵니다. 다음 공격까지 남은 시간이 화면 위에 보입니다', '섬을 빼앗기면 <b>1분</b> 안에 되찾으세요. 그러지 못하면 집니다'],
+    goals: ['가운데 <b>★ 호수 섬</b>을 <b>8분</b> 동안 지키면 이깁니다', '적은 갈수록 많이 몰려옵니다. 다음 공격까지 남은 시간이 화면 위에 보입니다', '섬을 빼앗기면 <b>1분</b> 안에 되찾으세요. 그러지 못하면 집니다'],
   },
 };
 // what each side has at the start besides its first two rifle squads: team, type, x, y, and the way it looks
@@ -175,7 +175,7 @@ function missionNews() { // what is going on, and what to do about it
   const m = battle.mission;
   if (MISSION_PLAY[m.kind]) return MISSION_PLAY[m.kind].news(m);
   if (m.kind === 'bridge') return { go: ['다리를 지키는 중입니다. 버티세요', 'good'], fight: ['교전 중이라 시간이 멈췄습니다', 'bad'], enemy: ['★ 다리의 적을 몰아내고 점령하세요', ''], empty: ['★ 원 안에 분대를 세워 점령하세요', ''] }[m.state] || ['', ''];
-  if (m.kind === 'convoy') return { wait: [`출발까지 ${missionClock(MISSION.convoy.wait - battle.time)}. 앞길을 먼저 치우세요`, ''], go: ['호송 전차가 나아가는 중입니다', 'good'], alone: ['멈춤: 분대를 전차 곁에 두세요', 'bad'], barred: ['멈춤: 가까운 적을 몰아내세요', 'bad'] }[m.state] || ['', ''];
+  if (m.kind === 'convoy') return { wait: [`출발까지 ${missionClock(MISSION.convoy.wait - battle.time)}. 앞길을 먼저 치우세요`, ''], go: ['호송 전차가 나아가는 중입니다', 'good'], alone: ['멈춤: 분대를 전차 옆에 두세요', 'bad'], barred: ['멈춤: 가까운 적을 몰아내세요', 'bad'] }[m.state] || ['', ''];
   if (m.lost) return [`${missionClock(MISSION.hold.mercy - m.lost)} 안에 섬을 되찾으세요`, 'bad'];
   const next = MISSION_WAVES[m.wave], p = POINTS[MISSION.hold.point], wait = next ? `다음 공격 ${missionClock(next[0] - m.done)}` : '마지막 공격을 막으세요';
   return p.fight ? [`섬에 적이 들어왔습니다. ${wait}`, 'bad'] : p.owner !== 0 ? ['★ 섬에 분대를 세워 되찾으세요', 'bad'] : [`섬을 지키는 중. ${wait}`, 'good'];

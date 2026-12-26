@@ -54,7 +54,7 @@ for (const type in SHIPS) { // what the rest of the game asks about a unit's arm
   const h = SHIPS[type], g = h.guns.map(g => DECK_GUNS[g[3]]).sort((a, b) => b.range - a.range)[0];
   WEAPONS[type] = { kind: type, range: g ? g.range : NAVY.torpedo.range * .8, every: g ? g.every : [h.reload, h.reload], damage: 1, fear: 0 };
 }
-const LINES = { boat: '빠르고 얕게 떠서 기뢰와 암초를 그냥 지나갑니다. 붙어서 어뢰를 쏩니다', sub: '물속에 숨어 다가가 어뢰를 쏩니다. 구축함이 가까이 오면 들킵니다', destroyer: '두루 쓰는 배. 잠수함을 잡고 기뢰를 치우고 옆으로 어뢰를 쏩니다', cruiser: '멀리서 두 발씩 쏘는 포탑 셋. 옆으로 서야 모두 쏩니다', battleship: '가장 멀리서 세 발씩 쏘고 가장 튼튼합니다. 느리고 어뢰에 약합니다', flattop: '함재기 넷이 보이는 적을 알아서 공격합니다. 뒤에 두고 지키세요. 기울거나 불타면 띄우지 못합니다' };
+const LINES = { boat: '빠르고 물에 얕게 잠겨 기뢰와 암초를 그냥 지나갑니다. 가까이 붙어 어뢰를 쏩니다', sub: '물속에 숨어 다가가 어뢰를 쏩니다. 구축함이 가까이 오면 들킵니다', destroyer: '두루 쓸모 있는 배입니다. 잠수함을 잡고 기뢰를 치우며 옆으로 어뢰를 쏩니다', cruiser: '멀리서 두 발씩 쏘는 포탑이 셋입니다. 옆으로 서야 모두 쏠 수 있습니다', battleship: '가장 멀리서 세 발씩 쏘고 가장 튼튼합니다. 느리고 어뢰에 약합니다', flattop: '함재기 네 대가 보이는 적을 알아서 공격합니다. 뒤에 두고 지키세요. 기울거나 불타면 띄우지 못합니다' };
 for (const side in FACTIONS) for (const type in LINES) FACTIONS[side].units[type] = { ...(side === 'axis' && type === 'sub' ? { unit: { name: 'U보트' } } : side === 'axis' && type === 'boat' ? { unit: { name: 'S보트' } } : side === 'soviet' && type === 'boat' ? { unit: { name: '쾌속 어뢰정' } } : side === 'japan' && type === 'sub' ? { unit: { name: '대형 잠수함' } } : {}), line: LINES[type] };
 
 const atSea = () => !!chart.naval && !plainLand; // plainLand: landing.js

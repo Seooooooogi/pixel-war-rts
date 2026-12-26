@@ -41,7 +41,7 @@ let mapPreview; // also draws the pictures of the missions, see stages.js
   function choose(m) {
     if (m === chart) return;
     const text = $('go').textContent;
-    running = false; $('go').disabled = true; $('go').textContent = '전장을 그리는 중';
+    running = false; $('go').disabled = true; $('go').textContent = '전장을 불러오는 중';
     for (const input of box.querySelectorAll('input')) input.disabled = true;
     requestAnimationFrame(() => setTimeout(() => { // let the words appear first
       loadMap(m); newBattle(); picked.clear(); plan = aimed = null; fresh = true; // 'fresh' makes the start button begin a new match

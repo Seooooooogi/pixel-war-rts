@@ -34,7 +34,7 @@ Object.assign(MISSIONS, {
   sweep: {
     title: '건물 소탕', stars: [], tag: '소탕', marks: [[25.5, 9], [17.5, 17.5], [8.5, 25.5]],
     story: '적이 숨은 별관을 1층부터 옥상까지 소탕하세요. 옥상의 무전탑을 점령하면 승리합니다.',
-    goals: ['한 층의 <b>방을 모두 점령</b>하면 계단이 열립니다. 한 분대가 계단에 서면 모두 함께 올라가고, 다시 내려올 수 없습니다', '이 건물에는 <b>보급이 거의 없습니다</b>. 방을 점령하거나 새 층에 오르면 인력과 연료를 얻습니다', '후퇴한 분대는 그 층의 <b>계단</b>에서 쉬고 보충합니다. 싸움이 시작되면 다른 방의 적도 소리를 듣고 옵니다'],
+    goals: ['한 층의 <b>방을 모두 점령</b>하면 계단이 열립니다. 한 분대가 계단에 서면 모두 함께 올라가고, 다시 내려올 수 없습니다', '이 건물에는 <b>보급이 거의 없습니다</b>. 방을 점령하거나 새 층에 오르면 인력과 연료를 얻습니다', '후퇴한 분대는 그 층의 <b>계단</b>에서 쉬며 병사를 보충합니다. 싸움이 시작되면 다른 방의 적도 소리를 듣고 옵니다'],
   },
 });
 Object.assign(MISSION_FORCES, {
@@ -129,7 +129,7 @@ MISSION_PLAY.hostages = {
   news(m) {
     const open = heldOpen(m), hot = open.filter(g => g.state === 'held' && g.alarmed).sort((a, b) => a.left - b.left).find(g => g.runs || g.ours || g.loose), free = open.filter(g => g.state === 'free');
     if (hot) return hot.pinned ? [`${hot.name}의 적이 제압됐습니다. 지금 몰아내세요`, 'good'] : [`${hot.name}: ${missionClock(hot.left)} 안에 방 안의 적을 몰아내세요`, 'bad'];
-    if (free.length) return free.some(g => g.lead === null) ? ['풀려난 인질 곁으로 분대를 보내세요. 따라옵니다', 'bad'] : [`인질 ${free.length}무리가 따라옵니다. 본부로 데려오세요`, 'good'];
+    if (free.length) return free.some(g => g.lead === null) ? ['풀려난 인질 옆으로 분대를 보내세요. 따라옵니다', 'bad'] : [`인질 ${free.length}무리가 따라옵니다. 본부로 데려오세요`, 'good'];
     return ['★ 방을 골라 벽을 폭파하고 기습하세요', ''];
   },
   amount: m => `구출 ${m.done}/${m.whole}`,

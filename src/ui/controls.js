@@ -77,7 +77,7 @@ function attack(enemy) {
   if (any) orders.push({ x: enemy.x, y: enemy.y, at: clock, color: RED });
   plan = null;
 }
-function retreat() { let any = false; for (const s of chosen()) any = orderRetreat(s) || any; if (any) { hear('retreat'); shoutOrder('back'); } if (any) say(seamen() ? '항구로 돌아갑니다. 항구에서 배를 고칩니다' : '후퇴합니다. 본부에서 인력으로 병사를 채웁니다'); plan = null; }
+function retreat() { let any = false; for (const s of chosen()) any = orderRetreat(s) || any; if (any) { hear('retreat'); shoutOrder('back'); } if (any) say(seamen() ? '항구로 돌아갑니다. 항구에서 배를 고칩니다' : '후퇴합니다. 본부에서 인력을 써서 병사를 보충합니다'); plan = null; }
 
 /* ---------- mouse, trackpad and touch ---------- */
 // Mouse: left picks, right orders. Touch: a squad (or its card) is dragged to where it should go; dragging bare ground moves the view.
@@ -216,7 +216,7 @@ function usesTouch() { document.body.classList.add('touch'); }
 if (matchMedia('(pointer:coarse)').matches) usesTouch();
 function setMulti(on) { multi = on; $('multi').setAttribute('aria-pressed', on); }
 function openMake(on) { $('make').classList.toggle('open', on); $('open').setAttribute('aria-expanded', on); }
-$('multi').addEventListener('click', () => { setMulti(!multi); if (multi) say('분대를 차례로 누르세요. 그중 하나를 끌면 함께 갑니다'); });
+$('multi').addEventListener('click', () => { setMulti(!multi); if (multi) say('분대를 차례로 누르세요. 그중 하나를 끌면 함께 움직입니다'); });
 $('all').addEventListener('click', () => pick(mine().filter(s => s.men.length)));
 $('open').addEventListener('click', () => openMake(!$('make').classList.contains('open')));
 addEventListener('keydown', e => {

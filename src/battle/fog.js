@@ -97,7 +97,7 @@ function lookAround(t) {
     s.seenAt = battle.time;
     if (t === me && s.type === 'tank' && !s.met) { s.met = true; hear('alarm'); tell('적 전차가 나타났습니다. 대전차포나 로켓조를 준비하세요'); }
     if (t === me && s.type === 'heavy' && !s.met) { s.met = true; hear('alarm'); tell(`적 ${nameOf(1 - me, 'heavy')}입니다. ${lobs(s) ? '멀리서 쏘니 흩어지고, 옆으로 돌아 바짝 붙으세요' : '앞은 거의 뚫리지 않습니다. 옆과 뒤를 노리세요'}`); }
-    if (t === me && s.type in CARS && !s.met) { s.met = true; if (!battle.metCars) { battle.metCars = true; tell(`적 ${nameOf(s.team, s.type)}입니다. 로켓조나 대전차포가 잘 통하고, 모여 쏘면 총알도 듣습니다`); } }
+    if (t === me && s.type in CARS && !s.met) { s.met = true; if (!battle.metCars) { battle.metCars = true; tell(`적 ${nameOf(s.team, s.type)}입니다. 로켓조나 대전차포가 잘 통하고, 모여 쏘면 총알도 통합니다`); } }
     if (s.state === 'retreat') memory[t].delete(s);
     else memory[t].set(s, { ghost: true, convoy: s.convoy, team: s.team, type: s.type, size: s.size, rank: s.rank, state: 'hold', fear: 0, x: s.x, y: s.y, inside: s.inside, men: s.men.map(m => ({ x: m.x, y: m.y, hp: m.hp })), at: battle.time });
   }

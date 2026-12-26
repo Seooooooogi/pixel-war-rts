@@ -18,7 +18,7 @@ const FLAK = { boat: 5, sub: 0, destroyer: 15, cruiser: 17, battleship: 20, flat
 const FLAK_REACH = 7.5;
 WEAPONS.wingbomb = { blast: 2.1, soft: 70, pierce: 120, wreck: 120, fear: 40, size: 1.2 };
 SUPPORT.wing = { manpower: 0, fuel: 0, first: 0, wait: 0, fuse: 0, radius: WINGS.look, off: 0 };
-CALLS.wing = { name: '함재기 출격', key: 'KeyU', letter: 'U', price: SUPPORT.wing, hint: '함재기를 보낼 곳', done: () => '함재기 출격. 그 둘레에서 만난 적을 공격합니다' };
+CALLS.wing = { name: '함재기 출격', key: 'KeyU', letter: 'U', price: SUPPORT.wing, hint: '함재기를 보낼 곳', done: () => '함재기 출격. 그 주변에서 만난 적을 공격합니다' };
 
 const isDeck = m => m.ship && m.squad.type === 'flattop';
 const hangar = m => m.sea.wing ||= { ready: WINGS.most, rest: [], build: 0, look: 2, next: 0, wave: null };

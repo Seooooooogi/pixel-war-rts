@@ -24,11 +24,11 @@ const air = () => battle.air || (battle.air = { list: [], ready: [AIR.first, AIR
 const reachOf = AIR.apart * (AIR.bombs - 1) / 2; // from the middle of the line to its ends
 const airWait = t => Math.max(0, air().ready[t] - battle.time);
 function whyNoStrike(t) { // what stands in the way of calling at all
-  return !callsOf(t).includes('air') ? '이 지휘관은 폭격을 부를 수 없습니다' : battle.lesson ? '안내 판에서는 폭격을 부를 수 없습니다' : airWait(t) > 0 ? `비행기가 ${Math.ceil(airWait(t))}초 뒤에 준비됩니다` : stock[t].manpower < AIR.manpower ? '인력이 모자랍니다' : stock[t].fuel < AIR.fuel ? '연료가 모자랍니다' : '';
+  return !callsOf(t).includes('air') ? '이 지휘관은 폭격을 부를 수 없습니다' : battle.lesson ? '튜토리얼에서는 폭격을 부를 수 없습니다' : airWait(t) > 0 ? `비행기가 ${Math.ceil(airWait(t))}초 뒤에 준비됩니다` : stock[t].manpower < AIR.manpower ? '인력이 모자랍니다' : stock[t].fuel < AIR.fuel ? '연료가 모자랍니다' : '';
 }
 function whyNotThere(t, x, y) {
   const [bx, by] = BASES[1 - t];
-  return edgeOf(x, y) > .97 ? '전장 밖입니다' : Math.hypot(x - bx, y - by) < AIR.off ? '적 본부 가까이는 폭격할 수 없습니다' : !seen[t][cellAt(x, y)] ? '아군이 보는 곳만 폭격할 수 있습니다' : '';
+  return edgeOf(x, y) > .97 ? '전장 밖입니다' : Math.hypot(x - bx, y - by) < AIR.off ? '적 본부 근처에는 폭격할 수 없습니다' : !seen[t][cellAt(x, y)] ? '아군 시야 안에만 폭격할 수 있습니다' : '';
 }
 const flightTo = (t, x, y) => Math.atan2(y - BASES[t][1], x - BASES[t][0]); // the plane comes from its own side
 function callStrike(t, x, y, yaw = flightTo(t, x, y)) {

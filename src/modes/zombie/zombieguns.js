@@ -27,7 +27,7 @@ function raiseGun(k) {
 function turnGun(k, face) { const p = battle.mission.pads[k]; p.face = face; p.prey = null; p.scan = 0; return ''; }
 function crewGun(k) {
   const p = battle.mission.pads[k], price = padAgain(p);
-  if (!p.type || p.hp > 0) return '사수가 있습니다';
+  if (!p.type || p.hp > 0) return '이미 사수가 있습니다';
   if (crowdAt(p.x, p.y, 2)) return '포좌에 좀비가 있습니다';
   if (funds() < price) return '자금이 모자랍니다';
   stock[0].manpower -= price; p.hp = ZOMBIE.crew; p.shot = 1; return '';

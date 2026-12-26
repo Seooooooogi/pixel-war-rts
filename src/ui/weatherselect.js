@@ -17,7 +17,7 @@
       if (!sea && (rule.foot || rule.wheels)) say.push(rule.foot && rule.wheels ? `보병은 ${less(rule.foot)}%, 차량은 ${less(rule.wheels)}% 느려집니다.` : rule.foot ? `눈에 발이 빠져 보병이 ${less(rule.foot)}% 느려집니다.` : `땅이 질어 차량이 ${less(rule.wheels)}% 느려집니다.`);
       if (rule.aim) say.push(`바람에 총탄이 밀려 명중률이 ${less(rule.aim)}% 떨어집니다.`);
       if (fall === 'storm') say.push('번개가 치면 잠깐 멀리까지 보입니다.');
-      say.push('양쪽 모두 같습니다.');
+      say.push('양쪽에 똑같이 적용됩니다.');
     }
     $('skynote').textContent = say.join(' '); $('skynote').hidden = !say.length;
   }

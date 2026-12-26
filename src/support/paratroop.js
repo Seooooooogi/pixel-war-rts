@@ -60,7 +60,7 @@ function setMarks(a) { // a.marks: [x, y, how much later than the first he touch
 }
 const JUMP_RULES = { // for MORE in support.js
   not: t => fielded(t) + dropping(t) + missing(t) + unitOf(t, 'para').size > MATCH.cap ? '병력 한도에 닿았습니다' : paraSquads(t) >= CHUTE.most ? `공수부대는 한 번에 ${CHUTE.most}개 분대까지입니다` : '',
-  where: (t, x, y) => { const [bx, by] = BASES[1 - t], home = BASES[t]; return Math.hypot(x - bx, y - by) < SUPPORT.para.off ? '적 본부 가까이에는 내릴 수 없습니다' : !dryGround(x, y) || !reachable(...freeNear(...home))[cellAt(x, y)] ? '내릴 땅이 없습니다' : ''; },
+  where: (t, x, y) => { const [bx, by] = BASES[1 - t], home = BASES[t]; return Math.hypot(x - bx, y - by) < SUPPORT.para.off ? '적 본부 근처에는 내릴 수 없습니다' : !dryGround(x, y) || !reachable(...freeNear(...home))[cellAt(x, y)] ? '내릴 땅이 없습니다' : ''; },
   make(a) { setMarks(a); if (a.team !== me) { hear('alarm'); tell('적 공수부대가 내려옵니다. 떠 있는 동안 쏘세요'); } },
   step(a, dt, was) {
     if (was > 6.3 && a.left <= 6.3) hear('plane', a.x, a.y, { loud: .8 });

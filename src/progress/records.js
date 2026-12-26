@@ -28,9 +28,9 @@ const MEDALS = (() => {
     { id: 'base', icon: 'flag', name: '본부 함락', about: '적 본부를 점령해 이기기', count: some(g => g.how === 'base'), goal: 1 },
     { id: 'behind', icon: 'swords', name: '역전승', about: '점수가 80점 넘게 뒤졌다가 이기기', count: some(g => plainWin(g) && g.behind > 80), goal: 1 },
     { id: 'close', icon: 'swords', name: '구사일생', about: '아군 점수가 30점 이하일 때 이기기', count: some(g => plainWin(g) && g.how === 'score' && g.score[0] <= 30), goal: 1 },
-    { id: 'clean', icon: 'man', name: '모두 함께', about: '보통 이상에서 분대를 하나도 잃지 않고 이기기. 임무는 빼고 셉니다', count: some(g => plainWin(g) && g.level > 0 && !g.wiped), goal: 1 },
-    { id: 'fast', icon: 'play', name: '번개 작전', about: '보통 이상에서 7분 안에 이기기. 임무는 빼고 셉니다', count: some(g => plainWin(g) && g.level > 0 && g.time <= 420), goal: 1 },
-    { id: 'foot', icon: 'man', name: '두 발로', about: '전차와 차량을 한 대도 부르지 않고 이기기. 임무는 빼고 셉니다', count: some(g => plainWin(g) && !g.cars), goal: 1 },
+    { id: 'clean', icon: 'man', name: '모두 함께', about: '보통 이상에서 분대를 하나도 잃지 않고 이기기. 임무는 포함하지 않습니다', count: some(g => plainWin(g) && g.level > 0 && !g.wiped), goal: 1 },
+    { id: 'fast', icon: 'play', name: '번개 작전', about: '보통 이상에서 7분 안에 이기기. 임무는 포함하지 않습니다', count: some(g => plainWin(g) && g.level > 0 && g.time <= 420), goal: 1 },
+    { id: 'foot', icon: 'man', name: '두 발로', about: '전차와 차량을 한 대도 부르지 않고 이기기. 임무는 포함하지 않습니다', count: some(g => plainWin(g) && !g.cars), goal: 1 },
   ] },
   { part: '분대', list: [
     { id: 'ace', icon: 'helmet', name: '에이스 분대', about: '한 전투에서 한 분대로 적 40명 쓰러뜨리기', count: c => c.down, goal: 40 },

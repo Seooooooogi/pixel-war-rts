@@ -7,7 +7,7 @@ let conquest;
   function fight(job) { // the button that starts every match does it
     const m = warGround(WAR_AT[job.region]), kept = skyPick, begin = () => { warring.next = job; skyPick = job.sky; fresh = true; warring.close(); beginSides(warring.saved.now.side, warring.saved.now.foe); $('go').click(); skyPick = kept; };
     if (m === chart) return begin();
-    warring.layer.innerHTML = '<div class="wait" role="status"><b>전장을 그리는 중</b></div>';
+    warring.layer.innerHTML = '<div class="wait" role="status"><b>전장을 불러오는 중</b></div>';
     addEventListener('mapchosen', () => setTimeout(begin), { once: true });
     const input = !m.naval && document.querySelector(`#maps input[value="${MAPS.indexOf(m)}"]`);
     if (!input) return chooseMap(m); // a sea has no card there
@@ -64,7 +64,7 @@ let conquest;
     $('title').textContent = `${r.name}: ${won ? g.kind === 'attack' ? '점령' : '방어 성공' : g.kind === 'attack' ? '공격 실패' : '빼앗김'}`;
     if (battle.how === 'until') $('story').textContent = `${warring.clockOf(g.until)}를 버텨 냈습니다. 아군 ${lost[0]}명과 적군 ${lost[1]}명이 쓰러졌습니다.`;
     tidy(); warring.undo = null;
-    let rows = ['이 전투를 시작한 뒤에 캠페인이 달라져서 결과가 지도에 남지 않습니다.'];
+    let rows = ['이 전투를 시작한 뒤에 캠페인 진행이 달라져서 결과가 지도에 반영되지 않습니다.'];
     if (counts) {
       const was = warCopy(s), news = conquestAfter(s, won, battle.level);
       if (!won) warring.undo = { before: was, job: jobOf(g) };
@@ -92,17 +92,17 @@ let conquest;
     const g = battle.conquest;
     if (!g?.until || battle.over || baseNews()) return;
     const behind = starsOf(0) < starsOf(1), t = missionClock(g.until - battle.time);
-    $('now').textContent = behind ? `${t} 남음. 점수가 줄고 있으니 ★을 빼앗으세요` : `${t}만 더 버티면 지켜 냅니다`; $('now').className = behind ? 'bad' : 'good';
+    $('now').textContent = behind ? `${t} 남음. 점수가 줄고 있으니 ★을 빼앗으세요` : `${t}만 더 버티면 방어에 성공합니다`; $('now').className = behind ? 'bad' : 'good';
   };
   refreshHud = () => { hud(); if (battle.conquest && !chart.naval) $('pop').textContent = `${fielded(me)}/${battle.conquest.power[me].cap}`; };
   $('help').addEventListener('click', () => { // after controls.js has filled the page
     const g = battle.conquest; if (!g || $('panel').hidden) return;
     $('title').textContent = `${WAR_AT[g.region].name} ${g.kind === 'attack' ? '공격' : '방어'}`;
-    if (g.until) $('story').textContent = `${missionClock(g.until - battle.time)} 더 버티면 지켜 냅니다. 지금 점수는 아군 ${Math.ceil(score[0])}, 적 ${Math.ceil(score[1])}입니다.${styleStory()}`;
+    if (g.until) $('story').textContent = `${missionClock(g.until - battle.time)} 더 버티면 방어에 성공합니다. 지금 점수는 아군 ${Math.ceil(score[0])}, 적 ${Math.ceil(score[1])}입니다.${styleStory()}`;
   });
   function brief() {
     const s = warring.saved.now, wins = warring.saved.wins, best = wins.length ? Math.min(...wins.map(w => w.turns)) : 0;
-    $('conquestbrief').innerHTML = `${s && !s.over ? `<p><b>${s.turn}번째 턴</b>, ${FACTIONS[s.side].name}, 지역 ${Object.values(s.owner).filter(o => o === 0).length} / ${WAR_LAND.length}, 군 분대 ${s.army.length}개</p><p>난이도는 전투마다 바꿀 수 있습니다.</p>` : `<p>지역마다 인력, 연료, 전차, 폭격 같은 힘을 줍니다. 무엇부터 빼앗을지 고르고, 적의 반격을 막으며 적 사령부까지 나아가세요.</p><p>살아남은 분대는 계급을 유지한 채 다음 전투로 갑니다. 진행은 이 브라우저에 저장됩니다.</p>`}${wins.length ? `<p>지금까지 ${wins.length}번 이겼습니다. 가장 빠른 승리는 ${best}턴입니다.</p>` : ''}`;
+    $('conquestbrief').innerHTML = `${s && !s.over ? `<p><b>${s.turn}번째 턴</b>, ${FACTIONS[s.side].name}, 지역 ${Object.values(s.owner).filter(o => o === 0).length} / ${WAR_LAND.length}, 군 분대 ${s.army.length}개</p><p>난이도는 전투마다 바꿀 수 있습니다.</p>` : `<p>지역마다 인력, 연료, 전차, 폭격 같은 혜택을 줍니다. 어디부터 빼앗을지 고르고, 적의 반격을 막으며 적 사령부까지 나아가세요.</p><p>살아남은 분대는 계급을 유지한 채 다음 전투로 갑니다. 진행은 이 브라우저에 저장됩니다.</p>`}${wins.length ? `<p>지금까지 ${wins.length}번 이겼습니다. 가장 빠른 승리는 ${best}턴입니다.</p>` : ''}`;
     document.body.classList.toggle('warring', !!s && !s.over);
   }
   function dress() { // the start screen while the campaign is chosen

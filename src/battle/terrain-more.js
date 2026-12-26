@@ -152,7 +152,7 @@ const groundPull = (t, p) => chart.beach && chart.wet(p.x, p.y) ? -99 : (tall ==
 function stepWorks(dt) {
   const w = battle.works ||= { by: NONE, part: 0, made: [0, 0] }, p = POINTS[chart.works], t = p.owner;
   if (plainMission() || t === NONE || p.hold < 1 || p.fight) return;
-  if (w.by !== t) { w.by = t; w.part = Math.min(w.part, .3); if (t === me) tell('조립 공장을 쥐고 있으면 곧 전차가 완성됩니다'); } // the other side takes over what stands on the line
+  if (w.by !== t) { w.by = t; w.part = Math.min(w.part, .3); if (t === me) tell('조립 공장을 차지하고 있으면 곧 전차가 완성됩니다'); } // the other side takes over what stands on the line
   w.part = Math.min(1, w.part + dt / FRONT.works.every);
   if (w.part < 1 || headcount(t) + missing(t) + room('tank', t) > MATCH.cap) return;
   w.part = 0; w.made[t]++;

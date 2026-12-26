@@ -23,7 +23,7 @@ let lessonKit; // what lessons.js builds with
       text: mouse('<b>왼쪽 클릭</b>으로 분대를 고른 뒤, 노란 표시가 있는 곳을 <b>오른쪽 클릭</b>하세요.') + finger('분대를 <b>손가락으로 끌어</b> 노란 표시에 놓으세요. 빈 땅을 끌면 화면이 움직입니다.'),
       done: () => near(-12.6, -1.8, 3) },
     { title: '깃발 점령하기', at: () => ({ x: plaza().x, y: plaza().y, high: 5.6 }),
-      text: `깃발 둘레의 원 안으로 분대를 ${mouse('보내고')}${finger('끌어 놓고')} 점령될 때까지 기다리세요. 점령한 거점은 병력을 뽑을 인력이나 연료를 줍니다.`,
+      text: `깃발 주변의 원 안으로 분대를 ${mouse('보내고')}${finger('끌어 놓고')} 점령될 때까지 기다리세요. 거점을 점령하면 병력을 뽑을 인력이나 연료가 들어옵니다.`,
       now: () => flagged(plaza()) && `점령 ${flagged(plaza())}%`, done: () => plaza().owner === 0 },
     { title: '엄폐하기', at: () => ({ x: WALL[0], y: WALL[1] }), begin: () => enemy(...OVER, 3),
       text: `개울 건너에 적이 보입니다. 분대를 돌담 뒤로 ${mouse('보내세요')}${finger('끌어 놓으세요')}. 병사가 설 자리에 뜨는 마름모가 <span class="key" style="background:#60ce5c"></span>초록이면 강한 엄폐입니다.`,
@@ -35,10 +35,10 @@ let lessonKit; // what lessons.js builds with
       text: `${mouse('분대를 고르고 표시된 집을 <b>오른쪽 클릭</b>하세요.')}${finger('분대를 표시된 <b>집 위에 끌어 놓으세요.</b>')} 창문에서 쏘는 분대는 돌담 뒤보다 안전하고 더 멀리 봅니다.`,
       now: () => mine().some(s => s.enter) && '집으로 가는 중', done: () => !house() || mine().some(s => s.inside) },
     { title: '★ 깃발 차지하기', at: () => ({ x: bridge().x, y: bridge().y, high: 8.6 }),
-      text: `이기려면 <b>★ 깃발</b>이 필요합니다. ${mouse('분대를 다리 위의 ★으로 보내')}${finger('분대나 아래 카드를 다리 위의 ★으로 끌어 놓아')} 점령하세요. 건물 안에서는 점령할 수 없고, 이동을 명령하면 밖으로 나옵니다.`,
+      text: `이기려면 <b>★ 깃발</b>이 필요합니다. ${mouse('분대를 다리 위의 ★으로 보내')}${finger('분대나 아래 카드를 다리 위의 ★으로 끌어 놓아')} 점령하세요. 건물 안에서는 점령할 수 없고, 이동 명령을 내리면 밖으로 나옵니다.`,
       now: () => flagged(bridge()) && `★ 점령 ${flagged(bridge())}%`, done: () => bridge().owner === 0 },
     { title: '★을 지켜 이기기', at: () => ({ x: bridge().x, y: bridge().y, high: 8.6 }), begin: () => { raid = 5; },
-      text: '★을 적보다 많이 쥔 동안 <b>적 점수가 줄어듭니다.</b> 0이 되면 승리입니다. 적이 빼앗으러 오니 ★ 곁을 지키세요.',
+      text: '★을 적보다 많이 차지하고 있으면 <b>적 점수가 줄어듭니다.</b> 0이 되면 승리입니다. 적이 빼앗으러 오니 ★ 옆을 지키세요.',
       now: () => bridge().owner === 0 ? `적 점수 ${Math.ceil(score[1])}` : '★을 되찾으세요',
       each: dt => { if (raid > 0 && (raid -= dt) <= 0) { enemy(20.5, -.6, 3); say('적이 ★을 빼앗으러 옵니다'); } for (const s of foes()) if (s.state === 'hold' && !s.target) near(s.x, s.y, 16) ? chase(s) : sendTo(s, bridge().x + 1.5, bridge().y, Math.PI); },
       done: () => false }, // the match itself ends this one
@@ -97,7 +97,7 @@ let lessonKit; // what lessons.js builds with
       return s;
     },
     keep(dt, last) { if (!last) { score[1] = FOE_SCORE; noFlags(); } }, // a star taken early does not end the lesson
-    end: { title: '승리. 이제 실제 전투입니다', story: '★을 적보다 많이 지켜 적 점수를 0으로 만들었습니다. 실제 전투도 똑같이 이기며, 점수는 양쪽 300점에 ★은 세 곳입니다. 적 본부를 점령하면 점수와 상관없이 바로 이기고, 아군 본부를 뺏기면 바로 집니다. 모은 인력과 연료로 병력을 더 뽑고, 병사가 많이 쓰러진 분대는 후퇴시켜 본부에서 채우세요.' } });
+    end: { title: '승리. 이제 실제 전투입니다', story: '★을 적보다 많이 지켜 적 점수를 0으로 만들었습니다. 실제 전투에서도 똑같이 하면 이깁니다. 점수는 양쪽 모두 300점이고 ★은 세 곳입니다. 적 본부를 점령하면 점수와 상관없이 바로 이기고, 아군 본부를 빼앗기면 바로 집니다. 모은 인력과 연료로 병력을 더 뽑고, 병사가 많이 쓰러진 분대는 후퇴시켜 본부에서 보충하세요.' } });
   lessonKit = { mouse, finger, near, foes, flagged, enemy, noFlags };
   function begin(c) {
     if ($('go').disabled) return; // a battlefield is still being drawn

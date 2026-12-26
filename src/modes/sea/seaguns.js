@@ -58,7 +58,7 @@ SUPPORT.torpedo = { manpower: 0, fuel: 0, first: 0, wait: 0, fuse: 0, radius: 1.
 CALLS.torpedo = { name: '어뢰 발사', key: 'KeyG', letter: 'G', price: SUPPORT.torpedo, hint: '어뢰를 쏠 곳', done: () => '어뢰 발사. 가까운 배부터 쏩니다' };
 {
   const why = whyNoCall, where = whyNotHere, call = callSupport;
-  whyNoCall = (t, kind) => kind !== 'torpedo' ? why(t, kind) : !atSea() ? '바다에서만 쏩니다' : ships().some(m => m.team === t && !whyNoTorpedo(m)) ? '' : ships().some(m => m.team === t && SHIPS[m.squad.type].tubes) ? '어뢰를 다시 싣는 중입니다' : '어뢰를 쏠 배가 없습니다';
+  whyNoCall = (t, kind) => kind !== 'torpedo' ? why(t, kind) : !atSea() ? '바다에서만 쏩니다' : ships().some(m => m.team === t && !whyNoTorpedo(m)) ? '' : ships().some(m => m.team === t && SHIPS[m.squad.type].tubes) ? '어뢰를 다시 장전하는 중입니다' : '어뢰를 쏠 배가 없습니다';
   whyNotHere = (t, kind, x, y) => kind !== 'torpedo' ? where(t, kind, x, y) : edgeOf(x, y) > .97 ? '전장 밖입니다' : tubesFor(t, x, y).length ? '' : '어뢰가 닿는 배가 없습니다. 더 가까운 곳을 고르세요';
   callSupport = (t, kind, x, y, yaw) => {
     if (kind !== 'torpedo') return call(t, kind, x, y, yaw);

@@ -28,14 +28,14 @@
     };
     const quick = won.filter(g => !g.mission).sort((a, b) => a.time - b.time)[0], sum = of => list.reduce((n, g) => n + of(g), 0);
     const tiles = [['전투', `${list.length}판`, `${won.length}승 ${list.length - won.length}패`], ['승률', list.length ? `${Math.round(won.length / list.length * 100)}%` : '-', level < 0 ? `최고 ${c.streak}연승` : `${LEVELS[level]} 난이도`],
-      ['쓰러뜨린 적', `${sum(g => g.down)}명`, `차량 ${sum(g => g.tanks)}대`], ['가장 빠른 승리', quick ? clock(quick.time) : '-', quick ? quick.map : '임무는 빼고 셉니다'], ['싸운 시간', long(sum(g => g.time)), `거점 ${sum(g => g.flags)}번 점령`]];
+      ['쓰러뜨린 적', `${sum(g => g.down)}명`, `차량 ${sum(g => g.tanks)}대`], ['가장 빠른 승리', quick ? clock(quick.time) : '-', quick ? quick.map : '임무는 포함하지 않습니다'], ['싸운 시간', long(sum(g => g.time)), `거점 ${sum(g => g.flags)}번 점령`]];
     return `<div class="pick" role="group" aria-label="난이도">${[-1, 0, 1, 2, 3].map(k => button('level', k, k < 0 ? '전체' : LEVELS[k], k === level)).join('')}</div>
       <dl class="tiles">${tiles.map(([name, value, more]) => `<div><dt>${name}</dt><dd><b>${safe(value)}</b><span>${safe(more)}</span></dd></div>`).join('')}</dl>
       <div class="rates">${typeof FACTIONS === 'undefined' ? '' : group('진영', g => [g.side, g.side], Object.entries(FACTIONS).map(([k, f]) => [k, f.name]))}
-      ${group('지휘관', g => [g.boss, g.bossName], Object.entries(BOSSES).map(([k, b]) => [k, b.name]), '지휘관을 고른 전투만 셉니다.')}
-      ${group('방식', g => [g.mode, recordBook.modeName(g)], Object.entries(recordBook.modes))}
+      ${group('지휘관', g => [g.boss, g.bossName], Object.entries(BOSSES).map(([k, b]) => [k, b.name]), '지휘관을 고른 전투만 집계합니다.')}
+      ${group('모드', g => [g.mode, recordBook.modeName(g)], Object.entries(recordBook.modes))}
       ${group('전장', g => [g.map, g.map], MAPS.filter(m => !m.custom).map(m => [m.name, m.name]))}</div>
-      <p class="small">포기한 판, 안내 판, AI끼리 대전은 세지 않습니다.</p>`;
+      <p class="small">포기한 판, 튜토리얼, AI끼리 대전은 집계하지 않습니다.</p>`;
   }
 
   const topSquads = () => book.list.flatMap(g => g.best.map(s => ({ s, g }))).sort((a, b) => b.s.worth - a.s.worth).slice(0, BEST);
@@ -56,8 +56,8 @@
       return `<li><b class="${g.won ? 'won' : 'lost'}">${g.rates ? (g.won ? '승' : '패') : '기록'}</b><div><b>${safe(g.title || `${recordBook.modeName(g)}, ${g.map}`)}, ${LEVELS[g.level]}</b><span>${more.map(t => `<i>${safe(t)}</i>`).join(', ')}</span></div></li>`;
     });
     return `${rows.length ? `<ul class="past">${rows.join('')}</ul>${all.length > shown ? `<button type="button" data-more>이전 전투 더 보기 (${all.length - shown}판)</button>` : ''}` : '<p class="sum">아직 마친 전투가 없습니다. 이 화면이 생긴 뒤의 전투부터 기록합니다.</p>'}
-      <details class="carry"><summary>다른 기기나 주소로 기록 옮기기</summary><p>기록은 이 브라우저에만 남습니다. 여기서 복사한 글을 다른 곳의 이 칸에 붙여 넣으면 두 기록이 합쳐집니다.</p>
-      <textarea rows="3" aria-label="기록 글" placeholder="다른 곳에서 복사한 기록을 여기에 붙여 넣으세요"></textarea><div class="pair"><button type="button" data-give>내 기록 복사</button><button type="button" data-take>붙여 넣은 기록 합치기</button></div><p class="said" role="status"></p></details>`;
+      <details class="carry"><summary>다른 기기나 주소로 기록 옮기기</summary><p>기록은 이 브라우저에만 남습니다. 여기서 복사한 코드를 다른 곳의 이 칸에 붙여 넣으면 두 기록이 합쳐집니다.</p>
+      <textarea rows="3" aria-label="기록 코드" placeholder="다른 곳에서 복사한 기록을 여기에 붙여 넣으세요"></textarea><div class="pair"><button type="button" data-give>내 기록 복사</button><button type="button" data-take>붙여 넣은 기록 합치기</button></div><p class="said" role="status"></p></details>`;
   }
 
   function draw() {
@@ -75,11 +75,11 @@
     else if ('give' in b.dataset) {
       field.value = recordBook.give(); field.select();
       let done = false; try { await navigator.clipboard.writeText(field.value); done = true; } catch { try { done = document.execCommand('copy'); } catch { /* by hand, then */ } }
-      said.textContent = done ? '복사했습니다. 옮길 곳에서 이 칸에 붙여 넣으세요.' : '자동으로 복사하지 못했습니다. 칸 안의 글을 모두 골라 직접 복사하세요.';
+      said.textContent = done ? '복사했습니다. 옮길 곳에서 이 칸에 붙여 넣으세요.' : '자동으로 복사하지 못했습니다. 칸 안의 코드를 모두 골라 직접 복사하세요.';
     } else if ('take' in b.dataset) {
       if (!field.value.trim()) { said.textContent = '먼저 복사해 온 기록을 칸에 붙여 넣으세요.'; field.focus(); return; }
       const n = recordBook.take(field.value.trim());
-      if (n < 0) { said.textContent = '기록 글이 아니거나 일부가 잘렸습니다. 다시 복사해 주세요.'; return; }
+      if (n < 0) { said.textContent = '기록 코드가 아니거나 일부가 잘렸습니다. 다시 복사해 주세요.'; return; }
       book = recordBook.load(); draw(); box.querySelector('.carry').open = true; box.querySelector('.said').textContent = n ? `전투 ${n}판을 합쳤습니다.` : '새로 합칠 전투가 없습니다. 이미 모두 있습니다.';
     }
   });

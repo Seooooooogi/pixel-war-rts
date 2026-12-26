@@ -164,7 +164,7 @@ Object.assign(MORE, {
   },
   night: { // no siren and no marked ground for the other side: only the planes themselves, low and slow
     quiet: true, every: 2.2,
-    where: (t, x, y) => { const [bx, by] = BASES[1 - t]; return Math.hypot(x - bx, y - by) < SUPPORT.night.off ? '적 본부 가까이는 폭격할 수 없습니다' : ''; },
+    where: (t, x, y) => { const [bx, by] = BASES[1 - t]; return Math.hypot(x - bx, y - by) < SUPPORT.night.off ? '적 본부 근처에는 폭격할 수 없습니다' : ''; },
     make(a) {
       const p = SUPPORT.night;
       for (let k = 0; k < p.planes; k++) { const [x, y, late] = nightRun(a, k); for (let n = 0; n < p.bombs; n++) { const f = (n - (p.bombs - 1) / 2) * p.apart; a.marks.push([x + Math.cos(a.yaw) * f + (Math.random() - .5) * .9, y + Math.sin(a.yaw) * f + (Math.random() - .5) * .9, late + n * p.apart / p.speed]); } }

@@ -5,7 +5,7 @@
 // Loaded after japanlook.js, so that the looks before these keep their numbers in saved battles.
 'use strict';
 Object.assign(BOSSES, {
-  morisaki: { side: 'japan', name: '모리사키 대좌', short: '모리사키', call: 'tunnel', arms: '기관단총', line: '땅 밑으로 병사를 보냅니다',
+  morisaki: { side: 'japan', name: '모리사키 대좌', short: '모리사키', call: 'tunnel', arms: '기관단총', line: '땅굴로 병사를 보냅니다',
     about: '고른 곳에 땅굴 출구를 엽니다. 45초 동안 본부를 나서는 보병이 그곳에서 바로 나옵니다' },
   minase: { side: 'japan', name: '미나세 소좌', short: '미나세', call: 'snare', arms: '장거리 소총', line: '지뢰를 한꺼번에 깔아 둡니다',
     about: '고른 곳에 보이지 않는 지뢰 세 줄을 소리 없이 묻습니다' },
@@ -70,7 +70,7 @@ Object.assign(MORE, {
     quiet: true, every: 2, zone: ringZone('tunnel'),
     where(t, x, y) {
       const p = SUPPORT.tunnel, [bx, by] = BASES[1 - t], [i, j] = freeNear(x, y);
-      return Math.hypot(x - bx, y - by) < p.off ? '적 본부 가까이는 팔 수 없습니다' : Math.hypot(i - x, j - y) > 2 || kindAt(x, y) === KIND_WATER ? '땅을 팔 수 없는 곳입니다' : !seen[t][cellAt(x, y)] ? '아군이 보는 곳만 고를 수 있습니다' : squads.some(s => s.team !== t && s.men.length && spotted(s, t) && Math.hypot(s.x - x, s.y - y) < p.clear) ? '적이 너무 가깝습니다' : '';
+      return Math.hypot(x - bx, y - by) < p.off ? '적 본부 근처에는 팔 수 없습니다' : Math.hypot(i - x, j - y) > 2 || kindAt(x, y) === KIND_WATER ? '땅을 팔 수 없는 곳입니다' : !seen[t][cellAt(x, y)] ? '아군 시야 안에서만 고를 수 있습니다' : squads.some(s => s.team !== t && s.men.length && spotted(s, t) && Math.hypot(s.x - x, s.y - y) < p.clear) ? '적이 너무 가깝습니다' : '';
     },
     make(a) { a.under = []; heardBy(a, 'dirt'); },
     step(a) {
@@ -125,7 +125,7 @@ Object.assign(MORE, {
     quiet: true, every: 2.4,
     where(t, x, y) {
       const p = SUPPORT.snare;
-      return Math.hypot(x - BASES[1 - t][0], y - BASES[1 - t][1]) < FORT.home + 5 ? '적 본부 가까이에는 묻을 수 없습니다' : !seen[t][cellAt(x, y)] ? '아군이 보는 곳만 고를 수 있습니다' : squads.some(s => s.team !== t && s.men.length && spotted(s, t) && Math.hypot(s.x - x, s.y - y) < p.clear) ? '적이 너무 가깝습니다' : !snareRows({ team: t, x, y, yaw: flightTo(t, x, y) }).length ? '묻을 자리가 없습니다' : '';
+      return Math.hypot(x - BASES[1 - t][0], y - BASES[1 - t][1]) < FORT.home + 5 ? '적 본부 근처에는 묻을 수 없습니다' : !seen[t][cellAt(x, y)] ? '아군 시야 안에서만 고를 수 있습니다' : squads.some(s => s.team !== t && s.men.length && spotted(s, t) && Math.hypot(s.x - x, s.y - y) < p.clear) ? '적이 너무 가깝습니다' : !snareRows({ team: t, x, y, yaw: flightTo(t, x, y) }).length ? '묻을 자리가 없습니다' : '';
     },
     make(a) { if (a.team === me) hear('dig', a.x, a.y); },
     step(a) {
@@ -253,7 +253,7 @@ Object.assign(MORE, {
     quiet: true, every: 2.3, zone: ringZone('decoy'),
     where(t, x, y) {
       const p = SUPPORT.decoy, [bx, by] = BASES[1 - t], [i, j] = freeNear(x, y, tankNav);
-      return Math.hypot(x - bx, y - by) < p.off ? '적 본부 가까이에는 세울 수 없습니다' : Math.hypot(i - x, j - y) > 1.5 ? '전차가 설 수 없는 곳입니다' : !seen[t][cellAt(x, y)] ? '아군이 보는 곳만 고를 수 있습니다' : squads.some(s => s.team !== t && s.men.length && spotted(s, t) && Math.hypot(s.x - x, s.y - y) < p.clear) ? '적이 너무 가깝습니다' : '';
+      return Math.hypot(x - bx, y - by) < p.off ? '적 본부 근처에는 세울 수 없습니다' : Math.hypot(i - x, j - y) > 1.5 ? '전차가 설 수 없는 곳입니다' : !seen[t][cellAt(x, y)] ? '아군 시야 안에서만 고를 수 있습니다' : squads.some(s => s.team !== t && s.men.length && spotted(s, t) && Math.hypot(s.x - x, s.y - y) < p.clear) ? '적이 너무 가깝습니다' : '';
     },
     make(a) { if (a.team === me) hear('hammer', a.x, a.y); },
     step(a) {
@@ -288,11 +288,11 @@ Object.assign(MORE, {
 });
 Object.assign(CALLS, {
   tunnel: { name: '땅굴', key: 'Digit0', letter: '0', price: SUPPORT.tunnel, hint: '출구를 팔 곳', done: () => `${SUPPORT.tunnel.fuse}초 뒤에 뚫립니다. 본부에서 보병을 보내세요` },
-  snare: { name: '덫밭', key: 'Digit0', letter: '0', price: SUPPORT.snare, turns: true, hint: '지뢰를 묻을 곳', done: () => `${SUPPORT.snare.fuse}초 뒤에 다 묻습니다` },
+  snare: { name: '덫밭', key: 'Digit0', letter: '0', price: SUPPORT.snare, turns: true, hint: '지뢰를 묻을 곳', done: () => `${SUPPORT.snare.fuse}초 뒤에 모두 묻습니다` },
   oath: { name: '결사 서약', key: 'Digit0', letter: '0', price: SUPPORT.oath, hint: '보병이 모인 곳', done: () => `${SUPPORT.oath.lasts}초 동안 두려움을 잊습니다` },
   broadside: { name: '함포 사격', key: 'Digit0', letter: '0', price: SUPPORT.broadside, hint: '포격할 곳', done: () => `${SUPPORT.broadside.fuse}초 뒤부터 큰 포탄이 떨어집니다` },
   jam: { name: '무전 교란', key: 'Digit0', letter: '0', price: SUPPORT.jam, hint: '지원을 막을 곳', done: () => `${SUPPORT.jam.lasts}초 동안 적의 무전이 끊깁니다` },
-  decoy: { name: '허수아비 전차', key: 'Digit0', letter: '0', price: SUPPORT.decoy, turns: true, hint: '가짜 전차를 세울 곳', done: () => `${SUPPORT.decoy.fuse}초 뒤에 섭니다` },
+  decoy: { name: '허수아비 전차', key: 'Digit0', letter: '0', price: SUPPORT.decoy, turns: true, hint: '가짜 전차를 세울 곳', done: () => `${SUPPORT.decoy.fuse}초 뒤에 세워집니다` },
 });
 
 /* ---------- the picture ---------- */

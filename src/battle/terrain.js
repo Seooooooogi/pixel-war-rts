@@ -17,10 +17,10 @@ const TERRAIN = {
   port: { first: 60, every: [50, 70], strip: 6.6 },
 };
 Object.assign(MAPS[0], { ford: (x, y) => onFord(y) && Math.abs(x - streamX(y)) < streamHalf(y) + .2, about: '강을 사이에 둔 싸움. 차량은 다리로만 건너고 보병은 여울에서 느려진다', hint: '차량은 다리로만 강을 건넙니다. 여울에서는 보병이 느려집니다' });
-Object.assign(MAPS[1], { rooms: true, sight: .8, about: '건물을 차지해 창가에서 거점을 점령하는 근접전', hint: '깃발이 보이는 가까운 건물에 들어가면 안에서도 거점을 점령합니다' });
-Object.assign(MAPS[2], { ice: true, about: '포탄이 떨어지면 얼음이 깨져 길이 끊기는 호수', hint: '포탄은 호수의 얼음을 깹니다. 구멍은 1분쯤 지나면 다시 업니다' });
-Object.assign(MAPS[3], { gale: true, about: '모래폭풍이 되풀이해 불어와 시야를 가리는 사막', hint: '모래폭풍이 불면 시야가 크게 줄어듭니다. 그때가 다가갈 기회입니다. 두 바위 언덕 위에서는 더 멀리 보이고 더 잘 맞힙니다' });
-Object.assign(MAPS[4], { ambush: true, about: '산울타리 뒤에 숨어 기다리다 먼저 쏘는 매복전', hint: '산울타리 곁에 가만히 있는 보병은 적에게 보이지 않습니다' });
+Object.assign(MAPS[1], { rooms: true, sight: .8, about: '건물을 차지해 창가에서 거점을 점령하는 근접전', hint: '깃발이 보이는 가까운 건물에 들어가면 안에서도 거점을 점령할 수 있습니다' });
+Object.assign(MAPS[2], { ice: true, about: '포탄이 떨어지면 얼음이 깨져 길이 끊기는 호수', hint: '포탄이 떨어지면 호수의 얼음이 깨집니다. 구멍은 1분쯤 지나면 다시 얼어붙습니다' });
+Object.assign(MAPS[3], { gale: true, about: '모래폭풍이 반복해서 불어와 시야를 가리는 사막', hint: '모래폭풍이 불면 시야가 크게 줄어듭니다. 그때가 다가갈 기회입니다. 두 바위 언덕 위에서는 더 멀리 보이고 더 잘 맞힙니다' });
+Object.assign(MAPS[4], { ambush: true, about: '산울타리 뒤에 숨어 기다리다 먼저 쏘는 매복전', hint: '산울타리 옆에 가만히 있는 보병은 적에게 보이지 않습니다' });
 Object.assign(MAPS[5], { port: true, income: .8, about: '가운데 부두에 계속 떨어지는 보급 상자를 두고 다투는 항구', hint: '본부 보급이 적습니다. 가운데 부두에 떨어지는 상자를 차지하세요' });
 
 function resetTerrain() { // from newBattle(), once the ground has healed

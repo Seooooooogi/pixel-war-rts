@@ -157,7 +157,7 @@ const meeting = {}; // what these parts share: online.js, onlinematch.js, online
     const { place } = DUEL_KINDS[meeting.net.match.kind], name = nameFor(id), [t] = place(numberOf(id));
     meeting.net.out.add(id); greet();
     if (meeting.net.match.ids.every((q, c) => !q || place(c)[0] !== t || meeting.net.out.has(q))) { meeting.finish(t !== me); return; } // nobody left on that side
-    say(`${josa(name, '이', '가')} 나갔습니다. ${t === me ? '분대와 자원을 넘겨받습니다' : '한편이 모두 넘겨받습니다'}`);
+    say(`${josa(name, '이', '가')} 나갔습니다. ${t === me ? '분대와 자원을 넘겨받습니다' : '팀원이 모두 넘겨받습니다'}`);
     if (meeting.moving?.out) meeting.arrived(id); else if (meeting.moving?.sender === id) { meeting.moving = null; meeting.ask(meeting.net.n); }
   }
   function hearRoom(m) {

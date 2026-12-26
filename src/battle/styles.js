@@ -20,7 +20,7 @@ const STYLES = {
     build: ['rifle', 'assault', 'rifle', 'assault', 'mg', 'assault', 'rifle', 'tank', 'rifle', 'assault'],
     tankTime: 1.5, line: 1, tanks: -1, odds: .75, nerve: .6, star: 6.2, side: 3, keep: .4, stay: .45, crowd: 1,
     drive: { from: 260, force: 5, odds: 1.5, men: 4, pause: 90, behind: false }, dig: 0, sniper: false, cars: { scout: 0, carrier: 1 } },
-  hold: { ...PLAIN, name: '방어형', about: '★을 잡으면 기관총과 진지로 굳히고, 포로 멀리서 때립니다', tip: '굳기 전에 ★을 먼저 잡고, 박격포와 연막으로 뚫으세요',
+  hold: { ...PLAIN, name: '방어형', about: '★을 차지하면 기관총과 진지로 굳게 지키고, 멀리서 포를 쏩니다', tip: '방어가 굳기 전에 ★을 먼저 차지하고, 박격포와 연막으로 뚫으세요',
     build: ['rifle', 'mg', 'rifle', 'rifle', 'mg', 'mortar', 'tank', 'rifle'],
     odds: 1.15, nerve: 1, star: 5.5, side: 3.6, keep: 1.8, stay: .9, crowd: 1.6,
     drive: { from: 540, force: 6.5, odds: 2.5, men: 3, pause: 150, behind: false }, dig: 1.5, spare: 40, calls: .85, cars: { scout: 0 } },

@@ -11,7 +11,7 @@ let foePicked, campPicked; // foePicked(own): the enemy's faction for a new batt
     if (pick.yellow !== 'random' && pick.yellow === pick.blue) pick.blue = otherSide(pick.yellow);
     const now = { ...pick, foe: pick.foe === own() ? 'random' : pick.foe };
     for (const [g, box] of Object.entries(boxes)) for (const input of box.querySelectorAll('input')) { input.checked = input.value === now[g]; if (g === 'foe') input.closest('label').hidden = input.disabled = input.value === own(); }
-    boxes.foe.querySelector('.note').textContent = now.foe === 'random' ? `${mode() === 'conquest' ? '캠페인마다' : '판마다'} ${keys.filter(k => k !== own()).map(k => FACTIONS[k].name).join('이나 ')} 가운데 하나를 만납니다` : `${FACTIONS[now.foe].name}: ${FACTIONS[now.foe].line}`;
+    boxes.foe.querySelector('.note').textContent = now.foe === 'random' ? `${mode() === 'conquest' ? '캠페인마다' : '판마다'} ${keys.filter(k => k !== own()).map(k => FACTIONS[k].name).join(', ')} 가운데 하나와 싸웁니다` : `${FACTIONS[now.foe].name}: ${FACTIONS[now.foe].line}`;
     for (const g of ['yellow', 'blue']) $('style' + g).querySelector('legend').textContent = `${pick[g] === 'random' ? g === 'yellow' ? '노랑' : '파랑' : FACTIONS[pick[g]].name} 성격`;
   }
   for (const [g, box] of Object.entries(boxes)) {

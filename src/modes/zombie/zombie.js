@@ -23,16 +23,16 @@ const ZOMBIE = {
 // from: second of their first coming; share: how many of all [then, five minutes later]; ball, blast, fire: how much of bullets, blasts and flames reaches them; hall: how far they see a man
 const DEAD = {
   walker: { name: '좀비 보병', from: 0, hp: 62, pace: [.8, 1.35], bite: 13, pay: 4 },
-  runner: { name: '질주형 좀비', from: 120, share: [.14, .24], hp: 36, pace: [2.7, 3.3], bite: 9, pay: 4, news: '질주형 좀비가 섞였습니다. 빈 방향이 없는지 보세요' },
+  runner: { name: '질주형 좀비', from: 120, share: [.14, .24], hp: 36, pace: [2.7, 3.3], bite: 9, pay: 4, news: '질주형 좀비가 섞였습니다. 비어 있는 방향이 없는지 살피세요' },
   helmet: { name: '철모형 좀비', from: 240, share: [.1, .24], hp: 120, pace: [.75, 1], bite: 18, pay: 8, ball: .3, news: '철모형 좀비입니다. 총알이 잘 통하지 않으니 불과 포를 쓰세요' },
   bomber: { name: '자폭형 좀비', from: 360, share: [.04, .08], hp: 85, pace: [1.2, 1.5], bite: 0, pay: 9, news: '자폭형 좀비입니다. 떼 속에 있을 때 먼저 터뜨리세요' },
-  officer: { name: '좀비 장교', from: 480, share: [.012, .02], hp: 260, pace: [.9, 1.1], bite: 20, pay: 25, most: 4, news: '좀비 장교가 나타났습니다. 둘레의 좀비가 빨라집니다' },
+  officer: { name: '좀비 장교', from: 480, share: [.012, .02], hp: 260, pace: [.9, 1.1], bite: 20, pay: 25, most: 4, news: '좀비 장교가 나타났습니다. 주변의 좀비가 빨라집니다' },
   tiger: { name: '좀비 티거', from: 300, hp: 1400, pace: [1, 1], bite: 0, pay: 320, boss: true, hard: true, type: 'heavy', advice: '대전차포나 대공포를 준비하세요' },
 }; // more of them, and the other big ones, in zombieboss.js
 // price of the weapon and of its second and third level. Lists hold one value a level. arc: half the angle it covers from where it points; none: all round
 const GUNS = {
   mg: { name: '중기관총', about: '한 방향을 계속 쏩니다. 오래 쏘면 과열됩니다', price: [130, 130, 240], arc: .8, range: [17, 18, 19.5], damage: [31, 36, 42], through: [0, 1, 2], burst: 9, gap: [.085, .07, .055], every: .4, heat: [.019, .015, .0115], cool: .13 },
-  flame: { name: '화염방사기', about: '짧지만 불길이 길목을 태웁니다', price: [180, 170, 300], arc: 1.15, range: [8.6, 9.8, 11], every: [2.1, 1.7, 1.3], power: [1, 1.35, 1.8] },
+  flame: { name: '화염방사기', about: '사거리는 짧지만 불길로 길목을 태웁니다', price: [180, 170, 300], arc: 1.15, range: [8.6, 9.8, 11], every: [2.1, 1.7, 1.3], power: [1, 1.35, 1.8] },
   mortar: { name: '박격포', about: '뭉친 떼를 멀리서 터뜨립니다. 가까이는 못 쏩니다', price: [200, 180, 320], range: [26, 27, 28], least: 6.5, every: [3.4, 2.7, 1.9] },
   at: { name: '대전차포', about: '철모형과 티거를 꿰뚫습니다. 떼에는 약합니다', price: [190, 180, 320], arc: .75, range: [24, 25, 26], every: [2.3, 1.9, 1.5], damage: [260, 380, 540], through: [3, 5, 8] },
   quad: { name: '4연장 대공포', about: '넓은 곳을 순식간에 쓸어버립니다. 탄창을 자주 갑니다', price: [480, 380, 620], arc: 1.1, range: [18, 19, 20], damage: [46, 54, 64], through: [1, 2, 3], gap: .045, mag: [70, 95, 130], load: [5, 4.4, 3.6], sway: .34 },
@@ -57,7 +57,7 @@ Object.assign(MISSIONS, {
   zombie: {
     title: '좀비 디펜스', stars: [], tag: '좀비',
     story: '묘지 한가운데의 무전 벙커를 지키세요. 좀비가 사방에서 끝없이 일어납니다. 얼마나 버텼는지가 기록으로 남습니다.',
-    goals: ['가운데 <b>무전 벙커</b>가 부서지면 끝입니다', '좀비를 처치하면 <b>자금</b>이 들어옵니다. 노란 표시가 있는 <b>포좌</b>를 눌러 무기를 놓고, 놓은 무기를 눌러 강화하거나 방향을 바꾸세요', '문의 <b>바리케이드</b>가 부서지면 소총 분대나 화염방사조를 곁에 세워 고치세요', '<b>생산</b>에서 자금으로 <b>분대와 전차</b>를 뽑습니다. 가운데 건물 곁에 있으면 줄어든 병사도 자금으로 채웁니다', '연달아 처치하면 <b>폭격</b>이 차오릅니다. 가득 차면 원하는 곳에 부르세요', '쓰러진 아군은 8초 뒤 <b>좀비로 일어납니다</b>. 불에 태우면 일어나지 않습니다'],
+    goals: ['가운데 <b>무전 벙커</b>가 부서지면 끝입니다', '좀비를 처치하면 <b>자금</b>이 들어옵니다. 노란 표시가 있는 <b>포좌</b>를 눌러 무기를 놓고, 놓은 무기를 눌러 강화하거나 방향을 바꾸세요', '문의 <b>바리케이드</b>가 부서지면 소총 분대나 화염방사조를 옆에 세워 고치세요', '<b>생산</b>에서 자금으로 <b>분대와 전차</b>를 뽑습니다. 가운데 건물 옆에 있으면 줄어든 병사도 자금으로 보충합니다', '좀비를 연달아 처치하면 <b>폭격</b>이 충전됩니다. 가득 차면 원하는 곳에 부르세요', '쓰러진 아군은 8초 뒤 <b>좀비로 일어납니다</b>. 불에 태우면 일어나지 않습니다'],
   },
 });
 MISSION_FORCES.zombie = [];

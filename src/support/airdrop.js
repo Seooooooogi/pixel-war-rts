@@ -16,7 +16,7 @@ const PARCEL = {
 const PARCELS = {
   manpower: { name: '인력', amount: 120, band: [222, 184, 84], text: n => `인력 ${n}을 얻었습니다` },
   fuel: { name: '연료', amount: 35, band: [206, 96, 58], text: n => `연료 ${n}을 얻었습니다` },
-  aid: { name: '구급', amount: 0, band: [112, 160, 98], text: () => '병사를 채우고 치료했습니다' },
+  aid: { name: '구급', amount: 0, band: [112, 160, 98], text: () => '병사를 보충하고 치료했습니다' },
 };
 LOUD.crate = [.4, .1]; LOUD.loot = [.5, .3];
 RECIPES.crate = [1, () => { const f = filter(), g = filter(); return wave(.7, t => f.push(hiss(), slope(900, 160, t, .06)).low * Math.exp(-t / .09) * 2.4 + (t > .1 ? g.push(hiss(), 1500, 2).band * Math.exp(-(t - .1) / .05) * .8 : 0)); }]; // a heavy box meets the ground, and its boards creak

@@ -10,7 +10,7 @@ let watchChosen, beginWatch, pauseWatch, showWatch, endWatch;   // called from c
   const first = { title: $('title').textContent, story: $('story').textContent, us: $('usname').textContent, them: $('themname').textContent };
   let speed = 1, on = false, beat = 0, known = null;
 
-  $('watch').innerHTML = `<table><thead><tr><th></th>${['병력', '전차', '인력', '연료', '쓰러짐'].map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${SIDES.map((name, t) => `<tr><th scope="row"><i class="side s${t}"></i>${name}<small></small></th>${'<td></td>'.repeat(5)}</tr>`).join('')}</tbody></table>
+  $('watch').innerHTML = `<table><thead><tr><th></th>${['병력', '전차', '인력', '연료', '손실'].map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${SIDES.map((name, t) => `<tr><th scope="row"><i class="side s${t}"></i>${name}<small></small></th>${'<td></td>'.repeat(5)}</tr>`).join('')}</tbody></table>
     <div id="speeds" role="group" aria-label="속도">${SPEEDS.map(n => `<button type="button" data-n="${n}" aria-pressed="${n === 1}" aria-label="${n}배 속도">${n}배</button>`).join('')}</div><button id="watchquit" type="button">관전 끝내기</button>`;
   const kinds = $('watch').querySelectorAll('tbody small');
   const rows = [...$('watch').querySelectorAll('tbody tr')].map(r => [...r.querySelectorAll('td')]);
@@ -61,7 +61,7 @@ let watchChosen, beginWatch, pauseWatch, showWatch, endWatch;   // called from c
     const news = [];
     for (const t of [0, 1]) if (now.inside[t] && !was.inside[t]) news.push(`${subject(SIDES[1 - t])} ${SIDES[t]} 본부에 들어갔습니다`);
     for (const t of [0, 1]) if (now.low[t] > was.low[t]) news.push(`${SIDES[t]} 점수가 ${now.low[t] === 2 ? 50 : 100}점 아래로 떨어졌습니다`);
-    if (now.ahead && now.ahead !== was.ahead) news.push(`${subject(SIDES[now.ahead > 0 ? 0 : 1])} ★을 더 많이 쥐었습니다`);
+    if (now.ahead && now.ahead !== was.ahead) news.push(`${subject(SIDES[now.ahead > 0 ? 0 : 1])} ★을 더 많이 차지했습니다`);
     for (const t of [0, 1]) if (now.heavy[t] !== was.heavy[t]) news.push(`${SIDES[t]} ${nameOf(t, 'heavy')} ${now.heavy[t] ? '등장' : '파괴'}`);
     for (const t of [0, 1]) if (now.tanks[t] !== was.tanks[t]) news.push(now.tanks[t] > was.tanks[t] ? `${SIDES[t]} 전차 등장` : `${SIDES[t]} 전차 파괴`);
     for (const t of [0, 1]) for (const [kind, word] of [['air', '폭격기 출격'], ['guns', '포병 사격'], ['scout', '정찰기 출격'], ['drop', '공수부대 강하'], ['para', '공수부대 강하'], ['rush', '돌격 명령'], ['repair', '긴급 수리'], ['creep', '이동 탄막'], ['stand', '사수 명령'], ['dive', '급강하 폭격'], ...Object.keys(MORE).filter(k => MORE[k].robot).map(k => [k, CALLS[k].name])]) if (now.calls[t][kind] > was.calls[t][kind]) news.push(`${SIDES[t]} ${word}`);
@@ -81,7 +81,7 @@ let watchChosen, beginWatch, pauseWatch, showWatch, endWatch;   // called from c
     rows.forEach((cells, t) => [`${fielded(t)}/${MATCH.cap}`, tanks(t), Math.floor(stock[t].manpower), Math.floor(stock[t].fuel), lost[t]].forEach((v, k) => { cells[k].textContent = v; }));
     [...$('stars').children].forEach((b, k) => { const p = POINTS.filter(q => q.kind === 'victory')[k]; b.setAttribute('aria-label', `${p.name}, ${SIDES[p.owner] || '중립'}. 누르면 그곳을 봅니다`); });
   };
-  pauseWatch = () => { $('story').textContent = `지금 점수는 ${SIDES[0]} ${Math.ceil(score[0])}, ${SIDES[1]} ${Math.ceil(score[1])}입니다. 화면을 끌거나 작은 지도를 눌러 둘러보고, 점수 옆 ★을 누르면 그 깃발로 갑니다.`; };
+  pauseWatch = () => { $('story').textContent = `지금 점수는 ${SIDES[0]} ${Math.ceil(score[0])}, ${SIDES[1]} ${Math.ceil(score[1])}입니다. 화면을 끌거나 미니맵을 눌러 둘러보고, 점수 옆 ★을 누르면 그 깃발로 갑니다.`; };
 
   /* ---------- the end ---------- */
   endWatch = () => { // the result, in place of the player's own

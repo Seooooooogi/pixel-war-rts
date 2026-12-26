@@ -50,7 +50,7 @@ function coversCell(w, room, each) { // calls each(cell) until it says true; the
 }
 function whyNotDig(t, kind) { // what stands in the way of the order itself
   const f = FORT[kind];
-  return battle.lesson && battle.teaches !== 'dig' ? '안내 판에서는 지을 수 없습니다' : laid(t, kind) >= worksMost(kind) ? `${josa(f.name, '은', '는')} ${worksMost(kind)}개까지 둘 수 있습니다` : stock[t].manpower < f.manpower ? '인력이 모자랍니다' : stock[t].fuel < f.fuel ? '연료가 모자랍니다' : '';
+  return battle.lesson && battle.teaches !== 'dig' ? '튜토리얼에서는 지을 수 없습니다' : laid(t, kind) >= worksMost(kind) ? `${josa(f.name, '은', '는')} ${worksMost(kind)}개까지 둘 수 있습니다` : stock[t].manpower < f.manpower ? '인력이 모자랍니다' : stock[t].fuel < f.fuel ? '연료가 모자랍니다' : '';
 }
 function whyNotSite(w) {
   if (w.kind === 'charge') return whyNotCharge(w); // indoor.js
@@ -157,7 +157,7 @@ function stepClear(s, dt) { // riflemen standing by enemy wire or mines they kno
   s.busy = true; toil(s, w, s.clearing > 0);
   if ((s.clearing = (s.clearing || 0) + dt * Math.min(1, s.men.length / 4)) < FORT.clear) return;
   s.clearing = 0; s.busy = false; razeWork(w);
-  if (s.team === me) tell(`${s.name}: 적 ${josa(FORT[w.kind].name, '을', '를')} 걷어냈습니다`);
+  if (s.team === me) tell(`${s.name}: 적 ${josa(FORT[w.kind].name, '을', '를')} 제거했습니다`);
 }
 
 function pieceOf(w, k) { const f = FORT[w.kind], a = (k + .5) / FORT.pieces - .5, half = f.wide / FORT.pieces / 2; return [along(w, a * f.wide - half, 0), along(w, a * f.wide + half, 0)]; }
@@ -218,7 +218,7 @@ const snagged = m => nearWall[cellAt(m.x, m.y)] === 2 ? FORT.snag : 1; // read b
 function reveal(w) { // the other side has found it
   if (w.known) return;
   w.known = true; roughen(); reroute(w, 1 - w.team);
-  if (w.team !== me) tell('적 지뢰를 찾았습니다. 분대를 옆에 세워 두면 걷어냅니다');
+  if (w.team !== me) tell('적 지뢰를 찾았습니다. 분대를 옆에 세워 두면 제거합니다');
 }
 function stepMines(w) {
   const spots = minesOf(w);

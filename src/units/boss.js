@@ -6,30 +6,30 @@
 'use strict';
 const GUARD = { back: 90, breaks: .5, worth: 1.25 }; // breaks: share of the squad left when the computer pulls it out, worth: against a rifle squad
 const BOSSES = {
-  bennett: { side: 'allies', name: '베넷 대령', short: '베넷', call: 'drop', arms: '기관단총', line: '하늘에서 분대를 내립니다',
+  bennett: { side: 'allies', name: '베넷 대령', short: '베넷', call: 'drop', arms: '기관단총', line: '하늘에서 분대를 투입합니다',
     about: '공수 분대가 낙하산으로 원하는 곳에 내립니다' },
-  rowan: { side: 'allies', name: '로언 소령', short: '로언', call: 'repair', arms: '자동소총', line: '싸우는 전차를 고칩니다',
+  rowan: { side: 'allies', name: '로언 소령', short: '로언', call: 'repair', arms: '자동소총', line: '전투 중인 전차를 고칩니다',
     about: '원 안의 전차와 차량을 싸우는 중에도 고칩니다' },
-  hart: { side: 'allies', name: '하트 준장', short: '하트', call: 'creep', arms: '장거리 소총', line: '포탄을 앞세우고 들어갑니다',
-    about: '포탄이 앞으로 걸어가며 길을 엽니다' },
-  mason: { side: 'allies', name: '메이슨 대령', short: '메이슨', call: 'muster', arms: '카빈', line: '싸우는 자리에서 병사를 채웁니다',
-    about: '원 안의 보병 분대에 병사가 두 명까지 달려오고, 다친 병사도 조금 회복합니다' },
+  hart: { side: 'allies', name: '하트 준장', short: '하트', call: 'creep', arms: '장거리 소총', line: '포격을 앞세워 들어갑니다',
+    about: '포탄이 앞으로 나아가며 떨어져 길을 엽니다' },
+  mason: { side: 'allies', name: '메이슨 대령', short: '메이슨', call: 'muster', arms: '카빈', line: '싸움터에서 바로 병사를 보충합니다',
+    about: '원 안의 보병 분대마다 병사를 두 명까지 보충하고, 다친 병사도 조금 회복합니다' },
   ashby: { side: 'allies', name: '애시비 소령', short: '애시비', call: 'focus', arms: '경기관총', line: '한곳에 화력을 모읍니다',
-    about: '원 안의 적이 11초 동안 더 크게 다치고 더 쉽게 묶입니다' },
-  burke: { side: 'allies', name: '버크 중령', short: '버크', call: 'burn', arms: '산탄총', line: '불길로 길을 끊습니다',
+    about: '원 안의 적이 11초 동안 피해를 더 받고 더 쉽게 제압됩니다' },
+  burke: { side: 'allies', name: '버크 중령', short: '버크', call: 'burn', arms: '산탄총', line: '불길로 길을 막습니다',
     about: '긴 불길이 9초 동안 타오릅니다. 아군은 불길을 지나도 다치지 않습니다' },
   lenz: { side: 'axis', name: '렌츠 대령', short: '렌츠', call: 'rush', arms: '기관단총', line: '보병을 한꺼번에 몰아붙입니다',
     about: '원 안의 보병이 10초 동안 빨라지고 제압을 덜 받습니다' },
   vogel: { side: 'axis', name: '포겔 장군', short: '포겔', call: 'stand', arms: '자동소총', line: '한 발도 물러서지 않습니다',
-    about: '원 안의 보병이 14초 동안 덜 다치고 거의 묶이지 않습니다' },
+    about: '원 안의 보병이 14초 동안 피해를 덜 받고 거의 제압되지 않습니다' },
   brandt: { side: 'axis', name: '브란트 소령', short: '브란트', call: 'dive', arms: '장거리 소총', line: '급강하 폭격기로 전차를 부숩니다',
     about: '3초 만에 큰 폭탄 하나를 정확히 떨어뜨립니다' },
   neumann: { side: 'axis', name: '노이만 대령', short: '노이만', call: 'volley', arms: '경기관총', line: '로켓을 한꺼번에 쏟아붓습니다',
     about: '로켓 열두 발이 2초 안에 모두 떨어집니다' },
   richter: { side: 'axis', name: '리히터 소령', short: '리히터', call: 'dread', arms: '카빈', line: '목소리로 적을 얼어붙게 합니다',
-    about: '확성기 방송이 6초 동안 원 안의 적 보병을 겁주어 제압합니다' },
+    about: '확성기 방송으로 6초 동안 원 안의 적 보병을 겁주어 제압합니다' },
   schneider: { side: 'axis', name: '슈나이더 대령', short: '슈나이더', call: 'surge', arms: '산탄총', line: '전차를 앞세워 돌파합니다',
-    about: '원 안의 전차와 차량이 15초 동안 빨리 달리고 주포를 빨리 쏘며 덜 다칩니다' },
+    about: '원 안의 전차와 차량이 15초 동안 빨리 달리고 주포를 빨리 쏘며 피해를 덜 받습니다' },
 };
 // the guards: men with better weapons than a rifle squad, in six kinds, one of each on both sides; pace: how fast they walk
 const GUARD_ARMS = {
@@ -128,8 +128,8 @@ Object.assign(MORE, {
     },
   },
   dive: { // one heavy bomb on one spot, soon after the call: for a tank that stands still
-    where: (t, x, y) => { const [bx, by] = BASES[1 - t]; return Math.hypot(x - bx, y - by) < SUPPORT.dive.off ? '적 본부 가까이는 폭격할 수 없습니다' : !seen[t][cellAt(x, y)] ? '아군이 보는 곳만 고를 수 있습니다' : ''; },
-    make(a) { hear('dive', a.x, a.y); if (a.team !== me) tell('급강하 폭격기입니다. 표시에서 벗어나세요'); },
+    where: (t, x, y) => { const [bx, by] = BASES[1 - t]; return Math.hypot(x - bx, y - by) < SUPPORT.dive.off ? '적 본부 근처에는 폭격할 수 없습니다' : !seen[t][cellAt(x, y)] ? '아군 시야 안에서만 고를 수 있습니다' : ''; },
+    make(a) { hear('dive', a.x, a.y); if (a.team !== me) tell('적 급강하 폭격기가 옵니다. 표시에서 벗어나세요'); },
     step(a, dt) {
       if (a.left > .4) dodgeGuns(a, dt);
       if (!a.done && a.left <= 0) { a.done = 1; shellLands(a.x, a.y, a.team, WEAPONS.diver); }
@@ -147,7 +147,7 @@ Object.assign(MORE, {
     },
   },
   creep: {
-    where: (t, x, y) => { const [bx, by] = BASES[1 - t]; return Math.hypot(x - bx, y - by) < SUPPORT.creep.off ? '적 본부 가까이는 포격할 수 없습니다' : !seen[t][cellAt(x, y)] ? '아군이 보는 곳만 고를 수 있습니다' : ''; },
+    where: (t, x, y) => { const [bx, by] = BASES[1 - t]; return Math.hypot(x - bx, y - by) < SUPPORT.creep.off ? '적 본부 근처에는 포격할 수 없습니다' : !seen[t][cellAt(x, y)] ? '아군 시야 안에서만 고를 수 있습니다' : ''; },
     make(a) {
       const p = SUPPORT.creep;
       a.marks = Array.from({ length: p.rows * p.each }, (_, k) => { const row = k / p.each | 0, lane = k % p.each - (p.each - 1) / 2; return [...creepAt(a, row * p.step - creepLong + (Math.random() - .5) * 1.2, lane * p.half * .72 + (Math.random() - .5) * 1.4), row * p.gap + k % p.each * .3 + Math.random() * .2]; });
@@ -170,8 +170,8 @@ Object.assign(CALLS, {
   rush: { name: '돌격 명령', key: 'Digit0', letter: '0', price: SUPPORT.rush, hint: '보병이 모인 곳', done: () => `보병이 ${SUPPORT.rush.lasts}초 동안 몰아붙입니다` },
   stand: { name: '사수 명령', key: 'Digit0', letter: '0', price: SUPPORT.stand, hint: '버틸 곳', done: () => `보병이 ${SUPPORT.stand.lasts}초 동안 버팁니다` },
   dive: { name: '급강하 폭격', key: 'Digit0', letter: '0', price: SUPPORT.dive, hint: '폭탄 하나를 떨어뜨릴 곳', done: () => '급강하 폭격기가 내려옵니다' },
-  repair: { name: '긴급 수리', key: 'Digit0', letter: '0', price: SUPPORT.repair, hint: '고칠 전차', done: () => `${SUPPORT.repair.lasts}초 동안 고칩니다. 싸우면서도 고쳐집니다` },
-  creep: { name: '이동 탄막', key: 'Digit0', letter: '0', price: SUPPORT.creep, turns: true, hint: '탄막이 지나갈 곳', done: () => `${SUPPORT.creep.fuse}초 뒤부터 포탄이 앞으로 걸어갑니다` },
+  repair: { name: '긴급 수리', key: 'Digit0', letter: '0', price: SUPPORT.repair, hint: '고칠 전차', done: () => `${SUPPORT.repair.lasts}초 동안 고칩니다. 싸우는 중에도 고쳐집니다` },
+  creep: { name: '이동 탄막', key: 'Digit0', letter: '0', price: SUPPORT.creep, turns: true, hint: '탄막이 지나갈 곳', done: () => `${SUPPORT.creep.fuse}초 뒤부터 포탄이 앞으로 나아가며 떨어집니다` },
 });
 function stepBosses(dt) { // at the end of stepSupport()
   for (const t of [0, 1]) if (battle.boss?.[t] && !guardOf(t)) {

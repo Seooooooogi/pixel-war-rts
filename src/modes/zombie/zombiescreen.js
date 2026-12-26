@@ -30,7 +30,7 @@ const graveyard = (() => {
     else {
       const g = GUNS[p.type], down = p.hp <= 0, price = p.level < 3 && padPrice(p.type, p.level + 1);
       menu.innerHTML = head(`${g.name} ${p.level}단계`, (isOwn(p) ? '' : '친구가 놓았습니다. ') + (down ? '사수가 쓰러졌습니다' : g.about))
-        + (down ? item('crew', '사수 다시 배치', '둘레에 좀비가 없어야 합니다', `자금 ${padAgain(p)}`, cash >= padAgain(p)) : price ? item('raise', `${p.level + 1}단계로 강화`, GAIN[p.type], `자금 ${price}`, cash >= price) : item('full', '강화 완료', '더 올릴 단계가 없습니다', '', false))
+        + (down ? item('crew', '사수 다시 배치', '주변에 좀비가 없어야 합니다', `자금 ${padAgain(p)}`, cash >= padAgain(p)) : price ? item('raise', `${p.level + 1}단계로 강화`, GAIN[p.type], `자금 ${price}`, cash >= price) : item('full', '강화 완료', '더 올릴 단계가 없습니다', '', false))
         + (g.arc && !down ? item('turn', '방향 바꾸기', '누른 뒤 겨눌 곳을 누르세요', '무료', true) : '') + (isOwn(p) ? item('sell', '철거', '다른 무기를 놓을 수 있게 비웁니다', `자금 +${padBack(p)}`, true) : '');
     }
     if (had) menu.querySelector(`[data-act="${had}"]`)?.focus({ preventScroll: true });
@@ -96,7 +96,7 @@ const graveyard = (() => {
   addEventListener('keydown', e => { // before the keys in gearpick.js: nothing is fitted out here
     if (!playing() || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.code === 'Escape' && (open >= 0 || turning >= 0)) { show(-1); turning = -1; e.stopImmediatePropagation(); e.preventDefault(); return; }
-    if (['BracketLeft', 'BracketRight'].includes(e.code)) { e.stopImmediatePropagation(); if (!e.repeat) failed('이 방식에서는 분대 장비를 쓰지 않습니다'); }
+    if (['BracketLeft', 'BracketRight'].includes(e.code)) { e.stopImmediatePropagation(); if (!e.repeat) failed('이 모드에서는 분대 장비를 쓸 수 없습니다'); }
   }, true);
 
   const news = CALLS.air.done;

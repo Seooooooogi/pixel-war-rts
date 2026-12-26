@@ -7,8 +7,8 @@
   const KINDS = { build: ['house', 'manor', 'church', 'ruin', 'tent'], cover: ['tree', 'rock', 'wall', 'bags', 'hedge', 'fence', 'crate', 'hay', 'wire', 'trench', 'crater'] }; editing.KINDS = KINDS;
   const BRUSHES = [['가늘게', .8], ['보통', 1.9], ['굵게', 3.4]]; editing.BRUSHES = BRUSHES;
   const HINTS = {
-    hill: ['높이를 고르고 끕니다. 비탈은 저절로 완만해집니다. 오른쪽 단추로 끌면 화면이 움직입니다', '높이를 고르고 끕니다. 비탈은 저절로 완만해집니다'],
-    hand: ['물건이나 깃발을 끌어 옮깁니다. 빈 땅을 끌면 화면이 움직입니다', '물건이나 깃발을 끌어 옮깁니다. 두 손가락으로 화면을 움직이고 크기를 바꿉니다'], soil: ['칠할 땅을 고르고 끕니다. 오른쪽 단추로 끌면 화면이 움직입니다', '칠할 땅을 고르고 끕니다. 화면은 두 손가락으로 움직입니다'],
+    hill: ['높이를 고른 뒤 땅을 끌어 칠합니다. 비탈은 자동으로 완만해집니다. 오른쪽 버튼으로 끌면 화면이 움직입니다', '높이를 고른 뒤 땅을 끌어 칠합니다. 비탈은 자동으로 완만해집니다'],
+    hand: ['물건이나 깃발을 끌어 옮깁니다. 빈 땅을 끌면 화면이 움직입니다', '물건이나 깃발을 끌어 옮깁니다. 두 손가락으로 화면을 움직이고 크기를 바꿉니다'], soil: ['칠할 땅을 고른 뒤 끌어서 칠합니다. 오른쪽 버튼으로 끌면 화면이 움직입니다', '칠할 땅을 고른 뒤 끌어서 칠합니다. 화면은 두 손가락으로 움직입니다'],
     one: ['누른 곳에 놓습니다. R로 돌립니다', '손가락을 대고 자리를 맞춘 뒤 떼면 놓입니다'], line: ['끌어서 길이를 정합니다', '끌어서 길이를 정합니다'], points: ['깃발을 끌어 옮깁니다. 점선은 보급이 이어지는 길입니다', '깃발을 끌어 옮깁니다. 점선은 보급이 이어지는 길입니다'], rules: ['이 지도에서만 통하는 규칙과 분위기를 고릅니다', '이 지도에서만 통하는 규칙과 분위기를 고릅니다'], erase: ['지울 물건을 누르거나 문지릅니다', '지울 물건을 누르거나 문지릅니다'],
   };
   editing.body.insertAdjacentHTML('beforeend', `<div id="forge" hidden>
@@ -146,7 +146,7 @@
   const pairOf = it => editing.paired ? [it, forge.twin(it)].filter((a, k, l) => !k || keyOf(a) !== keyOf(l[0])) : [it]; editing.pairOf = pairOf;
   const gap = ([a, b, c, d], [e, f, g, h]) => Math.max(a - g, e - c, b - h, f - d); // below 0: they overlap
   function whyNot2(list, rest) { // may these new items stand here, next to the rest?
-    if (rest.length + list.length > FORGE.most) return `물건은 ${FORGE.most}개까지 놓습니다`;
+    if (rest.length + list.length > FORGE.most) return `물건은 ${FORGE.most}개까지 놓을 수 있습니다`;
     if (list[0][0] === 'trench' && rest.filter(it => it[0] === 'trench').length + list.length > FORGE.mostTrenches) return '참호가 너무 많습니다';
     for (const it of list) {
       const T = FORGE.things[it[0]], r = forge.rectOf(it), ends = T.line ? [[it[1], it[2]], [it[3], it[4]]] : [[r[0], r[1]], [r[2], r[1]], [r[0], r[3]], [r[2], r[3]]], mid = [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];

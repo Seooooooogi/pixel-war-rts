@@ -20,7 +20,7 @@ let stopPal, friendName = () => '친구'; // online.js: the friend has left; wha
     if (key === drawn) return;
     drawn = key;
     const had = menu.contains(document.activeElement) && document.activeElement.dataset.act;
-    menu.innerHTML = `<header><b>${friendName()}</b><p>${pair ? `인력 ${cash}, 연료 ${fuel}` : `자금 ${cash}`}, 병사 ${n}명</p><button type="button" data-act="shut">닫기</button></header><button type="button" data-act="ping"><b>신호 보내기</b><span>누른 뒤 보여 줄 곳을 누르세요</span></button>${gifts.map(([act, what, sum], k) => `<button type="button" data-act="${act}"${can[k] ? '' : ' class="no"'}><b>${what} ${sum} 보내기</b><span>내 ${what}에서 바로 건너갑니다</span></button>`).join('')}`;
+    menu.innerHTML = `<header><b>${friendName()}</b><p>${pair ? `인력 ${cash}, 연료 ${fuel}` : `자금 ${cash}`}, 병사 ${n}명</p><button type="button" data-act="shut">닫기</button></header><button type="button" data-act="ping"><b>신호 보내기</b><span>누른 뒤 알려 줄 곳을 누르세요</span></button>${gifts.map(([act, what, sum], k) => `<button type="button" data-act="${act}"${can[k] ? '' : ' class="no"'}><b>${what} ${sum} 보내기</b><span>내 ${what}에서 바로 보냅니다</span></button>`).join('')}`;
     if (had) menu.querySelector(`[data-act="${had}"]`)?.focus({ preventScroll: true });
   }
   button.addEventListener('click', () => { button.blur(); if (playing()) open(menu.hidden); });
@@ -28,12 +28,12 @@ let stopPal, friendName = () => '친구'; // online.js: the friend has left; wha
     const act = e.target.closest('button')?.dataset.act;
     if (!act || !playing() || performance.now() - openedAt < 350) return; // see zombiescreen.js: the tap that opened it
     if (act === 'shut') return open(false);
-    if (act === 'ping') { open(false); ping(true); hear('tick'); return say('친구에게 보여 줄 곳을 누르세요'); }
+    if (act === 'ping') { open(false); ping(true); hear('tick'); return say('친구에게 알려 줄 곳을 누르세요'); }
     if (paired()) {
       const fuel = act === 'fuel', what = fuel ? '연료' : '인력', sum = fuel ? PAIR.gift.fuel : PAIR.gift.manpower;
       if (stock[me][fuel ? 'fuel' : 'manpower'] < sum) { hear('no'); return say(`${josa(what, '이', '가')} 모자랍니다`); }
       if (fuel) giveFuel(me, sum); else giveFunds(me, sum);
-      hear('ack'); return say(`한편에게 ${what} ${sum}을 보냈습니다`);
+      hear('ack'); return say(`팀원에게 ${what} ${sum}을 보냈습니다`);
     }
     if (funds() < COOP.gift) { hear('no'); return say('자금이 모자랍니다'); }
     giveFunds(me, COOP.gift); hear('ack'); say(`친구에게 자금 ${COOP.gift}을 보냈습니다`);

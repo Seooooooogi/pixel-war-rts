@@ -29,9 +29,9 @@
 </head>
 <body class="atmenu">
 <canvas id="c" aria-label="위에서 비스듬히 내려다본 마을 전장"></canvas>
-<p id="loading"><b>픽셀 전쟁</b><span>전장을 그리는 중</span></p>
+<p id="loading"><b>픽셀 전쟁</b><span>전장을 불러오는 중</span></p>
 <div id="box"></div>
-<div id="still"><span>멈춤<b class="order">. 명령을 내리세요</b><b class="look">. 두 편의 명령 표시</b></span></div>
+<div id="still"><span>멈춤<b class="order">. 명령을 내리세요</b><b class="look">. 양쪽 명령 표시</b></span></div>
 <div id="hud">
   <div id="top">
     <div id="stock"><p data-icon="man" title="인력"><span class="name">인력</span> <b id="mp"></b><small id="mpg"></small></p><p data-icon="fuel" title="연료"><span class="name">연료</span> <b id="fu"></b><small id="fug"></small></p><p data-icon="helmet" title="병력"><span class="name">병력</span> <b id="pop"></b></p></div>
@@ -51,9 +51,9 @@
   <div id="padmenu" role="group" aria-label="포좌" hidden></div>
   <div id="palmenu" role="group" aria-label="친구" hidden></div>
   <div id="digput"><button id="digyes" type="button">여기에 짓기</button><button id="digturn" type="button">돌리기</button><button id="digno" type="button">취소</button></div>
-  <canvas id="mini" aria-label="작은 지도. 누르면 그곳으로 이동합니다."></canvas>
+  <canvas id="mini" aria-label="미니맵. 누르면 그곳으로 이동합니다."></canvas>
 </div>
-<div id="lesson" role="status"><p><b id="lessonstep"></b><b id="lessontitle"></b></p><p id="lessontext"></p><p id="lessonnow"></p><button id="lessonquit" type="button">안내 그만하기</button></div>
+<div id="lesson" role="status"><p><b id="lessonstep"></b><b id="lessontitle"></b></p><p id="lessontext"></p><p id="lessonnow"></p><button id="lessonquit" type="button">튜토리얼 그만하기</button></div>
 <div id="sagaradio" role="status" hidden></div>
 <div id="saga" hidden></div>
 <!-- One panel, several pages. ui.js picks the page; data-on names the pages an element belongs to, data-mode the game modes. -->
@@ -62,41 +62,41 @@
     <p id="logo">픽셀 전쟁</p>
     <p id="resumenote" role="status" hidden></p>
     <div id="menu"><button id="resume" type="button" data-icon="play" hidden><b>하던 판 이어하기</b><span></span><small>새 판을 시작하면 이 판은 지워집니다</small></button>
-      <button id="learn" type="button" data-icon="flag"><b>처음이라면 안내 판부터</b><span>기본 전투, 지휘관, 해상전, 실내전, 좀비를 짧게 직접 해봅니다</span></button></div>
+      <button id="learn" type="button" data-icon="flag"><b>처음이라면 튜토리얼부터</b><span>기본 전투, 지휘관, 해상전, 실내전, 좀비를 짧게 해 보며 익힙니다</span></button></div>
     <div class="pair"><button type="button" data-go="records" data-icon="medal">전적</button><button type="button" data-go="help" data-icon="book">조작법</button><button type="button" data-go="settings" data-icon="sound">설정</button></div>
   </div>
   <div id="crumb" data-on="setup help settings records forge lessons"><button id="prev" type="button" data-icon="left" aria-label="뒤로">뒤로</button><h2 id="pagename"></h2></div>
   <div id="lessons" data-on="lessons"></div>
   <h1 id="title" data-on="setup pause result">★을 지키거나 적 본부를 점령하세요</h1>
   <p id="story" data-on="setup pause result">양쪽 모두 300점으로 시작합니다. 적 점수를 먼저 0으로 만들거나, 적 본부를 점령하면 승리입니다.</p>
-  <button id="lessonmore" type="button" data-on="result" data-icon="flag" hidden>다른 안내 판 하기</button>
+  <button id="lessonmore" type="button" data-on="result" data-icon="flag" hidden>다른 튜토리얼 하기</button>
   <ol id="missiongoal" data-on="setup pause"></ol>
-  <div id="levels" data-on="setup"><fieldset id="mode"><legend>방식</legend><label data-icon="book" data-about="연합군과 독일군, 두 중대의 이야기. 살아남은 분대가 다음 전투로 이어집니다"><input type="radio" name="mode" value="story">스토리</label><label data-icon="flag" data-about="전투와 임무를 차례로 깨며 점점 강한 적을 만납니다"><input type="radio" name="mode" value="stages" checked>스테이지 진행</label><label data-icon="map" data-about="큰 지도에서 지역을 하나씩 빼앗습니다. 얻은 지역에 따라 자원과 병력이 달라집니다"><input type="radio" name="mode" value="conquest">점령 캠페인</label><label data-icon="swords" data-about="전장, 난이도, 날씨를 마음대로 고릅니다"><input type="radio" name="mode" value="free">자유 전투</label><label data-icon="bunker" data-about="끝없이 몰려오는 적을 막고 최고 기록에 도전합니다"><input type="radio" name="mode" value="survival">생존전</label><label data-icon="skull" data-about="묘지, 유령 열차역, 늪의 등대에서 끝없이 몰려오는 좀비를 화력으로 쓸어버립니다"><input type="radio" name="mode" value="zombie">좀비 디펜스</label><label data-icon="anchor" data-about="구축함, 잠수함, 전함을 몰고 바다에서 싸웁니다"><input type="radio" name="mode" value="naval">해상전</label><label data-icon="eye" data-about="두 AI의 싸움을 지켜봅니다"><input type="radio" name="mode" value="watch">AI끼리 대전</label><label data-icon="duo" data-about="방을 만들어 주소를 보내면 친구와 겨루거나 좀비를 함께 막습니다"><input type="radio" name="mode" value="online">친구와 대전</label></fieldset>
+  <div id="levels" data-on="setup"><fieldset id="mode"><legend>모드</legend><label data-icon="book" data-about="연합군과 독일군, 두 중대의 이야기. 살아남은 분대가 다음 전투로 이어집니다"><input type="radio" name="mode" value="story">스토리</label><label data-icon="flag" data-about="전투와 임무를 차례로 깨 나갑니다. 뒤로 갈수록 적이 강해집니다"><input type="radio" name="mode" value="stages" checked>스테이지 진행</label><label data-icon="map" data-about="큰 지도에서 지역을 하나씩 빼앗습니다. 차지한 지역에 따라 자원과 병력이 달라집니다"><input type="radio" name="mode" value="conquest">점령 캠페인</label><label data-icon="swords" data-about="전장, 난이도, 날씨를 마음대로 고릅니다"><input type="radio" name="mode" value="free">자유 전투</label><label data-icon="bunker" data-about="끝없이 몰려오는 적을 막고 최고 기록에 도전합니다"><input type="radio" name="mode" value="survival">생존전</label><label data-icon="skull" data-about="묘지, 유령 열차역, 늪의 등대에서 끝없이 몰려오는 좀비를 화력으로 쓸어버립니다"><input type="radio" name="mode" value="zombie">좀비 디펜스</label><label data-icon="anchor" data-about="구축함, 잠수함, 전함을 몰고 바다에서 싸웁니다"><input type="radio" name="mode" value="naval">해상전</label><label data-icon="eye" data-about="두 AI의 싸움을 지켜봅니다"><input type="radio" name="mode" value="watch">AI끼리 대전</label><label data-icon="duo" data-about="방을 만들고 주소를 보내 친구와 겨루거나 함께 좀비를 막습니다"><input type="radio" name="mode" value="online">친구와 대전</label></fieldset>
   <div id="duel" data-mode="online"><p id="duelsay" role="status"></p>
     <div id="dueldoor"><button id="duelmake" type="button">방 만들기</button><p><label for="duelcode">방 번호</label><input id="duelcode" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="숫자 6자리"><button id="dueljoin" type="button">들어가기</button></p></div>
     <div id="duelroom" hidden><p>방 번호 <b id="duelnumber"></b></p><button id="duelshare" type="button">초대 주소 보내기</button><button id="duelout" type="button">방 나가기</button><p><label for="duelname">내 이름</label><input id="duelname" type="text" maxlength="8" autocomplete="off" placeholder="8글자까지"></p><div id="duelfolk" hidden></div><button id="duelturn" type="button" hidden>편 다시 짜기</button></div></div>
   <fieldset id="duelkind" data-mode="online"><legend>대전 종류</legend><label><input type="radio" name="duelkind" value="land" checked>지상전</label><label><input type="radio" name="duelkind" value="naval">해상전</label><label><input type="radio" name="duelkind" value="zombie">좀비 협동</label><label><input type="radio" name="duelkind" value="ally">AI 상대 협동</label><label><input type="radio" name="duelkind" value="duo">2대2 대전</label></fieldset>
   <p id="pairnote" data-mode="online"></p>
-  <p id="coopnote" data-mode="online">두 사람이 한 진지를 지킵니다. 분대와 자금은 각자 따로이고, 좀비를 처치하면 두 사람 모두 돈을 받습니다. 혼자 할 때보다 좀비가 많고 튼튼합니다.</p>
+  <p id="coopnote" data-mode="online">두 사람이 함께 진지 하나를 지킵니다. 분대와 자금은 따로 쓰지만, 좀비를 처치하면 두 사람 모두 돈을 받습니다. 혼자 할 때보다 좀비가 많고 튼튼합니다.</p>
   <div id="coopbest" data-mode="online"></div>
   <fieldset id="maps"><legend>전장</legend></fieldset>
   <fieldset id="seas" data-mode="naval online"><legend>바다</legend></fieldset>
-  <fieldset id="landside" data-mode="online"><legend>맡을 쪽</legend><label><input type="radio" name="landside" value="turn" checked>번갈아</label><label><input type="radio" name="landside" value="0">상륙</label><label><input type="radio" name="landside" value="1">해안 수비</label></fieldset>
+  <fieldset id="landside" data-mode="online"><legend>맡을 역할</legend><label><input type="radio" name="landside" value="turn" checked>번갈아</label><label><input type="radio" name="landside" value="0">상륙</label><label><input type="radio" name="landside" value="1">해안 수비</label></fieldset>
   <fieldset id="stagelist"><legend>스테이지</legend></fieldset>
   <p id="brief" hidden></p>
-  <p id="watchnote" data-mode="watch">두 AI가 같은 조건으로 싸우고, 직접 명령하지 않고 지켜봅니다. 안개 없이 전장 전체가 보이고 속도를 4배까지 올릴 수 있습니다.</p>
+  <p id="watchnote" data-mode="watch">두 AI가 같은 조건으로 싸우는 모습을 지켜봅니다. 명령은 내릴 수 없습니다. 안개 없이 전장 전체가 보이고, 속도는 4배까지 올릴 수 있습니다.</p>
   <fieldset id="talepick" data-mode="story"><legend>이야기</legend></fieldset>
   <div id="sagabrief" data-mode="story"></div>
   <div id="conquestbrief" data-mode="conquest"></div>
   <div id="survivalbest" data-mode="survival"></div>
   <fieldset id="yards" data-mode="zombie online"><legend>전장</legend></fieldset>
   <div id="zombiebest" data-mode="zombie"></div>
-  <button id="learnmode" type="button" data-mode="naval zombie" data-icon="flag">처음이라면 안내 판으로 배우기</button>
+  <button id="learnmode" type="button" data-mode="naval zombie" data-icon="flag">처음이라면 튜토리얼로 배우기</button>
   <button id="coopgo" type="button" data-mode="zombie" data-icon="duo">친구와 함께 지키기</button>
   <div id="fleet" data-mode="naval online"></div>
   <fieldset id="levelpick" data-mode="stages free story survival zombie naval online conquest"><legend>난이도</legend><label><input type="radio" name="level" value="0">쉬움</label><label><input type="radio" name="level" value="1" checked>보통</label><label><input type="radio" name="level" value="2">어려움</label><label><input type="radio" name="level" value="3">매우 어려움</label></fieldset>
   <fieldset id="sidepick" data-mode="free stages survival online naval conquest"><legend>진영</legend><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="allies" checked><span><b>연합군</b><small></small></span></label><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="axis"><span><b>독일군</b><small></small></span></label><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="soviet"><span><b>소련군</b><small></small></span></label><label><canvas aria-hidden="true"></canvas><input type="radio" name="side" value="japan"><span><b>일본군</b><small></small></span></label><p class="note"></p></fieldset>
-  <fieldset id="bosspick" data-mode="free stages survival online conquest"><legend>지휘관</legend><label><input type="radio" name="boss" value="bennett" checked><canvas width="56" height="56" aria-hidden="true"></canvas>베넷 대령<small>하늘에서 분대를 내립니다</small></label><label><input type="radio" name="boss" value="rowan"><canvas width="56" height="56" aria-hidden="true"></canvas>로언 소령<small>싸우는 전차를 고칩니다</small></label><label><input type="radio" name="boss" value="hart"><canvas width="56" height="56" aria-hidden="true"></canvas>하트 준장<small>포탄을 앞세우고 들어갑니다</small></label><label><input type="radio" name="boss" value="mason"><canvas width="56" height="56" aria-hidden="true"></canvas>메이슨 대령<small>싸우는 자리에서 병사를 채웁니다</small></label><label><input type="radio" name="boss" value="ashby"><canvas width="56" height="56" aria-hidden="true"></canvas>애시비 소령<small>한곳에 화력을 모읍니다</small></label><label><input type="radio" name="boss" value="burke"><canvas width="56" height="56" aria-hidden="true"></canvas>버크 중령<small>불길로 길을 끊습니다</small></label><label hidden><input type="radio" name="boss" value="lenz"><canvas width="56" height="56" aria-hidden="true"></canvas>렌츠 대령<small>보병을 한꺼번에 몰아붙입니다</small></label><label hidden><input type="radio" name="boss" value="vogel"><canvas width="56" height="56" aria-hidden="true"></canvas>포겔 장군<small>한 발도 물러서지 않습니다</small></label><label hidden><input type="radio" name="boss" value="brandt"><canvas width="56" height="56" aria-hidden="true"></canvas>브란트 소령<small>급강하 폭격기로 전차를 부숩니다</small></label><label hidden><input type="radio" name="boss" value="neumann"><canvas width="56" height="56" aria-hidden="true"></canvas>노이만 대령<small>로켓을 한꺼번에 쏟아붓습니다</small></label><label hidden><input type="radio" name="boss" value="richter"><canvas width="56" height="56" aria-hidden="true"></canvas>리히터 소령<small>목소리로 적을 얼어붙게 합니다</small></label><label hidden><input type="radio" name="boss" value="schneider"><canvas width="56" height="56" aria-hidden="true"></canvas>슈나이더 대령<small>전차를 앞세워 돌파합니다</small></label><label hidden><input type="radio" name="boss" value="volkov"><canvas width="56" height="56" aria-hidden="true"></canvas>볼코프 장군<small>예비대를 한꺼번에 보냅니다</small></label><label hidden><input type="radio" name="boss" value="sokolova"><canvas width="56" height="56" aria-hidden="true"></canvas>소콜로바 대위<small>보이지 않게 다가갑니다</small></label><label hidden><input type="radio" name="boss" value="orlov"><canvas width="56" height="56" aria-hidden="true"></canvas>오를로프 대령<small>드러난 적을 하나씩 쏩니다</small></label><label hidden><input type="radio" name="boss" value="morozova"><canvas width="56" height="56" aria-hidden="true"></canvas>모로조바 소령<small>소리 없이 폭탄을 떨어뜨립니다</small></label><label hidden><input type="radio" name="boss" value="berezin"><canvas width="56" height="56" aria-hidden="true"></canvas>베레진 대령<small>부서진 전차를 되살립니다</small></label><label hidden><input type="radio" name="boss" value="litvinov"><canvas width="56" height="56" aria-hidden="true"></canvas>리트비노프 소령<small>적의 보급로를 끊습니다</small></label><label hidden><input type="radio" name="boss" value="morisaki"><canvas width="56" height="56" aria-hidden="true"></canvas>모리사키 대좌<small>땅 밑으로 병사를 보냅니다</small></label><label hidden><input type="radio" name="boss" value="minase"><canvas width="56" height="56" aria-hidden="true"></canvas>미나세 소좌<small>지뢰를 한꺼번에 깔아 둡니다</small></label><label hidden><input type="radio" name="boss" value="togashi"><canvas width="56" height="56" aria-hidden="true"></canvas>도가시 중좌<small>두려움을 잊으라고 명령합니다</small></label><label hidden><input type="radio" name="boss" value="shiomi"><canvas width="56" height="56" aria-hidden="true"></canvas>시오미 대좌<small>먼바다에서 큰 포탄을 쏩니다</small></label><label hidden><input type="radio" name="boss" value="hanabusa"><canvas width="56" height="56" aria-hidden="true"></canvas>하나부사 대위<small>적의 무전을 끊습니다</small></label><label hidden><input type="radio" name="boss" value="oribe"><canvas width="56" height="56" aria-hidden="true"></canvas>오리베 소좌<small>가짜 전차로 적을 속입니다</small></label><p id="bossnote"></p></fieldset>
+  <fieldset id="bosspick" data-mode="free stages survival online conquest"><legend>지휘관</legend><label><input type="radio" name="boss" value="bennett" checked><canvas width="56" height="56" aria-hidden="true"></canvas>베넷 대령<small>하늘에서 분대를 투입합니다</small></label><label><input type="radio" name="boss" value="rowan"><canvas width="56" height="56" aria-hidden="true"></canvas>로언 소령<small>전투 중인 전차를 고칩니다</small></label><label><input type="radio" name="boss" value="hart"><canvas width="56" height="56" aria-hidden="true"></canvas>하트 준장<small>포격을 앞세워 들어갑니다</small></label><label><input type="radio" name="boss" value="mason"><canvas width="56" height="56" aria-hidden="true"></canvas>메이슨 대령<small>싸움터에서 바로 병사를 보충합니다</small></label><label><input type="radio" name="boss" value="ashby"><canvas width="56" height="56" aria-hidden="true"></canvas>애시비 소령<small>한곳에 화력을 모읍니다</small></label><label><input type="radio" name="boss" value="burke"><canvas width="56" height="56" aria-hidden="true"></canvas>버크 중령<small>불길로 길을 막습니다</small></label><label hidden><input type="radio" name="boss" value="lenz"><canvas width="56" height="56" aria-hidden="true"></canvas>렌츠 대령<small>보병을 한꺼번에 몰아붙입니다</small></label><label hidden><input type="radio" name="boss" value="vogel"><canvas width="56" height="56" aria-hidden="true"></canvas>포겔 장군<small>한 발도 물러서지 않습니다</small></label><label hidden><input type="radio" name="boss" value="brandt"><canvas width="56" height="56" aria-hidden="true"></canvas>브란트 소령<small>급강하 폭격기로 전차를 부숩니다</small></label><label hidden><input type="radio" name="boss" value="neumann"><canvas width="56" height="56" aria-hidden="true"></canvas>노이만 대령<small>로켓을 한꺼번에 쏟아붓습니다</small></label><label hidden><input type="radio" name="boss" value="richter"><canvas width="56" height="56" aria-hidden="true"></canvas>리히터 소령<small>목소리로 적을 얼어붙게 합니다</small></label><label hidden><input type="radio" name="boss" value="schneider"><canvas width="56" height="56" aria-hidden="true"></canvas>슈나이더 대령<small>전차를 앞세워 돌파합니다</small></label><label hidden><input type="radio" name="boss" value="volkov"><canvas width="56" height="56" aria-hidden="true"></canvas>볼코프 장군<small>예비대를 한꺼번에 보냅니다</small></label><label hidden><input type="radio" name="boss" value="sokolova"><canvas width="56" height="56" aria-hidden="true"></canvas>소콜로바 대위<small>보이지 않게 다가갑니다</small></label><label hidden><input type="radio" name="boss" value="orlov"><canvas width="56" height="56" aria-hidden="true"></canvas>오를로프 대령<small>드러난 적을 하나씩 쏩니다</small></label><label hidden><input type="radio" name="boss" value="morozova"><canvas width="56" height="56" aria-hidden="true"></canvas>모로조바 소령<small>소리 없이 폭탄을 떨어뜨립니다</small></label><label hidden><input type="radio" name="boss" value="berezin"><canvas width="56" height="56" aria-hidden="true"></canvas>베레진 대령<small>부서진 전차를 되살립니다</small></label><label hidden><input type="radio" name="boss" value="litvinov"><canvas width="56" height="56" aria-hidden="true"></canvas>리트비노프 소령<small>적의 보급로를 끊습니다</small></label><label hidden><input type="radio" name="boss" value="morisaki"><canvas width="56" height="56" aria-hidden="true"></canvas>모리사키 대좌<small>땅굴로 병사를 보냅니다</small></label><label hidden><input type="radio" name="boss" value="minase"><canvas width="56" height="56" aria-hidden="true"></canvas>미나세 소좌<small>지뢰를 한꺼번에 깔아 둡니다</small></label><label hidden><input type="radio" name="boss" value="togashi"><canvas width="56" height="56" aria-hidden="true"></canvas>도가시 중좌<small>두려움을 잊으라고 명령합니다</small></label><label hidden><input type="radio" name="boss" value="shiomi"><canvas width="56" height="56" aria-hidden="true"></canvas>시오미 대좌<small>먼바다에서 큰 포탄을 쏩니다</small></label><label hidden><input type="radio" name="boss" value="hanabusa"><canvas width="56" height="56" aria-hidden="true"></canvas>하나부사 대위<small>적의 무전을 끊습니다</small></label><label hidden><input type="radio" name="boss" value="oribe"><canvas width="56" height="56" aria-hidden="true"></canvas>오리베 소좌<small>가짜 전차로 적을 속입니다</small></label><p id="bossnote"></p></fieldset>
   <fieldset id="startpick" data-mode="free watch"><legend>시작 방식</legend><label><input type="radio" name="start" value="base" checked>본부에서</label><label><input type="radio" name="start" value="jump">공중 강하</label><p class="note"></p></fieldset>
   <fieldset id="foepick" data-mode="free conquest"><legend>적 진영</legend></fieldset>
   <fieldset id="campyellow" data-mode="watch"><legend>노랑 진영</legend></fieldset>
@@ -111,101 +111,101 @@
   <div id="report" data-on="result" hidden></div>
   <div id="start" data-on="setup pause result"><button id="next" type="button" hidden></button><button id="go" type="button">전투 시작</button><button id="keep" type="button" data-on="pause">저장하고 나가기</button><button id="tohome" type="button" data-on="result">시작 화면으로</button></div>
   <div class="pair" data-on="pause"><button type="button" data-go="help" data-icon="book">조작법</button><button type="button" data-go="settings" data-icon="sound">설정</button></div>
-  <div id="duelleave" data-on="pause"><button id="duelalone" type="button">혼자 이어서 지키기</button><button id="duelquit" type="button">포기하고 나가기</button><div id="duelsure" role="group" aria-labelledby="duelask" hidden><p id="duelask"><span class="versus"><b>이 대전을 포기할까요?</b> 상대가 이긴 것으로 끝납니다.</span><span class="together"><b>이 방어에서 나갈까요?</b> 친구가 내 분대와 자금을 넘겨받아 혼자 이어서 지킵니다.</span><span class="beside"><b>이 전투에서 나갈까요?</b> 한편인 친구가 내 분대와 자원을 넘겨받아 이어서 싸웁니다. 혼자 남은 편이라면 지는 것으로 끝납니다.</span></p><button id="duelyes" type="button">포기하기</button><button id="duelstay" type="button">취소</button></div></div>
+  <div id="duelleave" data-on="pause"><button id="duelalone" type="button">혼자 이어서 지키기</button><button id="duelquit" type="button">포기하고 나가기</button><div id="duelsure" role="group" aria-labelledby="duelask" hidden><p id="duelask"><span class="versus"><b>이 대전을 포기할까요?</b> 포기하면 상대의 승리로 끝납니다.</span><span class="together"><b>이 방어에서 나갈까요?</b> 친구가 내 분대와 자금을 넘겨받아 혼자 이어서 지킵니다.</span><span class="beside"><b>이 전투에서 나갈까요?</b> 같은 편 친구가 내 분대와 자원을 넘겨받아 이어서 싸웁니다. 편에 혼자 남아 있었다면 패배로 끝납니다.</span></p><button id="duelyes" type="button">포기하기</button><button id="duelstay" type="button">취소</button></div></div>
   <div id="leave" data-on="pause"><button id="giveup" type="button" aria-expanded="false" aria-controls="sure">포기하고 새 게임</button>
-    <div id="sure" role="group" aria-labelledby="suretext" hidden><p id="suretext"><b>이 판을 포기할까요?</b> 하던 판은 저장도 지워져 되돌릴 수 없습니다. 이미 깬 스테이지 기록은 그대로입니다.</p>
+    <div id="sure" role="group" aria-labelledby="suretext" hidden><p id="suretext"><b>이 판을 포기할까요?</b> 저장된 것까지 지워져 되돌릴 수 없습니다. 이미 깬 스테이지 기록은 그대로 남습니다.</p>
     <button id="again" type="button">같은 판 처음부터</button><button id="other" type="button">다른 판 고르기</button><button id="stay" type="button">취소</button></div></div>
   <div id="more" data-on="help"><div id="tabs" role="group" aria-label="조작법 갈래"></div>
     <div data-tab="이기는 법">
   <ol id="goal">
     <li>★ 깃발은 세 곳에 있습니다. <span id="starnames"></span>입니다</li>
-    <li>깃발 둘레의 원 안에 분대를 세워 두면 점령합니다</li>
-    <li>적보다 ★을 많이 쥔 동안 적 점수가 계속 줄어듭니다. 한 곳 차이면 1분에 20점, 세 곳 모두면 60점입니다</li>
-    <li>적을 모두 없앨 필요는 없습니다. ★이 적보다 적으면 아군 점수가 줄어듭니다</li>
-    <li><b>적 본부를 점령</b>하면 점수와 상관없이 바로 이깁니다. 시작하고 3분이 지난 뒤, 본부 둘레의 원 안에 보병을 25초 세워 두세요. 아군 본부를 뺏기면 바로 집니다</li>
+    <li>깃발 주변의 원 안에 분대를 세워 두면 점령합니다</li>
+    <li>★을 적보다 많이 차지하고 있으면 적 점수가 계속 줄어듭니다. 한 곳 차이면 1분에 20점, 세 곳을 모두 차지하면 60점씩 줄어듭니다</li>
+    <li>적을 모두 없앨 필요는 없습니다. 하지만 ★이 적보다 적으면 아군 점수가 줄어듭니다</li>
+    <li><b>적 본부를 점령</b>하면 점수와 상관없이 바로 이깁니다. 시작 3분 뒤부터 적 본부 주변의 원 안에 보병을 25초 동안 세워 두면 됩니다. 아군 본부를 빼앗기면 바로 집니다</li>
   </ol>
   <p class="mouse hint">왼쪽 클릭으로 분대를 고르고 오른쪽 클릭으로 보냅니다.</p><p class="finger hint"><b>분대를 손가락으로 끌어 갈 곳에 놓으면 이동합니다.</b> 적에게 놓으면 공격합니다. 빈 땅을 끌면 화면이 움직입니다.</p></div>
     <dl data-tab="기본">
-      <dt>선택</dt><dd><span class="mouse">왼쪽 클릭, 끌어서 여러 분대, 숫자 키, F는 전체</span><span class="finger">분대나 아래 카드를 누릅니다. 여러 분대를 켜고 차례로 누르면 함께 고릅니다</span></dd>
-      <dt>부대 번호</dt><dd>지휘관의 호위대는 늘 1번이고, 쓰러졌다 돌아와도 1번입니다. 나머지는 아래 카드를 옆으로 끌어 순서를 바꿉니다.<span class="mouse"> 분대를 하나 고르고 Alt(맥은 Option)와 숫자를 눌러도 그 번호로 갑니다</span><span class="finger"> 카드가 많아 줄이 옆으로 넘어갈 때는 카드를 잠깐 누르고 있다가 끄세요</span></dd>
-      <dt>이동과 공격</dt><dd><span class="mouse">오른쪽 클릭. 누른 채 끌면 바라볼 방향을 정합니다</span><span class="finger">분대나 카드를 끌어 놓습니다. 화면 끝으로 끌면 화면이 따라가고, 작은 지도에 놓으면 멀리 보냅니다. 다른 손가락을 대면 취소합니다. 고른 뒤 갈 곳을 눌러도 됩니다</span></dd>
-      <dt>생산</dt><dd><span class="mouse">소총 Q, 기관총 E, 돌격 T, 저격수 C, 박격포 G, 대전차포 Z, 로켓조 V, 화염방사조 쉼표(,), 의무반 마침표(.), 정찰차 Y, 장갑차 U, 전차 X, 중화기 빗금(/). </span><span class="finger">아래 생산 단추를 눌러 고릅니다. </span>병력이 많을수록 인력이 천천히 모입니다</dd>
-      <dt>일시정지</dt><dd><span class="mouse">Space. </span><span class="finger">왼쪽 아래 단추. </span>전투를 멈춘 채 여러 분대에 명령하고 생산도 할 수 있습니다. 다시 누르면 모두 함께 움직입니다</dd>
-      <dt>자원 거점</dt><dd>★이 없는 깃발은 인력이나 연료를 줍니다. 본부와 이어진 구역만 해당합니다</dd>
-      <dt>본부 점령</dt><dd>집 표시가 있는 곳이 본부이고, 시작하고 3분이 지나면 점령할 수 있습니다. 원 안에 지키는 분대가 있으면 점령이 멈추니 먼저 몰아내야 합니다. 두 분대 이상이면 18초로 줄어듭니다. 전차와 건물 안의 분대는 점령도 방어도 하지 못합니다. 적이 원 안에 있는 동안에는 본부에서 병사를 채우거나 치료할 수 없습니다</dd>
-      <dt>후퇴</dt><dd><span class="mouse">R. </span>본부로 빠르게 물러나 인력으로 병사를 채웁니다</dd>
-      <dt>화면</dt><dd><span class="mouse">WASD, 방향키, 트랙패드 두 손가락, 작은 지도로 움직입니다. 마우스 휠이나 트랙패드 확대 동작, +와 - 키로 크기를 바꿉니다.</span><span class="finger">빈 땅을 끌면 움직이고 두 손가락을 벌리거나 오므리면, 또는 오른쪽 아래 + − 단추로 크기가 바뀝니다.</span> 점수 옆 ★을 누르면 그 깃발로 갑니다</dd>
-      <dt>이어하기</dt><dd>전투는 10초마다, 그리고 화면을 떠날 때 이 브라우저에 저장됩니다. 다시 열면 시작 화면에서 이어할 수 있습니다. 한 판만 저장되고, 안내 판은 저장되지 않습니다</dd>
-      <dt>점령 캠페인</dt><dd>지역 여러 곳으로 된 큰 지도에서 적 사령부까지 나아갑니다. 한 턴에 맞닿은 적 지역 하나를 공격하고, 이기면 그 지역이 주는 힘을 얻습니다. 농촌과 도시는 인력, 유전은 연료, 공장은 전차, 비행장은 폭격과 공수부대, 훈련소는 출전 분대, 통신소는 적의 계획, 항구는 해전의 배를 주고, 관측소는 맞닿은 지역에서 적의 조준을 떨어뜨립니다. 사령부와 길이 이어진 지역만 힘이 되고, 길이 끊긴 적의 지역은 항복합니다. 턴이 끝나면 적이 반격할 수 있습니다. 직접 지키거나 수비대에 맡기세요. 군의 분대는 계급을 유지한 채 다음 전투로 가고, 전멸하면 돌아오지 않습니다</dd>
-      <dt>생존전</dt><dd>가운데 ★ 거점을 지키며 몇 번째 공격까지 버티는지 겨룹니다. ★을 빼앗기고 45초 안에 되찾지 못하면 끝납니다. 다음 공격의 병과와 방향, 올 길이 미리 보입니다. 5번째마다 기갑 부대, 10번째마다 총공격이 옵니다. 공격을 막으면 인력과 연료를 받고, 다음 공격을 앞당겨 부르면 남은 시간만큼 인력을 더 받습니다. 적 본부는 점령할 수 없습니다. 기록은 전장과 난이도마다 이 브라우저에 남습니다</dd>
-      <dt>좀비 디펜스</dt><dd>전장 가운데의 건물(무전 벙커, 신호소, 등대)을 지키는 판입니다. 건물이 부서지면 끝나고, 버틴 시간이 전장과 난이도마다 기록으로 남습니다. 좀비를 처치하면 자금이 들어오고, 포좌를 눌러 무기를 놓거나 강화하거나 방향을 바꿉니다. 생산에서는 같은 자금으로 분대와 전차를 30명까지 뽑습니다. 전차는 6명으로 칩니다. 문의 바리케이드가 부서지면 분대를 곁에 세워 고칩니다. 연달아 처치하면 폭격이 차오르고, 가득 차면 원하는 곳에 부를 수 있습니다<span class="mouse"> (B)</span>. 시간이 갈수록 질주형, 기어 다니는, 철모형, 산성, 자폭형, 방패형 좀비와 장교가 차례로 섞이고, 5분마다 보스가 옵니다. 보스는 좀비 티거, 문을 한 방에 부수는 시체 거인, 쓰러진 좀비를 일으키는 좀비 장군, 포를 쏘는 장갑열차입니다. 유령 열차역에서는 열차가 벽 옆에 좀비를 내려놓고, 늪의 등대에서는 물에서도 올라옵니다. 쓰러진 아군은 8초 뒤 좀비로 일어나니 불로 태우세요. 철조망과 지뢰도 자금으로 놓을 수 있습니다</dd>
-      <dt>해상전</dt><dd>배로 바위 해협의 ★ 세 곳을 다툽니다. 점수를 깎아 이기는 방식은 같고, 배를 잃어도 점수가 깎입니다. 배는 관성이 있어 천천히 돌고, 옆으로 서야 포탑이 모두 쏩니다. 맞은 자리에 따라 포탑, 키, 기관이 멈추고 불이 나거나 물이 찹니다. 물이 많이 차면 기울다가 가라앉으니 위험하면 항구로 돌려 고치세요</dd>
-      <dt>배의 종류</dt><dd>어뢰정은 붙어서 어뢰를 쏘고, 구축함은 잠수함을 잡고 기뢰를 치웁니다. 잠수함은 숨어 있다가 큰 배를 노립니다. 순양함과 전함은 멀리서 포로 싸우고, 얕은 여울은 지나지 못합니다. 전함은 전투가 3분 반 지나면 한 척만 부를 수 있습니다</dd>
-      <dt>어뢰</dt><dd><span class="mouse">지원 단추나 G를 누르고 바다를 클릭하면</span><span class="finger">지원 단추에서 어뢰를 고르고 바다를 누르면</span> 가까운 배가 그쪽으로 쏩니다. 적을 공격하라고 시킨 배는 때가 되면 스스로 쏩니다. 느리게 가니 적이 갈 곳을 겨누세요. 흰 물줄기가 다가오면 배를 돌려 피합니다</dd>
-      <dt>바다의 시설</dt><dd>유전은 연료를 주지만 포로 쏘면 폭발해 둘레의 배까지 태우고, 한동안 연료가 끊깁니다. 해안 포대는 점령한 쪽을 도와 쏩니다. 등대는 둘레를 넓게 비춥니다. 검은 기뢰에 닿으면 배 밑이 뚫립니다. 바다 안개 속에서는 서로 보이지 않습니다. 구명정에 배를 대면 인력을 얻습니다</dd>
-      <dt>친구와 대전</dt><dd>한 사람이 방을 만들어 초대 주소나 방 번호를 보내고, 다른 사람이 들어옵니다. 방을 만든 사람이 지상전과 해상전 가운데 하나와 전장, 날씨를 고릅니다. 직접 만든 지도를 고르면 친구에게 저절로 전해집니다. 지상전에서는 지휘관을 각자 고릅니다. 메뉴를 열어도 전투는 멈추지 않으며, 일시정지는 두 사람 모두에게 걸리고 누구나 풀 수 있습니다. 연결이 끊기거나 새로고침해도 같은 방으로 돌아와 이어집니다. 한 번 더 하면 진영이 바뀝니다</dd>
-      <dt>2대2 대전</dt><dd>한 방에 네 명까지 들어옵니다. 방을 만든 사람이 대전 종류를 2대2 대전으로 고르면 두 명씩 편이 갈리고, 편 다시 짜기로 짝을 바꿉니다. 한편이어도 분대, 인력과 연료, 생산, 지휘관은 각자 따로입니다. 분대는 각자 20명까지 뽑고, 깃발과 점수, 시야는 함께 씁니다. 지원 요청은 먼저 부르는 사람이 쓰고 둘이 함께 기다립니다. 세 명이면 혼자인 편이 두 사람 몫을 받습니다</dd>
-      <dt>AI 상대 협동</dt><dd>친구와 한편이 되어 AI와 싸웁니다. 방을 만든 사람이 전장, 난이도, 적 성격을 고릅니다. 노랑이 내 분대, 초록이 한편 분대입니다. 친구 단추를 누르면 인력이나 연료를 보내고 지도에 신호를 찍습니다. 한 사람이 나가면 남은 사람이 분대와 자원을 넘겨받아 이어서 싸웁니다</dd>
-      <dt>좀비 협동</dt><dd>친구와 대전에서 방을 만들고 대전 종류를 좀비 협동으로 고르면 두 사람이 한 진지를 지킵니다. 노랑이 내 분대, 초록이 친구 분대이고 각자 20명까지 뽑습니다. 자금도 각자 따로이지만 좀비를 처치하면 누가 잡았든 둘 다 받습니다. 친구의 무기도 강화하고 사수를 다시 배치할 수 있고, 철거는 놓은 사람만 합니다. 친구 단추로 자금을 보내거나 지도에 신호를 찍습니다. 폭격은 함께 모아 먼저 부르는 사람이 씁니다. 한 사람이 나가면 남은 사람이 모두 넘겨받아 혼자 이어 갑니다</dd>
-      <dt>포기하고 새 게임</dt><dd>전투 중에 메뉴를 열고 누릅니다. 같은 판을 처음부터 다시 하거나, 시작 화면에서 다른 판을 고릅니다</dd>
-      <dt>병사 음성</dt><dd>명령을 받거나 위험할 때 병사가 짧게 외칩니다. 설정에서 음량을 따로 바꾸고, 0으로 두면 꺼집니다. 실제 사람의 녹음이 아니라 음성 합성으로 만든 목소리입니다</dd>
-      <dt>스토리 더빙</dt><dd>스토리의 해설과 대사를 소리 내어 읽어 줍니다. 설정에서 음량을 따로 바꾸고, 0으로 두면 꺼집니다. 이 목소리도 모두 음성 합성입니다</dd>
+      <dt>선택</dt><dd><span class="mouse">왼쪽 클릭으로 고릅니다. 끌면 여러 분대를, 숫자 키로는 그 번호의 분대를, F로는 전체를 고릅니다</span><span class="finger">분대나 아래 카드를 누릅니다. 여러 분대 버튼을 켜고 차례로 누르면 함께 고를 수 있습니다</span></dd>
+      <dt>부대 번호</dt><dd>지휘관의 호위대는 쓰러졌다 돌아와도 늘 1번입니다. 나머지 분대는 아래 카드를 옆으로 끌어 순서를 바꿉니다.<span class="mouse"> 분대를 하나 고르고 Alt(맥은 Option)와 숫자를 함께 눌러도 그 번호로 바뀝니다</span><span class="finger"> 카드가 많아 줄이 옆으로 넘어갈 때는 카드를 잠깐 누르고 있다가 끌어 옮기세요</span></dd>
+      <dt>이동과 공격</dt><dd><span class="mouse">오른쪽 클릭으로 보냅니다. 누른 채 끌면 바라볼 방향도 정할 수 있습니다</span><span class="finger">분대나 카드를 갈 곳에 끌어 놓습니다. 화면 끝으로 끌면 화면이 따라 움직이고, 미니맵에 놓으면 멀리 보낼 수 있습니다. 끄는 도중에 다른 손가락을 대면 취소됩니다. 분대를 고른 뒤 갈 곳을 눌러도 됩니다</span></dd>
+      <dt>생산</dt><dd><span class="mouse">소총 Q, 기관총 E, 돌격 T, 저격수 C, 박격포 G, 대전차포 Z, 로켓조 V, 화염방사조 쉼표(,), 의무반 마침표(.), 정찰차 Y, 장갑차 U, 전차 X, 중화기 슬래시(/). </span><span class="finger">아래 생산 버튼을 눌러 고릅니다. </span>병력이 많을수록 인력이 천천히 모입니다</dd>
+      <dt>일시정지</dt><dd><span class="mouse">Space. </span><span class="finger">왼쪽 아래 버튼. </span>전투를 멈춘 채 여러 분대에 명령하고 생산도 할 수 있습니다. 다시 누르면 모두 한꺼번에 움직입니다</dd>
+      <dt>자원 거점</dt><dd>★이 없는 깃발을 점령하면 인력이나 연료가 들어옵니다. 본부와 이어진 구역에서만 들어옵니다</dd>
+      <dt>본부 점령</dt><dd>집 표시가 있는 곳이 본부입니다. 시작 3분 뒤부터 점령할 수 있습니다. 원 안에 지키는 분대가 있으면 점령이 멈추니 먼저 몰아내야 합니다. 두 분대 이상이 들어가면 점령 시간이 18초로 줄어듭니다. 전차나 건물 안의 분대로는 점령도 방어도 할 수 없습니다. 적이 원 안에 있는 동안에는 본부에서 병사를 보충하거나 치료할 수 없습니다</dd>
+      <dt>후퇴</dt><dd><span class="mouse">R. </span>본부로 빠르게 물러나 인력을 써서 병사를 보충합니다</dd>
+      <dt>화면</dt><dd><span class="mouse">WASD, 방향키, 트랙패드 두 손가락, 미니맵으로 화면을 움직입니다. 마우스 휠이나 트랙패드 확대 동작, +와 - 키로 크기를 바꿉니다.</span><span class="finger">빈 땅을 끌면 화면이 움직입니다. 두 손가락을 벌리거나 오므리면 크기가 바뀌고, 오른쪽 아래 + − 버튼을 눌러도 됩니다.</span> 점수 옆 ★을 누르면 그 깃발로 갑니다</dd>
+      <dt>이어하기</dt><dd>전투는 10초마다 이 브라우저에 저장되고, 화면을 떠날 때도 저장됩니다. 다시 열면 시작 화면에서 이어 할 수 있습니다. 한 판만 저장되고 튜토리얼은 저장되지 않습니다</dd>
+      <dt>점령 캠페인</dt><dd>큰 지도에서 여러 지역을 거쳐 적 사령부까지 나아갑니다. 한 턴에 맞닿은 적 지역 하나를 공격하고, 이기면 그 지역의 혜택을 얻습니다. 농촌과 도시에서는 인력이, 유전에서는 연료가, 공장에서는 전차가 나옵니다. 비행장이 있으면 폭격과 공수부대를 부를 수 있고, 훈련소가 있으면 출전 분대가 늘어납니다. 통신소를 차지하면 적의 계획을 알 수 있고, 항구를 차지하면 해전에 나오는 배가 늘어납니다. 관측소와 맞닿은 지역에서는 적의 명중률이 떨어집니다. 사령부와 길이 이어진 지역에서만 혜택을 얻고, 길이 끊긴 적의 지역은 항복합니다. 턴이 끝나면 적이 반격할 수 있습니다. 직접 지키거나 수비대에 맡기세요. 군의 분대는 계급을 유지한 채 다음 전투로 가고, 전멸하면 돌아오지 않습니다</dd>
+      <dt>생존전</dt><dd>가운데 ★ 거점을 지키며 몇 번째 공격까지 버티는지 기록에 도전합니다. ★을 빼앗기고 45초 안에 되찾지 못하면 끝납니다. 다음 공격의 병과와 방향, 적이 올 길은 미리 표시됩니다. 5번째마다 기갑 부대가, 10번째마다 총공격이 옵니다. 공격을 막으면 인력과 연료를 받습니다. 다음 공격을 앞당겨 부르면 남은 시간만큼 인력을 더 받습니다. 적 본부는 점령할 수 없습니다. 기록은 전장과 난이도마다 이 브라우저에 남습니다</dd>
+      <dt>좀비 디펜스</dt><dd>전장 가운데의 건물(무전 벙커, 신호소, 등대)을 지키는 모드입니다. 건물이 부서지면 끝나고, 버틴 시간이 전장과 난이도마다 기록으로 남습니다. 좀비를 처치하면 자금이 들어옵니다. 포좌를 누르면 무기를 놓거나 강화하고, 쏘는 방향도 바꿀 수 있습니다. 생산에서는 같은 자금으로 분대와 전차를 30명까지 뽑습니다. 전차는 6명으로 칩니다. 문의 바리케이드가 부서지면 분대를 옆에 세워 고치세요. 좀비를 연달아 처치하면 폭격이 충전되고, 가득 차면 원하는 곳에 부를 수 있습니다<span class="mouse"> (B)</span>. 시간이 갈수록 질주형 좀비와 기어 다니는 좀비, 철모형, 산성, 자폭형, 방패형 좀비와 장교가 차례로 섞여 나오고, 5분마다 보스가 옵니다. 보스는 좀비 티거, 문을 한 방에 부수는 시체 거인, 쓰러진 좀비를 일으키는 좀비 장군, 포를 쏘는 장갑열차입니다. 유령 열차역에서는 열차가 벽 옆에 좀비를 내려놓고, 늪의 등대에서는 좀비가 물에서도 올라옵니다. 쓰러진 아군은 8초 뒤 좀비로 일어나니 불로 태우세요. 철조망과 지뢰도 자금으로 놓을 수 있습니다</dd>
+      <dt>해상전</dt><dd>배를 이끌고 바위 해협의 ★ 세 곳을 차지하려고 싸웁니다. 점수를 깎아 이기는 방식은 지상전과 같고, 배를 잃어도 점수가 깎입니다. 배는 관성이 있어 천천히 돌고, 적에게 옆으로 서야 모든 포탑이 쏠 수 있습니다. 맞은 자리에 따라 포탑, 키, 기관이 멈추고 불이 나거나 물이 찹니다. 물이 많이 차면 기울다가 가라앉으니 위험하면 항구로 돌아가 고치세요</dd>
+      <dt>배의 종류</dt><dd>어뢰정은 가까이 붙어 어뢰를 쏘고, 구축함은 잠수함을 잡고 기뢰를 치웁니다. 잠수함은 숨어 있다가 큰 배를 노립니다. 순양함과 전함은 멀리서 포로 싸우지만 얕은 여울은 지나지 못합니다. 전함은 전투 시작 3분 반 뒤부터 한 척만 부를 수 있습니다</dd>
+      <dt>어뢰</dt><dd><span class="mouse">지원 버튼이나 G를 누르고 바다를 클릭하면</span><span class="finger">지원 버튼에서 어뢰를 고르고 바다를 누르면</span> 가까운 배가 그쪽으로 쏩니다. 적을 공격하라고 명령한 배는 때가 되면 알아서 쏩니다. 어뢰는 느리니 적이 지나갈 곳을 겨누세요. 흰 물줄기가 다가오면 배를 돌려 피하세요</dd>
+      <dt>바다의 시설</dt><dd>유전에서는 연료가 나오지만, 포에 맞으면 폭발해 주변의 배까지 태우고 한동안 연료가 끊깁니다. 해안 포대는 점령한 쪽을 도와 적을 쏩니다. 등대는 주변을 넓게 비춥니다. 검은 기뢰에 닿으면 배 밑이 뚫립니다. 바다 안개 속에서는 서로 보이지 않습니다. 구명정에 배를 대면 인력을 얻습니다</dd>
+      <dt>친구와 대전</dt><dd>한 사람이 방을 만들어 초대 주소나 방 번호를 보내면 다른 사람이 그 방으로 들어옵니다. 지상전과 해상전 가운데 무엇을 할지, 전장과 날씨는 무엇으로 할지는 방을 만든 사람이 고릅니다. 직접 만든 지도를 고르면 친구에게 자동으로 전송됩니다. 지상전에서는 지휘관을 각자 고릅니다. 메뉴를 열어도 전투는 멈추지 않습니다. 일시정지하면 두 사람 모두 멈추고, 누구나 풀 수 있습니다. 연결이 끊기거나 새로고침해도 같은 방으로 돌아와 이어서 할 수 있습니다. 한 번 더 하면 진영이 바뀝니다</dd>
+      <dt>2대2 대전</dt><dd>한 방에 네 명까지 들어올 수 있습니다. 방을 만든 사람이 대전 종류를 2대2 대전으로 고르면 두 명씩 편이 나뉘고, 편 다시 짜기로 짝을 바꿀 수 있습니다. 같은 편이어도 분대, 인력과 연료, 생산, 지휘관은 따로 씁니다. 분대는 각자 20명까지 뽑습니다. 깃발과 점수, 시야는 함께 씁니다. 지원 요청은 먼저 부르는 사람이 쓰고, 다시 준비될 때까지 둘 다 기다립니다. 세 명이면 혼자인 편이 두 사람 몫을 받습니다</dd>
+      <dt>AI 상대 협동</dt><dd>친구와 한편이 되어 AI와 싸웁니다. 방을 만든 사람이 전장, 난이도, 적 성격을 고릅니다. 노란색이 내 분대, 초록색이 친구 분대입니다. 친구 버튼을 누르면 인력이나 연료를 보내거나 지도에 신호를 찍을 수 있습니다. 한 사람이 나가면 남은 사람이 분대와 자원을 넘겨받아 이어서 싸웁니다</dd>
+      <dt>좀비 협동</dt><dd>친구와 대전에서 방을 만들고 대전 종류를 좀비 협동으로 고르면 두 사람이 함께 진지 하나를 지킵니다. 노란색이 내 분대, 초록색이 친구 분대이고 각자 20명까지 뽑습니다. 자금도 따로 쓰지만 좀비를 처치하면 누가 잡았든 둘 다 받습니다. 친구의 무기도 강화하고 사수를 다시 배치할 수 있지만, 철거는 무기를 놓은 사람만 할 수 있습니다. 친구 버튼으로 자금을 보내거나 지도에 신호를 찍을 수 있습니다. 폭격은 함께 충전하고 먼저 부르는 사람이 씁니다. 한 사람이 나가면 남은 사람이 모두 넘겨받아 혼자 이어 갑니다</dd>
+      <dt>포기하고 새 게임</dt><dd>전투 중에 메뉴를 열고 누릅니다. 같은 판을 처음부터 다시 하거나, 시작 화면에서 다른 판을 고를 수 있습니다</dd>
+      <dt>병사 음성</dt><dd>명령을 받거나 위험할 때 병사가 짧게 외칩니다. 설정에서 음량을 따로 조절할 수 있고, 0으로 두면 꺼집니다. 실제 사람이 녹음한 것이 아니라 음성 합성으로 만든 목소리입니다</dd>
+      <dt>스토리 더빙</dt><dd>스토리의 해설과 대사를 소리 내어 읽어 줍니다. 설정에서 음량을 따로 조절할 수 있고, 0으로 두면 꺼집니다. 이 목소리도 모두 음성 합성입니다</dd>
       <dt class="mouse">소리</dt><dd class="mouse">M으로 끄고 켭니다</dd>
     </dl>
     <dl data-tab="병과">
-      <dt>병과</dt><dd>기관총은 부채꼴 안을 묶고, 돌격은 가까이서 강하고, 박격포는 숨은 적을 멀리서 때립니다</dd>
-      <dt>저격수</dt><dd>가장 멀리서 한 명씩 쓰러뜨리고, 엄폐한 적도 잘 맞힙니다. 건물에 들어가면 더 멀리 보고 쏩니다. 노란 원이 닿는 거리입니다. 쏠 때 잠깐 드러나고, 가까이 붙은 적과 전차에는 약합니다</dd>
-      <dt>로켓조</dt><dd>전차만 노리는 보병입니다. 로켓은 한 명이 쏘고 나머지는 소총으로 엄호합니다. 전차보다 사거리가 짧으니 건물 창문이나 모퉁이에서 기다렸다가 옆과 뒤를 쏘세요. 노란 원이 닿는 거리입니다</dd>
-      <dt>화염방사조</dt><dd>몇 걸음 앞까지만 닿지만 엄폐, 참호, 건물이 소용없습니다. 한 명이 불을 뿜고 나머지는 소총으로 엄호합니다. 노란 원이 닿는 거리입니다. 멀리서 맞으면 약하니 연막이나 기관총의 도움을 받아 옆으로 붙이세요. 연료통을 멘 병사가 쓰러지면 가끔 터져 옆의 병사도 다칩니다. 전차에는 거의 통하지 않습니다</dd>
-      <dt>의무반</dt><dd>노란 원 안의 다친 아군을 치료하고, 쓰러진 지 얼마 안 된 병사를 일으켜 분대로 돌려보냅니다. 멈춰 서 있고 총격이 잠깐 멎어야 일합니다. 권총뿐이라 싸움에는 약합니다. 차량과 건물 안에서 쓰러진 병사는 돕지 못합니다</dd>
-      <dt>정찰차</dt><dd>가장 빠르고 가장 멀리 봅니다. 기관포로 저격수, 박격포반, 기관총반의 옆과 뒤를 치기 좋습니다. 로켓과 포에는 한두 발이면 부서지고, 모여 쏘는 총알에도 조금씩 상합니다. 거점은 점령하지 못합니다</dd>
-      <dt>장갑차</dt><dd>소총, 기관총, 돌격 분대와 저격수, 로켓조, 화염방사조, 의무반 가운데 한 분대를 태웁니다. <span class="mouse">분대를 고르고 장갑차를 오른쪽 클릭하면 타고, 장갑차를 고르고 O를 누르면 내립니다. </span><span class="finger">분대를 장갑차에 끌어 놓으면 타고, 장갑차를 고르고 하차를 누르면 내립니다. </span>탄 분대의 카드로 이동을 명령해도 내립니다. 총알을 거의 막지만 로켓과 포에는 약합니다. 부서지면 안의 병사도 다칩니다. 거점은 점령하지 못합니다</dd>
-      <dt>전차</dt><dd>총알이 통하지 않습니다. 대전차포나 로켓조로 옆이나 뒤를 노리거나, 소총과 돌격 분대를 바짝 붙이면 수류탄을 던집니다. 거점은 점령하지 못합니다</dd>
-      <dt>중화기</dt><dd>전투가 6분 지나면 부를 수 있고, 한 대만 둘 수 있습니다. 잃으면 2분 30초 뒤에 다시 부릅니다. 연합군의 프리스트 자주포는 멀리 뒤에 멈춰 서서 아군이 보는 적에게 큰 포탄을 넘겨 쏩니다. 움직인 뒤에는 준비할 시간이 필요하고, 가까이 붙은 적은 쏘지 못합니다. 독일군의 티거 중전차는 앞이 매우 단단하고 포가 세지만 느립니다. 옆과 뒤를 노리세요. 소련군의 카튜샤 로켓차는 로켓 열두 발을 한꺼번에 쏟아붓고 오래 장전합니다. 차체가 약하니 다가오는 적에게서 물리세요. 일본군의 15cm 자주포는 가까운 적과 건물에 큰 포탄을 곧장 쏘지만 차체가 약합니다. 거점은 점령하지 못합니다</dd>
-      <dt>수류탄</dt><dd>소총과 돌격 분대는 가까운 적과 싸우다가 가끔 스스로 수류탄을 던집니다. 엄폐물 뒤에 있어도 다치니, 적이 바짝 붙으면 물러나거나 먼저 제압하세요</dd>
-      <dt>백병전</dt><dd>소총, 돌격 분대와 호위대는 적 보병이 몇 걸음 안으로 붙으면 스스로 총검과 칼로 맞붙습니다. 뒤엉켜 싸우는 병사에게는 아무도 총을 쏘지 않습니다. 제압된 적이나 기관총반, 포반을 공격하라고 하면 바짝 달려들어 백병전을 벌이니, 먼저 묶고 덮치세요. 엄폐는 소용없지만 건물 안의 적에게는 할 수 없습니다. 불리하면 다른 곳으로 이동하거나 후퇴하면 빠져나옵니다</dd>
-      <dt>장비 강화</dt><dd>소총 분대는 자동화기나 대전차 무기 가운데 하나를, 돌격 분대는 대전차 무기를 전투 중에 받을 수 있습니다. 본부와 이어진 아군 구역에서 분대를 고르고 장비 단추<span class="mouse">나 [ (자동화기), ] (대전차 무기) 키</span>를 누르세요. 6초 뒤에 받고, 공격받는 동안은 멈춥니다. 연합군은 자동소총과 바주카, 독일군은 경기관총과 판처파우스트, 소련군은 원반 기관총과 대전차총, 일본군은 96식 경기관총과 바짝 붙어 쓰는 흡착 폭뢰입니다. 든 병사가 쓰러지면 옆의 병사가 이어받고, 분대가 전멸하면 사라집니다. 스토리에서는 그 전투 동안만 씁니다</dd>
-      <dt>계급</dt><dd>적에게 피해를 주거나 제압한 분대는 경험이 쌓여 1단계 숙련부터 10단계 전설까지 진급합니다. 진급할 때마다 명중률, 버티는 힘, 사격 속도가 차례로 오르고 앞서 얻은 힘은 남습니다. 카드 아래 줄이 다 차면 진급합니다. 한 전투에서는 가장 잘 싸운 분대가 4단계쯤 되고, 스토리와 점령 캠페인에서는 계급이 다음 전투로 이어져 끝까지 키울 수 있습니다. 병사를 채워도 계급은 남지만 전멸하면 사라지니, 위험하면 후퇴하세요</dd>
+      <dt>병과</dt><dd>기관총은 부채꼴 안의 적을 제압합니다. 돌격 분대는 가까이서 강하고, 박격포는 숨은 적을 멀리서 쏩니다</dd>
+      <dt>저격수</dt><dd>가장 멀리서 한 명씩 쓰러뜨리고, 엄폐한 적도 잘 맞힙니다. 건물에 들어가면 더 멀리 보고 쏩니다. 노란 원이 사거리입니다. 쏠 때는 위치가 잠깐 드러나고, 가까이 붙은 적과 전차에는 약합니다</dd>
+      <dt>로켓조</dt><dd>전차만 노리는 보병입니다. 로켓은 한 명이 쏘고 나머지는 소총으로 엄호합니다. 전차보다 사거리가 짧으니 건물 창문이나 모퉁이에서 기다렸다가 옆과 뒤를 쏘세요. 노란 원이 사거리입니다</dd>
+      <dt>화염방사조</dt><dd>몇 걸음 앞까지만 닿지만 엄폐물, 참호, 건물에 숨은 적에게도 통합니다. 한 명이 불을 뿜고 나머지는 소총으로 엄호합니다. 노란 원이 사거리입니다. 멀리서 공격받으면 약하니 연막이나 기관총의 도움을 받아 옆에서 접근시키세요. 연료통을 멘 병사가 쓰러지면 가끔 연료통이 터져 옆의 병사도 다칩니다. 전차에는 거의 통하지 않습니다</dd>
+      <dt>의무반</dt><dd>노란 원 안의 다친 아군을 치료하고, 쓰러진 지 얼마 안 된 병사를 일으켜 분대로 돌려보냅니다. 멈춰 서 있고 총격이 잠깐 멎어야 치료를 시작합니다. 무기가 권총뿐이라 싸움에는 약합니다. 차량과 건물 안에서 쓰러진 병사는 돕지 못합니다</dd>
+      <dt>정찰차</dt><dd>가장 빠르고 가장 멀리 봅니다. 기관포로 저격수, 박격포반, 기관총반의 옆과 뒤를 치기 좋습니다. 로켓과 포에는 한두 발이면 부서지고, 여럿이 모여 쏘면 총알에도 조금씩 부서집니다. 거점은 점령하지 못합니다</dd>
+      <dt>장갑차</dt><dd>소총, 기관총, 돌격 분대와 저격수, 로켓조, 화염방사조, 의무반 가운데 한 분대를 태웁니다. <span class="mouse">분대를 고르고 장갑차를 오른쪽 클릭하면 타고, 장갑차를 고르고 O를 누르면 내립니다. </span><span class="finger">분대를 장갑차에 끌어 놓으면 타고, 장갑차를 고르고 하차를 누르면 내립니다. </span>타고 있는 분대의 카드로 이동 명령을 내려도 내립니다. 총알은 거의 막지만 로켓과 포에는 약합니다. 부서지면 안의 병사도 다칩니다. 거점은 점령하지 못합니다</dd>
+      <dt>전차</dt><dd>총알이 통하지 않습니다. 대전차포나 로켓조로 옆이나 뒤를 노리세요. 소총 분대나 돌격 분대를 바짝 붙이면 전차에 수류탄을 던집니다. 거점은 점령하지 못합니다</dd>
+      <dt>중화기</dt><dd>전투 시작 6분 뒤부터 부를 수 있고, 한 대만 둘 수 있습니다. 잃으면 2분 30초 뒤에 다시 부를 수 있습니다. 연합군의 프리스트 자주포는 멀리 뒤에 멈춰 서서 아군이 보고 있는 적에게 큰 포탄을 쏩니다. 움직인 뒤에는 준비할 시간이 필요하고, 가까이 붙은 적은 쏘지 못합니다. 독일군의 티거 중전차는 앞이 매우 단단하고 포가 강하지만 느립니다. 적으로 만나면 옆과 뒤를 노리세요. 소련군의 카튜샤 로켓차는 로켓 열두 발을 한꺼번에 쏟아붓고 오래 장전합니다. 차체가 약하니 적이 다가오면 뒤로 빼세요. 일본군의 15cm 자주포는 가까운 적과 건물에 큰 포탄을 직접 쏘지만 차체가 약합니다. 거점은 점령하지 못합니다</dd>
+      <dt>수류탄</dt><dd>소총 분대와 돌격 분대는 가까운 적과 싸우다가 가끔 알아서 수류탄을 던집니다. 엄폐물 뒤에 있어도 다치니, 적이 바짝 붙으면 물러나거나 먼저 제압하세요</dd>
+      <dt>백병전</dt><dd>소총 분대, 돌격 분대, 호위대는 적 보병이 몇 걸음 안으로 붙으면 알아서 총검과 칼로 맞붙습니다. 뒤엉켜 싸우는 병사에게는 아무도 총을 쏘지 않습니다. 제압된 적이나 기관총반, 포반을 공격하라고 명령하면 바짝 달려들어 백병전을 벌이니, 먼저 제압하고 덮치세요. 백병전에서는 엄폐가 소용없지만, 건물 안의 적과는 백병전을 할 수 없습니다. 불리할 때 다른 곳으로 이동시키거나 후퇴시키면 빠져나옵니다</dd>
+      <dt>장비 강화</dt><dd>소총 분대는 자동화기나 대전차 무기 가운데 하나를, 돌격 분대는 대전차 무기를 전투 중에 받을 수 있습니다. 본부와 이어진 아군 구역에서 분대를 고르고 장비 버튼<span class="mouse">나 [ (자동화기), ] (대전차 무기) 키</span>를 누르세요. 받는 데 6초가 걸리고, 공격받는 동안에는 멈춥니다. 연합군은 자동소총과 바주카, 독일군은 경기관총과 판처파우스트, 소련군은 원반 기관총과 대전차총, 일본군은 96식 경기관총과 바짝 붙어 쓰는 흡착 폭뢰입니다. 장비를 든 병사가 쓰러지면 옆의 병사가 이어받고, 분대가 전멸하면 사라집니다. 스토리에서는 그 전투 동안만 쓸 수 있습니다</dd>
+      <dt>계급</dt><dd>적에게 피해를 주거나 적을 제압한 분대는 경험이 쌓여 1단계 숙련부터 10단계 전설까지 진급합니다. 진급할 때마다 명중률, 버티는 힘, 사격 속도가 차례로 오르고, 앞서 오른 능력은 그대로 남습니다. 카드 아래 막대가 다 차면 진급합니다. 한 전투에서는 가장 잘 싸운 분대가 4단계쯤 됩니다. 스토리와 점령 캠페인에서는 계급이 다음 전투로 이어져 끝까지 키울 수 있습니다. 병사를 보충해도 계급은 남지만 전멸하면 사라지니, 위험하면 후퇴하세요</dd>
     </dl>
     <dl data-tab="진영" id="sidehelp"></dl>
     <dl data-tab="지원과 진지">
-      <dt>지휘관</dt><dd>전투 전에 자기 진영의 지휘관 한 명을 고릅니다. 지휘관은 특별호위대와 함께 전장에 직접 나섭니다. 표시에 별이 있는 분대이고, 보통 분대보다 무기가 좋습니다. 호위병이 대신 맞아 지휘관은 마지막까지 남습니다. 호위대가 전멸하면 90초 뒤 본부에 새 호위대와 돌아오고, 그동안 전용 능력을 쓸 수 없습니다. 위험하면 본부로 물려 병사를 채우세요. 적 호위대를 쓰러뜨리면 적의 전용 능력도 막힙니다</dd>
+      <dt>지휘관</dt><dd>전투 전에 자기 진영의 지휘관 한 명을 고릅니다. 지휘관은 특별호위대와 함께 전장에 직접 나섭니다. 별 표시가 있는 분대가 호위대이고, 보통 분대보다 무기가 좋습니다. 호위병이 대신 총을 맞기 때문에 지휘관은 마지막까지 남습니다. 호위대가 전멸하면 지휘관은 90초 뒤 본부에서 새 호위대와 함께 돌아오고, 그동안 전용 능력을 쓸 수 없습니다. 위험하면 본부로 후퇴시켜 병사를 보충하세요. 적 호위대를 쓰러뜨리면 적의 전용 능력도 막힙니다</dd>
       <dt>자라는 지휘관</dt><dd>스토리에서는 이야기 화면에서 지휘관을 한 명 고르고 끝까지 함께 갑니다. 1, 2, 4, 6번째로 이긴 뒤에 새 능력을 하나씩 고릅니다. 병사가 늘거나, 전용 능력이 싸지거나, 같은 진영 다른 지휘관 두 명 중 한 명의 능력을 배웁니다. 호위대의 계급도 이어집니다. 배운 능력의 단축키는 ' 입니다</dd>
-      <dt>적 성격</dt><dd>돌격형은 초반부터 뭉쳐 밀고 오고, 방어형은 ★을 잡고 진지로 굳히고, 기갑형은 연료를 모아 전차를 빨리 보냅니다. 자유 전투와 AI끼리 대전에서는 시작 화면에서 고를 수 있습니다. 성격이 달라도 적의 수입과 사격 솜씨는 난이도를 따릅니다</dd>
-      <dt>지원 요청</dt><dd><span class="mouse">지원 단추나 단축키(지휘관 전용 능력 0, 폭격 B, 포병 H, 연막 N, 정찰 J, 공수부대 `)를 누르고 땅을 클릭합니다. 폭격, 이동 탄막, 화염 장막, 연막과 공수부대는 누른 채 끌면 방향이 바뀌고, 오른쪽 클릭으로 취소합니다. </span><span class="finger">지원 단추에서 하나를 고르고 땅에 손가락을 대면 표시가 따라옵니다. 떼면 부르고, 다른 손가락을 대면 취소합니다. </span>정찰기와 공수부대는 보이지 않는 곳에도 부를 수 있고, 돌격 명령, 사수 명령, 긴급 수리, 긴급 충원, 전차 돌격은 원 안의 아군에게만 듣고, 나머지는 아군이 보는 곳만 됩니다. 폭격과 포격은 적 본부 가까이에 할 수 없습니다. 적도 지원을 부르니 붉은 표시가 뜨면 벗어나세요</dd>
-      <dt>공수부대</dt><dd>인력 260, 연료 40. 4분부터 부를 수 있습니다. 9초 뒤 수송기가 날아와 정예 보병 한 분대를 낙하산으로 내립니다. 적 전선 뒤에도 내릴 수 있지만 적 본부 가까이, 물 위, 걸어서 닿지 않는 곳에는 안 됩니다. 떠 있는 4초 동안 가까운 적이 쏘고, 기관총과 장갑차가 특히 아프니 적이 없는 곳에 내리세요. 뇌우, 눈보라, 모래바람에서는 흩어집니다. 가까이서 강하고 건물에 들어갈 수 있으며, 본부에서 병사를 채웁니다. 한 번에 세 분대까지입니다. 적과 본부를 잇는 거점을 빼앗으면 그 너머 거점의 수입이 끊깁니다</dd>
-      <dt>적 공수부대 막기</dt><dd>적 수송기가 오면 붉은 원이 뜹니다. 기관총이나 소총 분대를 가까이 보내 떠 있을 때 쏘고, 내린 직후 흩어져 있을 때 치세요. 뒤쪽 거점에 한 분대를 남겨 두면 좋습니다</dd>
-      <dt>공수 분대</dt><dd>베넷 대령의 능력입니다. 인력 240, 연료 30. 공수부대를 1분 일찍 부르고, 7초 만에 한곳에 모여 내립니다</dd>
+      <dt>적 성격</dt><dd>돌격형은 초반부터 뭉쳐서 밀고 옵니다. 방어형은 ★을 차지한 뒤 진지를 지어 굳게 지키고, 기갑형은 연료를 모아 전차를 빨리 보냅니다. 자유 전투와 AI끼리 대전에서는 시작 화면에서 고를 수 있습니다. 적의 수입과 사격 솜씨는 성격과 상관없이 난이도에 따라 달라집니다</dd>
+      <dt>지원 요청</dt><dd><span class="mouse">지원 버튼이나 단축키(지휘관 전용 능력 0, 폭격 B, 포병 H, 연막 N, 정찰 J, 공수부대 `)를 누르고 땅을 클릭합니다. 폭격, 이동 탄막, 화염 장막, 연막과 공수부대는 누른 채 끌면 방향이 바뀌고, 오른쪽 클릭으로 취소합니다. </span><span class="finger">지원 버튼에서 하나를 고르고 땅에 손가락을 대면 표시가 손가락을 따라옵니다. 손가락을 떼면 그곳에 부르고, 다른 손가락을 대면 취소합니다. </span>정찰기와 공수부대는 보이지 않는 곳에도 부를 수 있습니다. 돌격 명령, 사수 명령, 긴급 수리, 긴급 충원, 전차 돌격은 원 안의 아군에게만 효과가 있습니다. 나머지는 아군 시야 안에만 부를 수 있습니다. 폭격과 포격은 적 본부 근처에 할 수 없습니다. 적도 지원을 부르니 붉은 표시가 뜨면 벗어나세요</dd>
+      <dt>공수부대</dt><dd>인력 260, 연료 40. 4분부터 부를 수 있습니다. 9초 뒤 수송기가 날아와 정예 보병 한 분대를 낙하산으로 내립니다. 적 전선 뒤에도 내릴 수 있지만 적 본부 근처, 물 위, 걸어서 갈 수 없는 곳에는 내릴 수 없습니다. 떠 있는 4초 동안 가까운 적에게 공격받고, 기관총과 장갑차에는 특히 큰 피해를 입으니 적이 없는 곳에 내리세요. 뇌우, 눈보라, 모래바람 속에서는 흩어져 내립니다. 가까이서 강하고 건물에 들어갈 수 있으며, 본부에서 병사를 보충합니다. 한 번에 세 분대까지 둘 수 있습니다. 적 본부로 이어지는 거점을 빼앗으면 그 너머 거점의 수입이 끊깁니다</dd>
+      <dt>적 공수부대 막기</dt><dd>적 수송기가 오면 붉은 원이 뜹니다. 기관총이나 소총 분대를 가까이 보내 떠 있을 때 쏘고, 내린 직후 흩어져 있을 때 공격하세요. 뒤쪽 거점에 한 분대를 남겨 두면 좋습니다</dd>
+      <dt>공수 분대</dt><dd>베넷 대령의 능력입니다. 인력 240, 연료 30. 공수부대를 1분 일찍 부를 수 있고, 7초 만에 한곳에 모여 내립니다</dd>
       <dt>공중 강하로 시작</dt><dd>자유 전투와 AI끼리 대전의 시작 화면에서 시작 방식을 고를 수 있습니다. 양쪽 공수부대가 ★마다 내리며 전투가 시작됩니다</dd>
-      <dt>돌격 명령</dt><dd>렌츠 대령의 능력입니다. 인력 95. 원 안의 보병이 10초 동안 25% 빠르게 움직이고 더 잘 맞히며, 제압을 절반만 받습니다. 이미 묶인 분대도 바로 풀립니다</dd>
-      <dt>긴급 수리</dt><dd>로언 소령의 능력입니다. 인력 45, 연료 5. 원 안의 전차와 차량을 9초 동안 45%까지 고칩니다. 싸우거나 움직여도 됩니다</dd>
-      <dt>이동 탄막</dt><dd>하트 준장의 능력입니다. 인력 140, 연료 40. 5초 뒤부터 포탄 열다섯 발이 다섯 줄로 앞으로 걸어갑니다. 아군은 다치지 않으니 바로 뒤를 따라가세요</dd>
-      <dt>사수 명령</dt><dd>포겔 장군의 능력입니다. 인력 70. 원 안의 보병이 14초 동안 38% 덜 다치고 제압을 3분의 1만 받습니다. 대신 걸음이 느려집니다</dd>
-      <dt>급강하 폭격</dt><dd>브란트 소령의 능력입니다. 인력 75, 연료 20. 3초 조금 넘어 큰 폭탄 하나가 표시한 곳에 떨어집니다. 멈춰 있는 전차와 벙커에 좋습니다</dd>
-      <dt>긴급 충원</dt><dd>메이슨 대령의 능력입니다. 인력 90. 원 안의 보병 분대마다 병사가 두 명까지 달려와 채워지고, 남은 병사도 체력을 3분의 1쯤 되찾습니다. 건물 안의 분대에는 듣지 않습니다</dd>
-      <dt>집중 사격</dt><dd>애시비 소령의 능력입니다. 인력 75. 원 안의 적은 11초 동안 40% 더 크게 다치고 더 쉽게 묶입니다. 전차에도 듣습니다. 쏠 분대가 여럿 모였을 때 부르세요</dd>
+      <dt>돌격 명령</dt><dd>렌츠 대령의 능력입니다. 인력 95. 원 안의 보병이 10초 동안 25% 빠르게 움직이고 더 잘 맞히며, 제압을 절반만 받습니다. 이미 제압된 분대도 바로 풀립니다</dd>
+      <dt>긴급 수리</dt><dd>로언 소령의 능력입니다. 인력 45, 연료 5. 원 안의 전차와 차량을 9초 동안 45%까지 고칩니다. 싸우거나 움직이는 중에도 고쳐집니다</dd>
+      <dt>이동 탄막</dt><dd>하트 준장의 능력입니다. 인력 140, 연료 40. 5초 뒤부터 포탄 열다섯 발이 다섯 줄로 앞으로 나아가며 떨어집니다. 아군은 다치지 않으니 바로 뒤를 따라가세요</dd>
+      <dt>사수 명령</dt><dd>포겔 장군의 능력입니다. 인력 70. 원 안의 보병이 14초 동안 피해를 38% 덜 받고 제압은 3분의 1만 받습니다. 대신 걸음이 느려집니다</dd>
+      <dt>급강하 폭격</dt><dd>브란트 소령의 능력입니다. 인력 75, 연료 20. 3초 조금 넘게 지나면 큰 폭탄 하나가 표시한 곳에 떨어집니다. 멈춰 있는 전차와 벙커에 좋습니다</dd>
+      <dt>긴급 충원</dt><dd>메이슨 대령의 능력입니다. 인력 90. 원 안의 보병 분대마다 병사를 두 명까지 보충하고, 남은 병사도 체력을 3분의 1쯤 되찾습니다. 건물 안의 분대에는 효과가 없습니다</dd>
+      <dt>집중 사격</dt><dd>애시비 소령의 능력입니다. 인력 75. 원 안의 적은 11초 동안 피해를 40% 더 받고 더 쉽게 제압됩니다. 전차에도 효과가 있습니다. 쏠 분대가 여럿 모였을 때 부르세요</dd>
       <dt>화염 장막</dt><dd>버크 중령의 능력입니다. 인력 110, 연료 30. 3초 뒤 긴 불길이 일어나 9초 동안 탑니다. 버티는 적을 쫓아내거나 길을 막습니다. 아군은 다치지 않습니다</dd>
       <dt>로켓 일제 사격</dt><dd>노이만 대령의 능력입니다. 인력 125, 연료 35. 4.5초 뒤 로켓 열두 발이 거의 한꺼번에 떨어집니다</dd>
-      <dt>심리전 방송</dt><dd>리히터 소령의 능력입니다. 인력 80. 6초 동안 원 안의 적 보병이 점점 겁을 먹고 묶입니다. 다치게 하지는 않으니 바로 공격하세요. 건물 안에서는 효과가 절반입니다</dd>
-      <dt>전차 돌격</dt><dd>슈나이더 대령의 능력입니다. 인력 50, 연료 5. 원 안의 전차와 차량이 15초 동안 30% 빨리 달리고 주무기를 50% 빨리 쏘며 35% 덜 다칩니다</dd>
+      <dt>심리전 방송</dt><dd>리히터 소령의 능력입니다. 인력 80. 6초 동안 원 안의 적 보병이 점점 겁을 먹고 제압됩니다. 피해를 주지는 않으니 바로 이어서 공격하세요. 건물 안에서는 효과가 절반입니다</dd>
+      <dt>전차 돌격</dt><dd>슈나이더 대령의 능력입니다. 인력 50, 연료 5. 원 안의 전차와 차량이 15초 동안 30% 빨리 달리고 주무기를 50% 빨리 쏘며 피해를 35% 덜 받습니다</dd>
       <dt>공중 폭격</dt><dd>인력 120, 연료 50. 6초 뒤 폭탄 다섯 발이 한 줄로 떨어집니다</dd>
       <dt>포병 사격</dt><dd>인력 130, 연료 35. 5초 뒤부터 약 8초 동안 원 안에 포탄 열 발이 흩어져 떨어집니다. 모여서 버티는 적을 흩어 놓습니다</dd>
-      <dt>연막탄</dt><dd>인력 50. 18초 동안 연기 벽을 칩니다. 양쪽 모두 연기 너머를 보거나 쏠 수 없지만, 박격포와 포격은 연기를 넘어갑니다. 기관총 앞을 지나거나 물러날 때 씁니다</dd>
-      <dt>정찰기</dt><dd>인력 40, 연료 15. 16초 동안 넓은 원 안을 비춥니다. 건물 뒤와 건물 안의 적도 보이고, 연기 속은 보이지 않습니다</dd>
-      <dt>공중 보급품</dt><dd>2분쯤마다 수송기가 두 본부의 가운데쯤에 상자를 떨어뜨립니다. 흰 표시가 뜨고 14초 뒤에 땅에 닿고, 먼저 닿은 보병이 챙깁니다. 인력 상자는 120, 연료 상자는 35를 주고, 구급 상자는 챙긴 분대의 빈자리를 채우고 가까운 분대까지 치료합니다. 75초 안에 아무도 챙기지 않으면 사라집니다. 적도 노리고, 전차와 차량은 챙기지 못합니다</dd>
-      <dt>진지 구축</dt><dd>소총이나 돌격 분대를 고르고 <span class="mouse">I 또는 K, L, P, ;를 누른 뒤 땅을 클릭합니다. 누른 채 끌면 방향이 바뀌고 오른쪽 클릭으로 취소합니다. </span><span class="finger">진지 단추에서 고른 뒤, 땅을 끌어 자리를 맞추고 여기에 짓기를 누릅니다. </span>모래주머니는 강한 엄폐물, 철조망은 보병을 느리게 하는 장애물입니다. 지뢰는 적에게 보이지 않다가 밟으면 터집니다. 공격받으면 일을 멈추고 싸웁니다. 전차는 모래주머니와 철조망을 뭉갭니다</dd>
-      <dt>벙커</dt><dd>인력 120, 연료 15. 두 개까지 둡니다. 다 지은 분대가 바로 안에 들어가고, 건물처럼 다른 보병을 넣을 수도 있습니다. 앞과 양옆으로만 쏘고 뒤에는 문만 있으니 뒤를 지키세요. 비어 있으면 적도 들어갑니다. 전차 포탄 네 발쯤이면 무너지고, 보병은 뒤로 돌아가 수류탄으로 몰아냅니다</dd>
-      <dt>실내 전장</dt><dd>정부청사 같은 실내에서는 보병끼리만 싸웁니다. 차량, 포, 폭격이 들어오지 못하고, 날씨도 없습니다. <b>닫힌 문</b>은 시야와 총알을 막고 사람이 다가가면 열립니다. 문 곁에서 폭발이 나면 문이 부서집니다. 깃발은 <b>같은 방 안</b>에 있어야 점령합니다. 긴급 충원, 집중 사격, 심리전 방송은 실내에서도 쓰고, 다른 지휘관은 돌격 명령이나 사수 명령을 대신 씁니다</dd>
-      <dt>폭약</dt><dd>인력 30, 연료 5. 실내에서만 씁니다. 소총이나 돌격 분대를 고르고 진지 단추<span class="mouse">나 \ 키</span>로 폭약을 고른 뒤 안쪽 벽을 누르세요. 붙이고 3초 뒤 벽에 구멍이 나고, 그 너머의 적은 다치고 묶입니다. 문을 겨누고 있는 기관총을 옆에서 칠 때 좋습니다. 바깥벽은 뚫리지 않습니다</dd>
-      <dt>적 진지</dt><dd>저격수는 숨은 지뢰를 찾아냅니다. 찾은 지뢰와 철조망은 소총이나 돌격 분대를 옆에 세워 두면 걷어내고, 박격포나 전차 포탄으로도 없앱니다</dd>
+      <dt>연막탄</dt><dd>인력 50. 18초 동안 연기로 시야를 가립니다. 양쪽 모두 연기 너머를 보거나 쏠 수 없지만, 박격포와 포격은 연기 너머로도 쏠 수 있습니다. 기관총 앞을 지나거나 물러날 때 쓰세요</dd>
+      <dt>정찰기</dt><dd>인력 40, 연료 15. 16초 동안 넓은 원 안을 보여 줍니다. 건물 뒤와 건물 안의 적도 보이지만, 연기 속은 보이지 않습니다</dd>
+      <dt>공중 보급품</dt><dd>약 2분마다 수송기가 두 본부의 가운데쯤에 상자를 떨어뜨립니다. 흰 표시가 뜨고 14초 뒤에 땅에 떨어지고, 먼저 도착한 보병이 챙깁니다. 인력 상자에는 인력 120, 연료 상자에는 연료 35가 들어 있습니다. 구급 상자를 챙기면 그 분대의 병사가 보충되고 가까운 분대까지 치료됩니다. 75초 안에 아무도 챙기지 않으면 사라집니다. 적도 상자를 노립니다. 전차와 차량으로는 챙길 수 없습니다</dd>
+      <dt>진지 구축</dt><dd>소총이나 돌격 분대를 고르고 <span class="mouse">I 또는 K, L, P, ;를 누른 뒤 땅을 클릭합니다. 누른 채 끌면 방향이 바뀌고 오른쪽 클릭으로 취소합니다. </span><span class="finger">진지 버튼에서 고른 뒤, 땅을 끌어 자리를 맞추고 여기에 짓기를 누릅니다. </span>모래주머니는 강한 엄폐물이고, 철조망은 보병을 느리게 하는 장애물입니다. 지뢰는 적에게 보이지 않고 밟으면 터집니다. 짓다가 공격받으면 일을 멈추고 싸웁니다. 전차는 모래주머니와 철조망을 뭉개고 지나갑니다</dd>
+      <dt>벙커</dt><dd>인력 120, 연료 15. 두 개까지 지을 수 있습니다. 다 지으면 그 분대가 바로 안에 들어가고, 건물처럼 다른 보병을 넣을 수도 있습니다. 앞과 양옆으로만 쏠 수 있고 뒤에는 문만 있으니 뒤를 지키세요. 비어 있으면 적도 들어갈 수 있습니다. 전차 포탄 네 발쯤이면 무너지고, 보병은 뒤로 돌아가 수류탄으로 몰아냅니다</dd>
+      <dt>실내 전장</dt><dd>정부청사 같은 실내에서는 보병끼리만 싸웁니다. 차량, 포, 폭격은 쓸 수 없고 날씨의 영향도 받지 않습니다. <b>닫힌 문</b>은 시야와 총알을 막고 사람이 다가가면 열립니다. 문 옆에서 폭발이 일어나면 문이 부서집니다. 깃발은 <b>같은 방 안</b>에 있어야 점령합니다. 긴급 충원, 집중 사격, 심리전 방송은 실내에서도 쓸 수 있고, 다른 지휘관은 돌격 명령이나 사수 명령을 대신 씁니다</dd>
+      <dt>폭약</dt><dd>인력 30, 연료 5. 실내에서만 씁니다. 소총이나 돌격 분대를 고르고 진지 버튼<span class="mouse">나 \ 키</span>로 폭약을 고른 뒤 안쪽 벽을 누르세요. 붙이고 3초 뒤 벽에 구멍이 나고, 그 너머의 적은 다치고 제압됩니다. 문을 겨누고 있는 기관총을 옆에서 칠 때 좋습니다. 바깥벽은 뚫리지 않습니다</dd>
+      <dt>적 진지</dt><dd>저격수는 숨은 지뢰를 찾아냅니다. 찾은 지뢰와 철조망은 소총 분대나 돌격 분대를 옆에 세워 두면 제거합니다. 박격포나 전차 포탄으로도 없앨 수 있습니다</dd>
     </dl>
     <dl data-tab="전장">
-      <dt>엄폐</dt><dd><span class="key" style="background:#60ce5c"></span>강함 <span class="key" style="background:#ffce3c"></span>약함 <span class="key" style="background:#faf6e2"></span>없음 <span class="key" style="background:#de4a3a"></span>노출. 바라보는 쪽만 막아줍니다. 포격과 폭발에 부서집니다. 돌담과 모래주머니는 먼저 약한 엄폐로 무너지고, 그 뒤에는 사라집니다. 전차는 나무, 울타리, 상자와 무너진 담을 밀고 지나갑니다</dd>
-      <dt>고저차</dt><dd>언덕이 있는 전장에서는 높은 쪽이 더 멀리 보고, 더 멀리 쏘고, 더 잘 맞힙니다. 수류탄도 멀리 가고 백병전도 유리합니다. 오르막에서는 느려지고, 언덕 너머는 보이지 않습니다. 싸우는 분대 옆의 <span class="key" style="background:#ffce3c"></span>위 화살표는 내려다보며, <span class="key" style="background:#de4a3a"></span>아래 화살표는 올려다보며 쏘고 있다는 표시입니다</dd>
-      <dt>건물 진입</dt><dd>소총, 기관총, 돌격 분대와 저격수, 로켓조를 <span class="mouse">고르고 건물을 오른쪽 클릭하면</span><span class="finger">건물에 끌어 놓으면</span> 들어가 창문에서 쏩니다. 강한 엄폐보다 안전하고 멀리 보지만 거점은 점령하지 못합니다. 한 채에 한 분대가 들어가고, 이동을 명령하면 나옵니다. 안의 적은 포로 건물을 치거나 보병을 붙여 수류탄으로 몰아냅니다</dd>
+      <dt>엄폐</dt><dd><span class="key" style="background:#60ce5c"></span>강함 <span class="key" style="background:#ffce3c"></span>약함 <span class="key" style="background:#faf6e2"></span>없음 <span class="key" style="background:#de4a3a"></span>노출. 바라보는 쪽에서 오는 공격만 막아 줍니다. 엄폐물은 포격과 폭발에 부서집니다. 돌담과 모래주머니는 먼저 약한 엄폐가 되고, 더 부서지면 사라집니다. 전차는 나무, 울타리, 상자와 무너진 담을 밀고 지나갑니다</dd>
+      <dt>고저차</dt><dd>언덕이 있는 전장에서는 높은 쪽이 더 멀리 보고 쏘며, 더 잘 맞힙니다. 수류탄도 멀리 가고 백병전도 유리합니다. 오르막에서는 느려지고, 언덕 너머는 보이지 않습니다. 싸우는 분대 옆의 <span class="key" style="background:#ffce3c"></span>위 화살표는 내려다보며, <span class="key" style="background:#de4a3a"></span>아래 화살표는 올려다보며 쏘고 있다는 표시입니다</dd>
+      <dt>건물 진입</dt><dd>소총, 기관총, 돌격 분대와 저격수, 로켓조를 <span class="mouse">고르고 건물을 오른쪽 클릭하면</span><span class="finger">건물에 끌어 놓으면</span> 들어가 창문에서 쏩니다. 강한 엄폐보다 안전하고 멀리 보지만 거점은 점령하지 못합니다. 한 채에 한 분대만 들어갈 수 있고, 이동 명령을 내리면 나옵니다. 건물 안의 적은 포로 건물을 쏘거나 보병을 붙여 수류탄으로 몰아내세요</dd>
       <dt>건물 파괴</dt><dd>전차, 대전차포, 박격포를 <span class="mouse">고르고 건물을 오른쪽 클릭하면</span><span class="finger">건물에 끌어 놓으면</span> 무너뜨립니다. 잔해는 강한 엄폐물이 됩니다</dd>
-      <dt>안개</dt><dd>어두운 땅은 아군이 보지 못하는 곳입니다. 그곳의 적은 보이지 않고 쏠 수도 없습니다. 건물은 시야를 가리고, 쏘는 적은 잠깐 드러납니다</dd>
-      <dt>밤과 날씨</dt><dd>모두 양쪽에 똑같이 적용되고, 정확한 수치는 날씨를 고를 때 나옵니다. 밤에는 시야가 짧아집니다. 비는 총소리를 가리고 차량을 늦춥니다. 눈은 보병을 늦추지만 밤을 조금 밝힙니다. 짙은 안개는 시야를 가장 많이 가리지만 총소리는 그대로 들립니다. 뇌우는 총소리를 가장 많이 가리고 번개가 칠 때 잠깐 멀리까지 보입니다. 눈보라는 보병과 차량을 모두 늦춥니다. 모래바람은 명중률을 떨어뜨립니다. 본부와 점령한 깃발 둘레는 언제나 그대로 보입니다</dd>
+      <dt>안개</dt><dd>어두운 땅은 아군이 보지 못하는 곳입니다. 그곳의 적은 보이지 않고 쏠 수도 없습니다. 건물은 시야를 가립니다. 적이 총을 쏘면 위치가 잠깐 드러납니다</dd>
+      <dt>밤과 날씨</dt><dd>밤과 날씨는 양쪽에 똑같이 적용되고, 정확한 수치는 날씨를 고를 때 나옵니다. 밤에는 시야가 짧아집니다. 비가 오면 총소리가 묻히고 차량이 느려집니다. 눈이 오면 보병이 느려지지만 밤이 조금 밝아집니다. 짙은 안개가 끼면 시야가 가장 많이 짧아지지만 총소리는 그대로 들립니다. 뇌우가 치면 총소리가 가장 많이 묻히고, 번개가 칠 때 잠깐 멀리까지 보입니다. 눈보라가 치면 보병과 차량이 모두 느려집니다. 모래바람이 불면 명중률이 떨어집니다. 본부와 점령한 깃발 주변은 언제나 그대로 보입니다</dd>
     </dl>
   </div>
   <div id="records" data-on="records"></div>
@@ -215,12 +215,12 @@
   <fieldset><legend>스토리 더빙</legend><input id="dub" type="range" min="0" max="100" aria-label="스토리 더빙 음량"></fieldset></div>
   <div id="demoset" data-on="settings"><h2>메인 화면</h2><button id="demoswitch" type="button"></button></div>
   <div id="cloud" class="none" data-on="settings"><h2>어디서나 이어하기</h2>
-    <div id="cloudopen"><p>Face ID나 지문으로 만드는 패스키 하나로, 어느 기기에서나 하던 진행을 이어 합니다. 스토리, 스테이지, 전적, 만든 전장이 저장됩니다. 이름이나 이메일은 받지 않습니다.</p>
+    <div id="cloudopen"><p>Face ID나 지문으로 패스키를 하나 만들면 어느 기기에서나 하던 진행을 이어서 할 수 있습니다. 스토리, 스테이지, 전적, 만든 전장이 저장됩니다. 이름이나 이메일은 받지 않습니다.</p>
       <div class="pair"><button id="cloudin" type="button">이어하기</button><button id="cloudnew" type="button">처음이면 패스키 만들기</button></div></div>
     <div id="cloudsigned" hidden><p id="cloudwho"></p><div class="pair"><button id="cloudout" type="button">로그아웃</button><button id="cloudforget" type="button">서버에서 지우기</button></div></div><p id="cloudtold" role="status" hidden></p></div>
   <div id="app" data-on="settings"><div class="screen"><h2>전체 화면</h2><button id="full" type="button" hidden></button><p id="appnote" role="status" hidden></p><p id="apphow" hidden></p></div>
-    <h2>기록 옮기기</h2><p>깬 스테이지, 스토리 진행, 설정을 글자로 복사해 다른 기기나 홈 화면 앱으로 옮깁니다. 하던 전투 한 판은 옮겨지지 않습니다.</p>
-    <textarea id="carrycode" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="기록 글자" placeholder="복사한 기록을 여기에 붙여 넣으세요"></textarea>
+    <h2>기록 옮기기</h2><p>깬 스테이지, 스토리 진행, 설정을 코드로 복사해 다른 기기나 홈 화면 앱으로 옮깁니다. 하던 전투는 옮겨지지 않습니다.</p>
+    <textarea id="carrycode" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="기록 코드" placeholder="복사한 기록을 여기에 붙여 넣으세요"></textarea>
     <div class="pair"><button id="carryout" type="button">기록 복사</button><button id="carryin" type="button">불러오기</button></div><p id="carrytold" role="status" hidden></p></div>
 </section></div>
 <script src="src/core/exact.js"></script>

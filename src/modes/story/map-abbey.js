@@ -66,7 +66,7 @@
     for (const [x, y, r] of twice([[-15.6, -12, .8], [-21.4, -20.4, .8], [-9.6, 14.6, .7], [-12, 20.6, .8]])) rock(x, y, r, Math.abs(x) + (x < 0 ? 3 : 0), false);
     plant(twice([[-31, 14], [-29.6, 8], [-31.6, -4], [-30, -11], [-27, -16], [-26.6, -23], [-20.6, -26], [-14, -29], [-8, -28], [-15.6, 29.8], [-9.4, 30.6], [1.6, 30.4], [8, 29.4], [-22, -11.4], [-11.4, -23]]));
   }
-  const abbey = { mode: 'abbey', name: '수도원 언덕', about: '계단처럼 깎은 포도밭 위에 수도원이 선 언덕', hint: '높은 곳에 선 쪽이 더 멀리 보고, 더 멀리 쏘고, 더 잘 맞힙니다',
+  const abbey = { mode: 'abbey', name: '수도원 언덕', about: '계단처럼 깎은 포도밭 위에 수도원이 선 언덕', hint: '높은 곳에 선 쪽이 더 멀리 보고 쏘며, 더 잘 맞힙니다',
     wet: () => false, bridge: () => false, streaks: () => ({ list: [] }), flow: () => [0, 0], trees: [0, 1, 2], out: [3, 3], ground, place, high: true, lift, most: TOP + .05, sunk: () => -up, craters: pits, turf: .1, grass: GREEN, song: 23,
     bases: [[-24, 24], [24, -24]], front: [-Math.PI / 4, Math.PI * .75], points: points(flags) };
   HOUSES.abbey = abbey;

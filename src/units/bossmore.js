@@ -28,8 +28,8 @@ const marked = s => (s.marked || 0) > battle.time, surging = s => (s.surged || 0
 const canMuster = s => canLoot(s) && s.men.length < s.size;
 const wantsMen = s => canMuster(s) || canLoot(s) && s.men.some(m => m.hp < m.max * .6);
 const foesIn = (t, kind, x, y) => squads.filter(s => s.team !== t && s.men.length && !s.riding && Math.hypot(s.x - x, s.y - y) < SUPPORT[kind].radius);
-const eyesOn = (t, x, y) => seen[t][cellAt(x, y)] ? '' : '아군이 보는 곳만 고를 수 있습니다';
-const tooClose = (t, x, y, off) => { const [bx, by] = BASES[1 - t]; return Math.hypot(x - bx, y - by) < off ? '적 본부 가까이는 포격할 수 없습니다' : eyesOn(t, x, y); };
+const eyesOn = (t, x, y) => seen[t][cellAt(x, y)] ? '' : '아군 시야 안에서만 고를 수 있습니다';
+const tooClose = (t, x, y, off) => { const [bx, by] = BASES[1 - t]; return Math.hypot(x - bx, y - by) < off ? '적 본부 근처에는 포격할 수 없습니다' : eyesOn(t, x, y); };
 const heardBy = (a, sound) => { if (a.team === me || shownAt(a.x, a.y)) hear(sound, a.x, a.y); };
 const alongFire = (a, s) => { const dx = s.x - a.x, dy = s.y - a.y; return [dx * Math.cos(a.yaw) + dy * Math.sin(a.yaw), dy * Math.cos(a.yaw) - dx * Math.sin(a.yaw)]; }; // along the curtain and across it
 const flash = (a, color, left, top) => { if (a.left <= 0 && (a.team === me || shownAt(a.x, a.y))) ringOf(a.x, a.y, SUPPORT[a.kind].radius * (STILL ? 1 : Math.min(1, -a.left * 2 + .2)), color, left, top, 2); return true; }; // an order that has been given
@@ -67,7 +67,7 @@ Object.assign(MORE, {
     quiet: true, every: 1.3, zone: ringZone('focus'), paint: flash,
     where: (t, x, y) => eyesOn(t, x, y) || (foesIn(t, 'focus', x, y).some(s => spotted(s, t)) ? '' : '원 안에 보이는 적이 없습니다'),
     step(a) {
-      if (!a.done && a.left <= 0) { a.done = 1; for (const s of foesIn(a.team, 'focus', a.x, a.y)) s.marked = battle.time + SUPPORT.focus.lasts; heardBy(a, 'focus'); if (a.team !== me && foesIn(a.team, 'focus', a.x, a.y).length) tell('적이 집중 사격을 시작합니다. 표시된 분대를 물리세요'); }
+      if (!a.done && a.left <= 0) { a.done = 1; for (const s of foesIn(a.team, 'focus', a.x, a.y)) s.marked = battle.time + SUPPORT.focus.lasts; heardBy(a, 'focus'); if (a.team !== me && foesIn(a.team, 'focus', a.x, a.y).length) tell('적이 집중 사격을 시작합니다. 표시된 분대를 뒤로 빼세요'); }
       a.over = a.left < -1;
     },
     robot(t, own, foes) { // where two or more of its squads already have somebody in their sights
@@ -207,8 +207,8 @@ Object.assign(MORE, {
   },
 });
 Object.assign(CALLS, {
-  muster: { name: '긴급 충원', key: 'Digit0', letter: '0', price: SUPPORT.muster, hint: '병사를 채울 분대', done: () => `분대마다 병사가 ${SUPPORT.muster.most}명까지 달려옵니다` },
-  focus: { name: '집중 사격', key: 'Digit0', letter: '0', price: SUPPORT.focus, hint: '노릴 적', done: () => `${SUPPORT.focus.lasts}초 동안 표시된 적이 더 크게 다칩니다` },
+  muster: { name: '긴급 충원', key: 'Digit0', letter: '0', price: SUPPORT.muster, hint: '병사를 보충할 분대', done: () => `분대마다 병사를 ${SUPPORT.muster.most}명까지 보충합니다` },
+  focus: { name: '집중 사격', key: 'Digit0', letter: '0', price: SUPPORT.focus, hint: '노릴 적', done: () => `${SUPPORT.focus.lasts}초 동안 표시된 적이 피해를 더 받습니다` },
   burn: { name: '화염 장막', key: 'Digit0', letter: '0', price: SUPPORT.burn, turns: true, across: true, hint: '불길로 막을 곳', done: () => `${Math.round(SUPPORT.burn.fuse)}초 뒤 불길이 일어납니다` },
   volley: { name: '로켓 일제 사격', key: 'Digit0', letter: '0', price: SUPPORT.volley, hint: '로켓을 쏟아부을 곳', done: () => `로켓 ${SUPPORT.volley.shells}발이 ${SUPPORT.volley.fuse}초 뒤 한꺼번에 떨어집니다` },
   dread: { name: '심리전 방송', key: 'Digit0', letter: '0', price: SUPPORT.dread, hint: '겁줄 적', done: () => `${SUPPORT.dread.lasts}초 동안 원 안의 적 보병이 점점 얼어붙습니다` },

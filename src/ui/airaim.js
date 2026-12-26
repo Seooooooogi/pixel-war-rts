@@ -10,7 +10,7 @@ function aimStrike(on) { // on: a name in CALLS, or false
   if (on && battle.watch) return; // nothing to call when only looking on
   if (on) { const why = whyNoCall(me, on); if (why) { hear('no'); say(why); return; } }
   if (!on && !aiming) return;
-  if (on) { stopPlacing(); openDig(false); drop(); openMake(false); say(document.body.classList.contains('touch') ? `${CALLS[on].hint}에 손가락을 대고, 맞춘 뒤 떼세요` : `${josa(CALLS[on].hint, '을', '를')} 클릭하세요${CALLS[on].turns ? '. 누른 채 끌면 방향이 바뀝니다' : ''}`); hear('tick'); }
+  if (on) { stopPlacing(); openDig(false); drop(); openMake(false); say(document.body.classList.contains('touch') ? `${CALLS[on].hint}에 손가락을 대고 자리를 맞춘 뒤 떼세요` : `${josa(CALLS[on].hint, '을', '를')} 클릭하세요${CALLS[on].turns ? '. 누른 채 끌면 방향이 바뀝니다' : ''}`); hear('tick'); }
   aiming = on ? { kind: on, at: null, id: null, touch: false, spot: null } : null;
   document.body.classList.toggle('aiming', !!on);
   refreshStrike();

@@ -20,9 +20,9 @@ let screenCovered = false; // the panel hides the whole battlefield, so frame() 
   }
 
   /* ---------- the home screen ---------- */
-  const how = asApp ? '' : framed ? (touch ? '이 링크에서는 홈 화면에 앱으로 둘 수 없습니다. 게임 주소를 브라우저에서 직접 열면 됩니다.' : '')
-    : apple ? '사파리의 공유 단추를 누르고(안 보이면 … 안에 있습니다) <b>홈 화면에 추가</b>를 고르세요. 그 아이콘으로 열면 주소창 없이 전체 화면으로 나옵니다. 저장은 사파리와 따로 되니, 하던 기록은 아래에서 옮기세요.'
-    : touch ? '브라우저 메뉴에서 <b>홈 화면에 추가</b>나 <b>앱 설치</b>를 고르세요. 그 아이콘으로 열면 주소창 없이 나옵니다.' : '';
+  const how = asApp ? '' : framed ? (touch ? '이 링크에서는 홈 화면에 앱으로 추가할 수 없습니다. 게임 주소를 브라우저에서 직접 열어 주세요.' : '')
+    : apple ? '사파리의 공유 버튼을 누르고(안 보이면 … 안에 있습니다) <b>홈 화면에 추가</b>를 고르세요. 그 아이콘으로 열면 주소창 없이 전체 화면으로 열립니다. 기록은 사파리와 따로 저장되니, 하던 기록은 아래에서 옮기세요.'
+    : touch ? '브라우저 메뉴에서 <b>홈 화면에 추가</b>나 <b>앱 설치</b>를 고르세요. 그 아이콘으로 열면 주소창 없이 열립니다.' : '';
   $('apphow').innerHTML = how; $('apphow').hidden = !how;
   box.querySelector('.screen').hidden = !how && full.hidden;
 
@@ -46,13 +46,13 @@ let screenCovered = false; // the panel hides the whole battlefield, so frame() 
     try { code.value = pack(); } catch { tell('이 브라우저에는 저장된 기록이 없습니다.'); return; }
     code.focus({ preventScroll: true }); code.select();
     try { await navigator.clipboard.writeText(code.value); tell('복사했습니다. 옮길 곳에서 게임을 열고 설정의 이 칸에 붙여 넣은 뒤 불러오기를 누르세요.'); }
-    catch { tell('위 글자를 모두 복사해서, 옮길 곳의 이 칸에 붙여 넣고 불러오기를 누르세요.'); }
+    catch { tell('위 코드를 모두 복사해서 옮길 곳의 이 칸에 붙여 넣고 불러오기를 누르세요.'); }
   });
   let sure = '';
   $('carryin').addEventListener('click', () => {
     const all = unpack(code.value);
-    if (!all) { sure = ''; tell(code.value.trim() ? '기록 글자가 아니거나 일부가 빠졌습니다. 처음부터 끝까지 다시 복사해 주세요.' : '복사한 글자를 먼저 위 칸에 붙여 넣으세요.'); return; }
-    if (sure !== code.value) { sure = code.value; tell('여기 있던 기록과 설정은 지워지고 붙여 넣은 것으로 바뀝니다. 괜찮으면 불러오기를 한 번 더 누르세요.'); return; }
+    if (!all) { sure = ''; tell(code.value.trim() ? '기록 코드가 아니거나 일부가 빠졌습니다. 처음부터 끝까지 다시 복사해 주세요.' : '복사한 코드를 먼저 위 칸에 붙여 넣으세요.'); return; }
+    if (sure !== code.value) { sure = code.value; tell('여기 있던 기록과 설정은 지워지고 붙여 넣은 기록으로 바뀝니다. 계속하려면 불러오기를 한 번 더 누르세요.'); return; }
     try { for (const k in all) localStorage.setItem(k, all[k]); } catch { tell('이 브라우저에는 저장할 수 없습니다.'); return; }
     location.reload();
   });

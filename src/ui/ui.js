@@ -82,7 +82,7 @@ function refreshHud() {
 /* ---------- pages ---------- */
 let stepMenu;
 const pages = (() => {
-  const panel = $('panel'), page = panel.querySelector('section'), modes = [...$('mode').querySelectorAll('label')], NAMES = { help: '조작법', settings: '설정', records: '전적과 업적', lessons: '안내 판', forge: '내 지도' };
+  const panel = $('panel'), page = panel.querySelector('section'), modes = [...$('mode').querySelectorAll('label')], NAMES = { help: '조작법', settings: '설정', records: '전적과 업적', lessons: '튜토리얼', forge: '내 지도' };
   const modeNow = () => $('mode').querySelector(':checked');
   let now = 'home', from = 'home';
 

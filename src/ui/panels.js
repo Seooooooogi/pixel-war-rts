@@ -22,7 +22,7 @@ function refreshScore() {
   if (battle.watch) showWatch(d, rate, left); else if (news) [$('now').textContent, $('now').className] = news;
   $('us').className = d < 0 ? 'drop' : ''; $('them').className = d > 0 ? 'drop' : '';
   if (!running || battle.over || battle.watch) return;
-  if (Math.sign(d) !== lead) { lead = Math.sign(d); if (d < 0) { hear('alarm'); say(chart.beach && !me && battle.time < 5 ? '상륙정을 골라 해변을 누르세요. ★을 빼앗을 때까지 아군 점수가 줄어듭니다' : '적이 ★을 더 많이 쥐었습니다. 아군 점수가 줄어듭니다'); } else if (d > 0) say('★을 더 많이 쥐었습니다. 적 점수가 줄어듭니다'); }
+  if (Math.sign(d) !== lead) { lead = Math.sign(d); if (d < 0) { hear('alarm'); say(chart.beach && !me && battle.time < 5 ? '상륙정을 골라 해변을 누르세요. ★을 빼앗을 때까지 아군 점수가 줄어듭니다' : '적이 ★을 더 많이 차지했습니다. 아군 점수가 줄어듭니다'); } else if (d > 0) say('★을 더 많이 차지했습니다. 적 점수가 줄어듭니다'); }
   const low = score[me] < 50 ? 2 : score[me] < 100 ? 1 : 0;
   if (low > warned) { warned = low; hear('alarm'); say(`아군 점수가 ${low === 2 ? 50 : 100}점 아래입니다. 0점이 되면 집니다`); }
 }
@@ -64,14 +64,14 @@ function describe(s) {
   if (m === 1) return ['제압당함', 'warn'];
   if (s.gearing) return s.hitAgo > GEAR.calm ? [`장비 받는 중 ${Math.ceil(s.gearing.left)}초`, 'good'] : ['총격에 보급 멈춤', 'warn'];
   if (s.inside && s.men.length && POINTS.some(p => (p.owner !== me || p.hold < 1) && standsAt(s, p))) return ['건물에서 점령 중', 'good'];
-  if (s.inside) return s.setup > 0 && crewed(s.type) ? ['설치 중', ''] : s.inside.hp < s.inside.full * .35 ? [isBunker(s.inside) ? '벙커가 무너지려 함' : '건물이 무너지려 함', 'bad'] : [isBunker(s.inside) ? '벙커 안' : '건물 안', 'good'];
+  if (s.inside) return s.setup > 0 && crewed(s.type) ? ['설치 중', ''] : s.inside.hp < s.inside.full * .35 ? [isBunker(s.inside) ? '벙커 붕괴 직전' : '건물 붕괴 직전', 'bad'] : [isBunker(s.inside) ? '벙커 안' : '건물 안', 'good'];
   if (s.state === 'move') return ['이동 중', ''];
   if (s.saves) return ['부상병 구하는 중', 'good'];
   if (s.tends) return ['치료 중', 'good'];
-  if (atBase(s) && s.men.length < s.size && !invaded(me)) return stock[me].manpower >= termsOf(me, s.type).refill ? ['병사 채우는 중', ''] : ['인력 부족', 'warn'];
+  if (atBase(s) && s.men.length < s.size && !invaded(me)) return stock[me].manpower >= termsOf(me, s.type).refill ? ['병사 보충 중', ''] : ['인력 부족', 'warn'];
   if (crewed(s.type) && s.setup > 0) return ['설치 중', ''];
   const at = POINTS.find(p => (p.owner !== me || p.hold < 1) && standsAt(s, p));
-  if (at) return at.fight ? [at.kind === 'base' ? '본부 다투는 중' : '거점 다투는 중', 'warn'] : [at === homeOf(1 - me) ? '적 본부 점령 중' : at === homeOf(me) ? '본부 되찾는 중' : '점령 중', at === homeOf(1 - me) ? 'good' : ''];
+  if (at) return at.fight ? [at.kind === 'base' ? '본부 쟁탈 중' : '거점 쟁탈 중', 'warn'] : [at === homeOf(1 - me) ? '적 본부 점령 중' : at === homeOf(me) ? '본부 되찾는 중' : '점령 중', at === homeOf(1 - me) ? 'good' : ''];
   if (lurking(s) || inWait(s)) return ['매복 중', 'good'];
   const c = Math.round(s.men.reduce((a, x) => a + coverFacing(x.x, x.y, s.face), 0) / s.men.length);
   return [['노출됨', '엄폐 없음', '약한 엄폐', '강한 엄폐'][c], ['bad', '', 'warn', 'good'][c]];
@@ -135,7 +135,7 @@ function refreshPanels() {
     const t = Math.round(battle.time), won = didWin();
     hear(won ? 'won' : 'lost'); $('goal').hidden = won; $('more').open = false;
     $('title').textContent = won ? '승리' : '패배';
-    $('story').textContent = `${battle.mission ? missionStory(battle.over) : battle.how === 'quit' ? (won ? '상대가 대전을 포기했습니다.' : '대전을 포기했습니다.') : battle.how === 'base' ? (won ? '적 본부를 점령했습니다.' : '적이 아군 본부를 점령했습니다.') : won ? '★을 더 오래 지켜 적 점수를 0으로 만들었습니다.' : '적이 ★을 더 오래 쥐고 있어 아군 점수가 0이 됐습니다.'} ${Math.floor(t / 60)}분 ${t % 60}초, ${atSea() ? `아군 배 ${sea().sunk[1 - me]}척과 적 배 ${sea().sunk[me]}척이 가라앉았습니다.` : `아군 ${lost[me]}명과 적군 ${lost[1 - me]}명이 쓰러졌습니다.${styleStory()}`}`;
+    $('story').textContent = `${battle.mission ? missionStory(battle.over) : battle.how === 'quit' ? (won ? '상대가 대전을 포기했습니다.' : '대전을 포기했습니다.') : battle.how === 'base' ? (won ? '적 본부를 점령했습니다.' : '적이 아군 본부를 점령했습니다.') : won ? '★을 더 오래 지켜 적 점수를 0으로 만들었습니다.' : '적이 ★을 더 오래 지켜 아군 점수가 0이 됐습니다.'} ${Math.floor(t / 60)}분 ${t % 60}초, ${atSea() ? `아군 배 ${sea().sunk[1 - me]}척과 적 배 ${sea().sunk[me]}척이 가라앉았습니다.` : `아군 ${lost[me]}명과 적군 ${lost[1 - me]}명이 쓰러졌습니다.${styleStory()}`}`;
     $('levels').hidden = false;
     $('go').textContent = '다시 하기'; $('panel').hidden = false; $('go').focus({ preventScroll: true });
     campaign.over(won);

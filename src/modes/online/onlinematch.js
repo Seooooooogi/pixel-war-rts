@@ -31,7 +31,7 @@
         air(); support(); airdrop(); fort(); flames(); // made when first asked for, and the two screens ask at different times
       });
       meeting.net.up = match.n; meeting.greet(); meeting.show();
-      say(DUEL_KINDS[match.kind].coop ? '함께 지키세요. 노랑이 내 분대, 초록이 친구 분대입니다' : paired() ? pairWords() : landHello() || `친구와 ${DUEL_KINDS[match.kind].word}. 우리는 ${me ? '파랑' : '노랑'} 깃발${meeting.camps ? ', ' + factionOf(me).name : ''}입니다`);
+      say(DUEL_KINDS[match.kind].coop ? '함께 지키세요. 노란색이 내 분대, 초록색이 친구 분대입니다' : paired() ? pairWords() : landHello() || `친구와 ${DUEL_KINDS[match.kind].word}. 우리는 ${me ? '파랑' : '노랑'} 깃발${meeting.camps ? ', ' + factionOf(me).name : ''}입니다`);
     });
   }
   function stage(match, fill) { // everything around the battlefield; fill() makes the battle itself
@@ -118,7 +118,7 @@
         try { stage(m.m, () => putState(state)); } catch (e) { console.warn('battlefield not taken over', e); meeting.moving = null; meeting.net.need = 0; ask(m.m.n); return; }
         if (paired()) m.m.ids.forEach((id, c) => { if (id && !battle.pair.chairs[c]) meeting.net.out.add(id); });
         meeting.moving = null; meeting.net.need = 0; meeting.net.up = meeting.net.n; meeting.net.back = false; begin(box.epoch, !!stopped, box.from); meeting.show();
-        say('전투를 다시 맞췄습니다');
+        say('전투 상태를 다시 맞췄습니다');
       });
     } catch (e) { console.warn('battlefield not read', e); meeting.moving = null; }
   }
@@ -151,8 +151,8 @@
     if (!battle.online || battle.over) { box.hidden = true; return; }
     const lost = meeting.crew().map(id => [id, at - (meeting.net.peers.get(id)?.at ?? -1e9)]).filter(q => q[1] > 2500), many = paired(), list = ids => ids.map(meeting.nameFor).join(', ');
     const silent = lost.length ? Math.min(99, Math.round(Math.max(...lost.map(q => q[1])) / 1000)) : 0;
-    const text = meeting.moving ? '전투를 다시 맞추는 중입니다' : silent ? many ? `${list(lost.map(q => q[0]))}: 연결이 끊겼습니다 ${silent}초. 메뉴에서 기다리지 않고 계속할 수 있습니다` : coop() ? `친구와 연결이 끊겼습니다 ${silent}초. 메뉴에서 혼자 이어 갈 수 있습니다` : `상대와 연결이 끊겼습니다. 돌아오기를 기다리는 중 ${silent}초`
-      : !duel ? many ? '다른 사람이 전장을 그리는 중입니다' : `${them}가 전장을 그리는 중입니다` : duel.waits > .7 ? many ? `기다리는 중입니다: ${list(lateOnes().map(c => meeting.net.match.ids[c]))}` : `${them}를 기다리는 중입니다` : '';
+    const text = meeting.moving ? '전투 상태를 다시 맞추는 중입니다' : silent ? many ? `${list(lost.map(q => q[0]))}: 연결이 끊겼습니다 ${silent}초. 메뉴에서 기다리지 않고 계속할 수 있습니다` : coop() ? `친구와 연결이 끊겼습니다 ${silent}초. 메뉴에서 혼자 이어 갈 수 있습니다` : `상대와 연결이 끊겼습니다. 돌아오기를 기다리는 중 ${silent}초`
+      : !duel ? many ? '다른 사람이 전장을 불러오는 중입니다' : `${them}가 전장을 불러오는 중입니다` : duel.waits > .7 ? many ? `기다리는 중입니다: ${list(lateOnes().map(c => meeting.net.match.ids[c]))}` : `${them}를 기다리는 중입니다` : '';
     box.hidden = !text; if (box.textContent !== text) box.textContent = text;
   }
 }

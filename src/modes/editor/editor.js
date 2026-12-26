@@ -64,7 +64,7 @@ const editing = {}; // what these parts share: editor.js, editordraw.js, editorh
     <div id="shelflist"></div><p id="shelfnote" role="status" hidden></p>
     <div id="shelfnew"><h3>새 지도</h3><fieldset><legend>분위기</legend>${radios('forgelook', LOOK_NAMES)}</fieldset><fieldset><legend>밑그림</legend>${radios('forgestart', START_NAMES)}</fieldset>
       <button type="button" id="shelfmake" data-icon="brush">그리기 시작</button></div>
-    <div id="shelfcode"><h3>지도 코드로 가져오기</h3><p>다른 기기나 친구에게서 받은 지도 코드를 붙여넣습니다. 지도는 이 브라우저에만 저장되니, 코드로 옮기거나 보관하세요.</p>
+    <div id="shelfcode"><h3>지도 코드로 가져오기</h3><p>다른 기기나 친구에게서 받은 지도 코드를 붙여 넣습니다. 지도는 이 브라우저에만 저장되니, 코드로 옮기거나 보관하세요.</p>
       <textarea id="codein" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="지도 코드" placeholder="PXMAP1."></textarea><button type="button" id="codeget">가져오기</button></div></div>`);
   const note = text => { $('shelfnote').hidden = !text; $('shelfnote').textContent = text; }; editing.note = note;
   function shelf() {
@@ -78,7 +78,7 @@ const editing = {}; // what these parts share: editor.js, editordraw.js, editorh
       card.querySelector('[data-act=fight]').disabled = bad.has(p.id); card.querySelector('[data-act=copy]').disabled = plans.length >= MOST;
       box.append(card); mapPreview(MAPS[BUILT + k], card.querySelector('canvas'));
     });
-    if (plans.length >= MOST) note(`지도는 ${MOST}개까지 둡니다. 새로 만들려면 하나를 지우세요.`);
+    if (plans.length >= MOST) note(`지도는 ${MOST}개까지 저장할 수 있습니다. 새로 만들려면 하나를 지우세요.`);
   }
   $('shelflist').addEventListener('click', e => {
     const b = e.target.closest('button'), card = b?.closest('.mine'), p = card && plans.find(q => q.id === card.dataset.id);
@@ -95,7 +95,7 @@ const editing = {}; // what these parts share: editor.js, editordraw.js, editorh
       copyIt.addEventListener('click', async () => {
         area.focus(); area.select(); let done = false;
         try { await navigator.clipboard.writeText(area.value); done = true; } catch { try { done = document.execCommand('copy'); } catch { /* selected at least */ } }
-        copyIt.textContent = done ? '복사했습니다' : '선택된 글을 직접 복사하세요';
+        copyIt.textContent = done ? '복사했습니다' : '선택된 코드를 직접 복사하세요';
       });
       box.append(area, copyIt); card.append(box); area.focus({ preventScroll: true }); area.select();
     } else if (act === 'drop') {
@@ -112,7 +112,7 @@ const editing = {}; // what these parts share: editor.js, editordraw.js, editorh
   });
   $('codeget').addEventListener('click', () => {
     let p;
-    try { p = forge.fromCode($('codein').value); } catch { note('지도 코드를 읽지 못했습니다. PXMAP1.으로 시작하는 글을 빠짐없이 붙여넣었는지 확인하세요.'); return; }
+    try { p = forge.fromCode($('codein').value); } catch { note('지도 코드를 읽지 못했습니다. PXMAP1.으로 시작하는 코드를 빠짐없이 붙여 넣었는지 확인하세요.'); return; }
     $('codein').value = ''; note(''); whenDrawn(() => { plans.push(p); editing.open(p); });
   });
 }
