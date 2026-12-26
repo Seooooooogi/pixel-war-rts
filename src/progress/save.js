@@ -1,6 +1,6 @@
 // Going on with an unfinished match. It is kept in this browser every few seconds and when the page is left, and offered on the start screen.
 // One match is kept. It is forgotten once it has been won or lost, and replaced when another match has been saved.
-// A save that does not fit (an updated game, a changed map, damage) is thrown away with a word to the player; the game itself goes on.
+// A save that does not fit (an updated game, a map that is gone) is thrown away with a word to the player. One that only fails to open is kept, for the fault may lie with the page and not with the save; the next match replaces it.
 'use strict';
 const matchSave = (() => {
   const KEY = 'pixelwar-match', EVERY = 10, GUARD = 5; // seconds of fighting between two saves; and how long a match just taken up is watched for errors
@@ -36,10 +36,10 @@ const matchSave = (() => {
 
   function resume() {
     if (!kept) return;
-    if (kept.state.drawn) try { kept.state.map = myMaps.forSave(kept.state.drawn); } catch (e) { return fail(e); } // a map of the player's own, as it was then
+    if (kept.state.drawn) try { kept.state.map = myMaps.forSave(kept.state.drawn); } catch (e) { return fail(e, true); } // a map of the player's own, as it was then
     if ($('go').disabled) { addEventListener('mapchosen', () => setTimeout(resume), { once: true }); return; } // a battlefield is still being drawn
     const own = [...GRAVE_MAPS.map(g => g.key), ...Object.keys(HOUSES), ...Object.keys(SEAS)].includes(kept.state.map), map = !own && document.querySelector(`#maps input[value="${+kept.state.map}"]`); // own: a map that has no card
-    if (!own && (!map || !MAPS[kept.state.map])) return fail(Error('no such map'));
+    if (!own && (!map || !MAPS[kept.state.map])) return fail(Error('no such map'), true);
     if (mapOf(kept.state.map) !== chart) { // as if its card had been pressed; then once more from the top
       addEventListener('mapchosen', () => setTimeout(resume), { once: true });
       if (own) { chooseMap(mapOf(kept.state.map)); return; }
@@ -64,9 +64,11 @@ const matchSave = (() => {
     at = battle.time; guard = GUARD; note.hidden = true;
     say(document.body.classList.contains('touch') ? '하던 판입니다. 진행을 누르면 이어집니다' : '하던 판입니다. Space를 누르면 이어집니다');
   }
-  function fail(e) {
+  function fail(e, lost = false) { // lost: no use trying again
     console.warn('match not restored', e);
-    guard = 0; toStart(); forget(); offer('저장된 판을 불러오지 못했습니다. 새 판을 시작하세요.');
+    guard = 0; at = 0; toStart();
+    if (lost) { forget(); offer('저장된 판을 불러오지 못했습니다. 새 판을 시작하세요.'); }
+    else { read(); offer('하던 판을 열지 못했습니다. 저장은 그대로 있으니 페이지를 새로 고친 뒤 다시 이어 보세요.'); }
   }
   function toStart() { // the start screen as it is after opening the page
     running = false; if (halted) setHalted(false);

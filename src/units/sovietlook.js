@@ -7,8 +7,11 @@ const FIRST_SOVIET = TEAMS.length; // every look from here to FIRST_JAPAN is the
   savePart('deadAt', () => deadAt, () => {});
   putState = state => {
     plain(state);
-    const by = deadAt && deadAt - (state.parts.deadAt || FIRST_SOVIET); // without the number: saved before there were Soviets
-    if (by) { for (const m of men) if (m.look >= deadAt - by) m.look += by; for (const f of fallen) if (f.team >= deadAt - by) f.team += by; }
+    const was = state.parts.deadAt ?? FIRST_SOVIET, by = deadAt && was && deadAt - was; // without the number: saved before there were Soviets. 0: no dead had been drawn on that page, so there are none in the save
+    if (by) { for (const m of men) if (m.look >= was) m.look += by; for (const f of fallen) if (f.team >= was) f.team += by; }
+    if (was > FIRST_SOVIET && !undead()) { // up to step53 the Soviets and the Japanese of a save with 0 were taken for the dead, and kept so: turn them back
+      const back = was - FIRST_SOVIET, top = deadAt || was; for (const m of men) if (m.look >= top) m.look -= back; for (const f of fallen) if (f.team >= top) f.team -= back;
+    }
     if (battle.side?.includes(SOVIET)) readySoviets();
   };
 }
