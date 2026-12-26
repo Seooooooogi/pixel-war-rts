@@ -181,7 +181,7 @@ function mapCells() { // what can be walked on, what gives cover, and what stops
     for (let k = 0; k < c.length; k += 3) { nav[c[k]] = Math.max(nav[c[k]], c[k + 1]); cover[c[k]] = Math.max(cover[c[k]], c[k + 2]); if (coverStops(t)) hard[c[k]] = 1; }
   }
   if (chart.ford) for (let c = 0; c < dug.length; c++) if (dug[c] === 3) hard[c] = 1; // see terrain.js
-  iceCut();
+  iceCut(); cellRules(); // terrain-story.js
 }
 function setStage(t, stage) {
   if (t.stage === stage) return;

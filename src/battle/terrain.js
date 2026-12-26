@@ -26,6 +26,7 @@ Object.assign(MAPS[5], { port: true, income: .8, about: '가운데 부두에 계
 function resetTerrain() { // from newBattle(), once the ground has healed
   if (iceLaid) { mapCells(); prepareNav(); }
   layDoors(); // indoor.js
+  resetRules(); // terrain-story.js
 }
 function stepTerrain(dt) { // called once a step
   if (!battle.told && battle.time > 2) { battle.told = true; if (chart.hint && !battle.lesson && !battle.mission) tell(chart.hint); }
@@ -101,7 +102,7 @@ function robotLurk(s, foes) { // at a flag it has won, one squad at a time lies 
   sendTo(s, c.x - Math.cos(face) * 1.4, c.y - Math.sin(face) * 1.4, face);
   return true;
 }
-const lurksFrom = (s, team) => reedsHide(s, team) || lurking(s) && !men.some(m => m.team === team && Math.hypot(m.x - s.x, m.y - s.y) < TERRAIN.ambush.found); // read by lookAround()
+const lurksFrom = (s, team) => reedsHide(s, team) || hideRules(s, team) || lurking(s) && !men.some(m => m.team === team && Math.hypot(m.x - s.x, m.y - s.y) < TERRAIN.ambush.found); // read by lookAround()
 function lurkAim(s) { // read by fire(): times the chance to hit
   if (!chart.ambush) return 1;
   if (lurking(s)) s.sprung = battle.time;
@@ -112,6 +113,7 @@ function lurkAim(s) { // read by fire(): times the chance to hit
 const HOLE_TONES = [rgb(26, 44, 66), rgb(38, 62, 86), rgb(66, 98, 122), rgb(226, 238, 246)];
 function drawTerrain(left, top) { // holes in the ice, closing from the edge
   if (chart.indoor) drawIndoors(left, top);
+  drawRules(left, top); // terrain-story.js
   if (chart.train) drawTrain(left, top);
   for (const h of battle.ice || []) {
     const p = project(h.x, h.y, 0), cx = Math.round(p.sx), cy = Math.round(p.sy), size = TERRAIN.ice.hole * (1 - .45 * Math.max(0, (battle.time - h.at) / TERRAIN.ice.freeze - .4)), rx = size * S * 1.12, ry = rx * SIN, seed = Math.round(h.x * 7 + h.y * 13);

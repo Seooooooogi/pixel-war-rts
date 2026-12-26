@@ -52,7 +52,9 @@ let mapPreview; // also draws the pictures of the missions, see stages.js
     }, 30));
   }
   chooseMap = choose;
-  box.insertAdjacentHTML('beforeend', MAPS.map((m, k) => `<label><input type="radio" name="map" value="${k}"${k ? '' : ' checked'}><canvas aria-hidden="true"></canvas><b>${m.name}</b><small>${m.about}</small></label>`).join(''));
+  box.insertAdjacentHTML('beforeend', MAPS.map((m, k) => `${m.army && m.army !== MAPS[k - 1].army ? `<h3>${FACTIONS[m.army].name} 스토리 전장</h3>` : ''}<label><input type="radio" name="map" value="${k}"${k ? '' : ' checked'}><canvas aria-hidden="true"></canvas><b>${m.name}</b><small>${m.about}</small></label>`).join(''));
+  const seen = new IntersectionObserver(list => { for (const e of list) if (e.isIntersecting) { seen.unobserve(e.target); preview(MAPS[[...box.querySelectorAll('canvas')].indexOf(e.target)], e.target); } }); // the pictures of the story's battlefields are drawn when somebody scrolls down to them, or the page would take twice as long to start
+  const later = c => { c.width = Math.ceil(MAP_W / SMALL); c.height = Math.ceil(MAP_H / SMALL); seen.observe(c); };
   box.addEventListener('change', e => choose(MAPS[+e.target.value]));
-  addEventListener('battlefieldready', () => { box.querySelectorAll('canvas').forEach((c, k) => preview(MAPS[k], c)); nameFlags(); });
+  addEventListener('battlefieldready', () => { box.querySelectorAll('canvas').forEach((c, k) => MAPS[k].army ? later(c) : preview(MAPS[k], c)); nameFlags(); });
 }

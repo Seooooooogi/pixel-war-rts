@@ -36,12 +36,14 @@ function layGround() { // from bakeBattlefield(), before anything is drawn
   lifted = t && ((x, y) => heightIn(t, x, y));
   tall = t && new Uint8Array(NAV * NAV).map((_, c) => Math.round(chart.lift(NAV0 + (c % NAV + .5) * CELL, NAV0 + ((c / NAV | 0) + .5) * CELL) * 10));
   reedy = chart.reeds ? grid(chart.reeds) : null;
+  layRules(); // terrain-story.js
 }
 const plainMission = () => !!battle.mission?.plain;
 function stepFront(dt) { // from stepTerrain()
   if (chart.train) stepTrain(dt);
   if (chart.works) stepWorks(dt);
   if (battle.oil) stepOil();
+  stepRules(dt); // terrain-story.js
   if (chart.runway || chart.drill) stepLand(dt); // terrain-land.js
 }
 
@@ -90,19 +92,19 @@ savePart('train', () => 0, layTrain);
 /* ---------- high ground ---------- */
 const levelAt = (x, y) => tall === null ? 0 : tall[cellAt(x, y)] / 10 / FRONT.high.level;  // 0 at the foot of the hills
 const rise = (a, b) => tall === null ? 0 : clamp(levelAt(a.x, a.y) - levelAt(b.x, b.y), -FRONT.high.most, FRONT.high.most); // by how many levels a stands above b
-const highSight = m => tall === null ? 1 : 1 + FRONT.high.sight * Math.min(FRONT.high.most, levelAt(m.x, m.y)); // from lookAround()
+const highSight = m => sightRules(m) * (tall === null ? 1 : 1 + FRONT.high.sight * Math.min(FRONT.high.most, levelAt(m.x, m.y))); // from lookAround()
 const highReach = m => tall === null ? 1 : 1 + FRONT.high.reach * Math.min(FRONT.high.most, levelAt(m.x, m.y)); // of every gun, from rangeOf() and where targets are picked
 function highAim(m, o) { // from fire() and shoot()
-  if (tall === null) return 1;
+  if (tall === null) return aimRules(m, o);
   const k = rise(m, o);
-  return 1 + k * (k > 0 ? FRONT.high.down : FRONT.high.up);
+  return aimRules(m, o) * (1 + k * (k > 0 ? FRONT.high.down : FRONT.high.up));
 }
 const highToss = (m, o) => 1 + FRONT.high.toss * rise(m, o); // from fragSpot()
 const highBlow = (m, o) => 1 + FRONT.high.blow * rise(m, o); // from landBlow()
 function slopePace(m, ux, uy) { // times the speed, for a step in that direction; from stepMan(), stepTank() and dash()
-  if (lifted === null) return 1;
+  if (lifted === null) return paceRules(m, ux, uy);
   const rule = FRONT.high, slope = (lifted(m.x + ux * .6, m.y + uy * .6) - lifted(m.x, m.y)) / .6;
-  return clamp(1 - slope * (slope > 0 ? rule.climb[m.vehicle ? 1 : 0] : .4), rule.slow, rule.fast);
+  return paceRules(m, ux, uy) * clamp(1 - slope * (slope > 0 ? rule.climb[m.vehicle ? 1 : 0] : .4), rule.slow, rule.fast);
 }
 function overHill(a, b) { // from clearShot(): the ground between two men is higher than both of them can look over
   if (tall === null) return false;
@@ -148,7 +150,7 @@ function reedsHide(s, team) { // from lurksFrom()
 }
 
 /* ---------- the assembly hall ---------- */
-const groundPull = (t, p) => chart.beach && chart.wet(p.x, p.y) ? -99 : (tall === null ? 0 : FRONT.high.pull * levelAt(p.x, p.y)) + (chart.works && p === POINTS[chart.works] && !plainMission() ? FRONT.works.pull : 0) + landPull(p); // what high ground, and the hall, are worth to the computer beside their star
+const groundPull = (t, p) => chart.beach && chart.wet(p.x, p.y) ? -99 : (tall === null ? 0 : FRONT.high.pull * levelAt(p.x, p.y)) + (chart.works && p === POINTS[chart.works] && !plainMission() ? FRONT.works.pull : 0) + landPull(p) + pullRules(t, p); // what high ground, and the hall, are worth to the computer beside their star
 function stepWorks(dt) {
   const w = battle.works ||= { by: NONE, part: 0, made: [0, 0] }, p = POINTS[chart.works], t = p.owner;
   if (plainMission() || t === NONE || p.hold < 1 || p.fight) return;
@@ -249,7 +251,7 @@ function drawTrain(left, top) {
     for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) dot(a + i, b + j, p.d + 3, SMOKE[clamp((n & 1) + (t > .5 ? 0 : 1), 0, 2)]);
   }
 }
-function drawOilSmoke(left, top) { for (const q of battle.oil || []) if (q.done && shownAt(q.x, q.y)) smoke(q, left, top); }
+function drawOilSmoke(left, top) { for (const q of battle.oil || []) if (q.done && shownAt(q.x, q.y)) smoke(q, left, top); lateRules(left, top); }
 function drawWorks(left, top) { // how far the tank in the hall is, under the flag
   const w = battle.works;
   if (!chart.works || !w || w.by === NONE || plainMission()) return;

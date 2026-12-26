@@ -21,7 +21,7 @@ function chapterGoals(ch) {
   if (ch.ships?.includes('flattop')) out.push('항공모함은 비행기로 싸웁니다. <b>지원 버튼의 함재기 출격</b>으로 비행기를 보낼 곳을 고르세요');
   if (sea) out.push('고른 분대가 한 척씩 맡습니다. 다친 배는 항구에서 고치고, 배를 잃어도 분대는 구조됩니다');
   if (at.beach) out.push('고른 분대가 <b>상륙정</b>을 한 척씩 타고 옵니다. 상륙정을 골라 땅을 누르면 그곳에 내립니다', '해변의 <b>토치카</b>와 바위 위의 <b>포대</b>는 함포로 먼저 때리세요');
-  const sky = (ch.sky.night && SKY_TIPS.night) || SKY_TIPS[ch.sky.fall], tip = GROUND_TIPS[at.name];
+  const sky = (ch.sky.night && SKY_TIPS.night) || SKY_TIPS[ch.sky.fall], tip = GROUND_TIPS[at.name] || at.hint; // the newer battlefields bring their own
   if (tip && out.length < 5) out.push(tip);
   if (sky && !at.indoor && out.length < 5) out.push(sky);
   return out;

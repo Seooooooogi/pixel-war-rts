@@ -85,7 +85,7 @@ SAGAS.home = {
         ['jonas', '중사님, 철길 건너에서 전화가 옵니다. 두른 과수원이라는데 신호소하고 통화한 분이랍니다.', 1],
       ],
     },
-    { id: 'orchard', title: '사과 따는 줄', when: '가을비 내리는 오후, 두른 사과밭', map: '가을 산울타리', sky: { night: false, fall: 'rain' }, aim: 0.78, pay: 0.34, slots: 3, foes: [], mission: 'fetch', task: { called: '전화공들', spots: [['rifle', 4], ['assault', 5], ['rifle', 6], ['mg', [6, 8]]], aid: 18 }, lend: ['assault'], todo: '가운데 농장과 양쪽 갈림길에서 전화공 네 무리 중 세 무리 이상을 찾아 본부로 데려오세요',
+    { id: 'orchard', title: '사과 따는 줄', when: '가을비 내리는 오후, 두른 사과밭', map: '사과 과수원', sky: { night: false, fall: 'rain' }, aim: 0.7, pay: 0.27, slots: 3, foes: [], mission: 'fetch', task: { called: '전화공들', spots: [['rifle', 4], ['assault', 5], ['rifle', 6], ['mg', [6, 8]]], aid: 18 }, lend: ['assault'], todo: '가운데 농장과 양쪽 갈림길에서 전화공 네 무리 중 세 무리 이상을 찾아 본부로 데려오세요',
       intro: [
         ['jonas', '두른 사과밭에 전화공들이 갇혔습니다. 어제 철교에서 못 내려온 제8중대 한 소대 소식을 안답니다.', 5],
         ['marten', '어느 집에 모여 계셔? 독일군이 과수원까지 들어왔다는데.', 4],
@@ -109,7 +109,7 @@ SAGAS.home = {
         ['marten', '나도 저 아주머니한테 세 번 물었다. 세 번째는 아주머니가 먼저 나오시더라.'],
       ],
     },
-    { id: 'wire', title: '다음 전화', when: '늦가을 밤, 벨하임 서쪽 갈밭', map: '갈대 습지', sky: { night: true, fall: 'mist' }, aim: 0.75, pay: 0.31, slots: 3, foes: [], mission: 'leave', task: { via: 5, exit: 8, need: 2, who: '통신반', bar: ['rifle'] }, posts: [[5, 'rifle'], [8, 'rifle']], lend: ['assault', 'mg'], todo: '통신반을 양수장에서 널빤지 갈림길을 거쳐 북쪽 둑길 너머로 내보내세요',
+    { id: 'wire', title: '다음 전화', when: '늦가을 밤, 벨하임 서쪽 갈밭', map: '수문과 둑', names: { 5: '널빤지 갈림길' }, sky: { night: true, fall: 'mist' }, aim: 0.83, pay: 0.38, slots: 3, foes: [], mission: 'leave', task: { via: 5, exit: 8, need: 2, who: '통신반', bar: ['rifle'] }, posts: [[5, 'rifle'], [8, 'rifle']], lend: ['assault', 'mg'], todo: '통신반을 양수장에서 널빤지 갈림길을 거쳐 북쪽 둑길 너머로 내보내세요',
       intro: [
         ['halen', '벨하임 서쪽 갈밭에 연대 통신반이 남았다. 양수장에서 교환대를 싣고 나올 길을 열어라.', 1],
         ['jonas', '피란소에서 식구 찾는 전화가 자꾸 와서 통신반이 못 떠난답니다. 제가 남아 받겠습니다. 저희 집에도 피란 온 사람들이 있어요. 어머니가 누굴 찾으실지도...', 0, { face: 'sad' }],
@@ -252,7 +252,7 @@ SAGAS.home = {
         ['remer', '제7중대에 전한다. 우리 위생병이 열한 명을 데리고 돌아왔다. 그쪽에서 해 준 일은 기억해 두겠다.', 10],
       ],
     },
-    { id: 'post', title: '두 번 부른 이름', when: '한겨울 밤, 노른 남쪽 망루', map: '무명 고지', sky: { night: true, fall: 'blizzard' }, aim: 0.74, pay: 0.13, slots: 2, foes: [], mission: 'leave', task: { via: 6, exit: 8, need: 2, who: '우편반', bar: ['rifle'] }, posts: [[6, 'rifle'], [8, 'rifle']], lend: ['assault', 'mg'], todo: '우편 자루를 맡은 분대를 전초 고지에서 북쪽 능선 너머로 내보내세요',
+    { id: 'post', title: '두 번 부른 이름', when: '한겨울 밤, 노른 남쪽 망루', map: '망루 능선', sky: { night: true, fall: 'blizzard' }, aim: 0.74, pay: 0.13, slots: 2, foes: [], mission: 'leave', task: { via: 6, exit: 8, need: 2, who: '우편반', bar: ['rifle'] }, posts: [[6, 'rifle'], [8, 'rifle']], lend: ['assault', 'mg'], todo: '우편 자루를 맡은 분대를 전초 고지에서 북쪽 능선 너머로 내보내세요',
       intro: [
         ['jonas', '노른 남쪽 망루에 우편 자루가 남았습니다. 눈보라가 더 세지면 편지를 가지러 온 분대까지 갇히겠습니다.', 2],
         ['marten', '우리 중대에선 두 분대가 간다. 옆 대대에서 빌린 두 분대하고 망루에서 만나자고 해라.', 2],
@@ -468,7 +468,7 @@ SAGAS.home = {
         ['bor', '중사님, 저도 저 차 좀 타고 가겠습니다. 아까 저 양반이 손을 흔드셨는데... 총을 들고 있어서 못 흔들어 드렸습니다.', 2, { face: 'sad' }],
       ],
     },
-    { id: 'deck', title: '내릴 곳 없는 새', when: '여름비 내리는 오후, 자렌 바깥 바다', map: 'naval', sky: { night: false, fall: 'rain' }, aim: 0.9, pay: 0.85, slots: 5, foes: ['flattop', 'destroyer'], score: [240, 240], ships: ['flattop', 'destroyer', 'destroyer', 'boat', 'boat'], sink: 'flattop', todo: '가운데 해협 밖에 있는 적 항공모함을 가라앉히세요',
+    { id: 'deck', title: '내릴 곳 없는 새', when: '여름비 내리는 오후, 자렌 바깥 바다', map: 'stormsea', sky: { night: false, fall: 'rain' }, aim: 0.9, pay: 0.85, slots: 5, foes: ['flattop', 'destroyer'], score: [240, 240], ships: ['flattop', 'destroyer', 'destroyer', 'boat', 'boat'], sink: 'flattop', todo: '가운데 해협 밖에 있는 적 항공모함을 가라앉히세요',
       intro: [
         ['ines', '자렌 앞바다에서 우리 상륙정을 쫓아다니던 비행기들 있죠? 오늘은 우리가 쫓아가 볼 거예요. 저 남쪽 놈들 항공모함까지.', 5, { face: 'smile' }],
         ['bor', '그 전에 함장님, 자렌 부두에서 약속한 커피입니다. 식기 전에 드십시오.', 0, { face: 'smile' }],
@@ -564,7 +564,7 @@ SAGAS.home = {
         ['marten', '자렌에서 저 사람들 보충병 다 데려가신 게 누굽니까! 직접 오십시오! 여기 와서 얼굴 보고 흩어지라고 하십시오!', 0, { face: 'angry' }],
       ],
     },
-    { id: 'mill', title: '빈 차가 올 때', when: '이튿날 아침, 라엔 방앗간 아래 참호', map: '진흙 참호선', turned: true, sky: { night: false, fall: 'rain' }, aim: 0.77, pay: 0.14, slots: 5, foes: [], mission: 'convoy', task: { route: [8, 5, 2], speed: 0.6, word: '밀 수송차', car: 'carrier' }, posts: [[5, 'rifle'], [2, 'rifle']], lend: ['mg', 'rifle'], starved: true, todo: '보급 참호에서 큰 폭파 구덩이를 지나 건너편 보급 참호까지 밀 수송차 2대 중 1대 이상을 호위하세요',
+    { id: 'mill', title: '빈 차가 올 때', when: '이튿날 아침, 라엔 방앗간 아래 참호', map: '밀밭 참호', names: { 2: '건너편 보급 참호', 8: '보급 참호' }, sky: { night: false, fall: 'rain' }, aim: 0.77, pay: 0.14, slots: 5, foes: [], mission: 'convoy', task: { route: [8, 5, 2], speed: 0.6, word: '밀 수송차', car: 'carrier' }, posts: [[5, 'rifle'], [2, 'rifle']], lend: ['mg', 'rifle'], starved: true, todo: '보급 참호에서 큰 폭파 구덩이를 지나 건너편 보급 참호까지 밀 수송차 2대 중 1대 이상을 호위하세요',
       intro: [
         ['jonas', '비 오기 전에 밀을 실었답니다. 라엔 방앗간 차 두 대가 이쪽 참호로 들어옵니다.', 8],
         ['greta', '밀 내려놓고 빈 차로 산 위 병원까지 간대. 보르, 아까 태워 달라던 사람이 누구야?', 2],
@@ -588,7 +588,7 @@ SAGAS.home = {
         ['bor', '차가 문제가 아닙니다. 제가 중사님을 쏠 뻔했습니다!', 0, { face: 'shock' }],
       ],
     },
-    { id: 'loop', title: '다시 신호소', when: '늦여름 밤, 벨하임 남쪽 철교', map: '철교', turned: true, sky: { night: true, fall: 'rain' }, aim: 0.9, pay: 0.65, slots: 5, foes: [], mission: 'lines', task: { points: [2, 5, 9] }, posts: [[2, 'rifle'], [5, 'mg', 'rifle'], [9, 'rifle', 'mg']], dies: { bor: '제7중대 기관총반' }, todo: '동쪽 둑길과 철교와 신호소를 차례로 뚫으세요',
+    { id: 'loop', title: '다시 신호소', when: '늦여름 밤, 벨하임 남쪽 철교', map: '끊어진 철교', sky: { night: true, fall: 'rain' }, aim: 0.9, pay: 0.65, slots: 5, foes: [], mission: 'lines', task: { points: [2, 5, 9] }, posts: [[2, 'rifle'], [5, 'mg', 'rifle'], [9, 'rifle', 'mg']], dies: { bor: '제7중대 기관총반' }, todo: '동쪽 둑길과 철교와 신호소를 차례로 뚫으세요',
       intro: [
         ['halen', '벨하임 남쪽 철교에서 선두가 멎었다. 작년 가을에 우리가 끊은 철길이다. 제7중대가 앞에 서라.', 5],
         ['bor', '중대장님, 철교 건너기 전에 한 번만 더 여쭙겠습니다. 꼭 중사님이 앞에 서야 합니까?', 2],
@@ -684,7 +684,7 @@ SAGAS.home = {
         ['jonas', '대령님, 린덴 서쪽 들판에 쏘실 겁니까? 어머니가 편지에 그러셨는데요. 집 잃은 사람들이 거기 들어가 산다고요.', 0, { face: 'shock' }],
       ],
     },
-    { id: 'parcel', title: '일어나십시오', when: '초가을 저녁, 린덴 서쪽 들', map: '끝없는 벌판', turned: true, sky: { night: false, fall: 'clear' }, aim: 0.77, pay: 0.14, slots: 1, foes: [], mission: 'leave', task: { via: 5, exit: 9, need: 2, who: '연락 분대', bar: ['rifle'] }, posts: [[5, 'rifle'], [9, 'rifle']], lend: ['assault', 'mg'], todo: '연락 분대를 갈림길에서 한가운데를 지나 남쪽 우물터 너머로 내보내세요',
+    { id: 'parcel', title: '일어나십시오', when: '초가을 저녁, 린덴 서쪽 들', map: '피란민 들판', sky: { night: false, fall: 'clear' }, aim: 0.77, pay: 0.14, slots: 1, foes: [], mission: 'leave', task: { via: 5, exit: 9, need: 2, who: '연락 분대', bar: ['rifle'] }, posts: [[5, 'rifle'], [9, 'rifle']], lend: ['assault', 'mg'], todo: '연락 분대를 갈림길에서 한가운데를 지나 남쪽 우물터 너머로 내보내세요',
       intro: [
         ['jonas', '린덴 서쪽 들판입니다. 저기 불 켜진 집들이 피란소입니다. 우리 포가 저길 쏠 줄 모르고 다들 자러 들어갔습니다.', 9, { face: 'sad' }],
         ['halen', '강에 나간 도하대가 저 들판에서 날아오는 포에 맞고 있다. 우리도 예정대로 쏜다. 연락 분대를 들여보내서 사람들을 깨워라.', 5],

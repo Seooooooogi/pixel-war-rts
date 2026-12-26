@@ -206,7 +206,7 @@ SAGAS.river = {
         ['anselm', '벨하임 공동 세탁장, 굴뚝 쪽 문. 재봉사 엘다 씨. 저 안경 벗어도 이만한 글씨는 읽습니다.', 0, { face: 'smile' }],
       ],
     },
-    { id: 'r-mark', title: '불탄 집의 주인', when: '초겨울 밤, 노른 숲 동쪽 벌목장', map: '얼어붙은 숲', sky: { night: true, fall: 'snow' }, aim: 0.87, pay: 0.51, slots: 4, foes: [], mission: 'deed', task: { points: [1, 3, 9], deed: 'blow' }, posts: [[1, 'rifle'], [3, 'mg'], [9, 'rifle']], lend: ['assault'], todo: '벌목장과 무너진 헛간, 동쪽 벌목장의 군용 목책을 폭파하세요',
+    { id: 'r-mark', title: '불탄 집의 주인', when: '초겨울 밤, 노른 숲 동쪽 벌목장', map: '벌목장 숲', names: { 4: '사냥꾼 오두막' }, sky: { night: true, fall: 'snow' }, aim: 0.87, pay: 0.51, slots: 4, foes: [], mission: 'deed', task: { points: [1, 3, 9], deed: 'blow' }, posts: [[1, 'rifle'], [3, 'mg'], [9, 'rifle']], lend: ['assault'], todo: '벌목장과 무너진 헛간, 동쪽 벌목장의 군용 목책을 폭파하세요',
       intro: [
         ['dorn', '노른 숲 벌목장에 목책을 두 줄씩 박아 놨소. 고개로 포를 끌고 가려면 저걸 터뜨려야겠는데 벌써 누가 불을 놨구려.', 1],
         ['falk', '저긴 호숫가 오두막입니다. 낮에 제가 문을 두드려 봤습니다.', 4, { face: 'shock' }],
@@ -277,7 +277,7 @@ SAGAS.river = {
         ['anselm', '로테 씨, 세탁장에 다시 걸겠습니다. 아기 맡으신 분한테 제가 말씀드리겠습니다. 옆에 안 계셔도 됩니다.'],
       ],
     },
-    { id: 'r-rail', title: '끊긴 데서 온 말', when: '늦겨울 해 질 녘, 두른 북쪽 등성이', map: '무명 고지', sky: { night: false, fall: 'snow' }, foe: 'soviet', aim: 0.74, pay: 0.13, slots: 1, foes: [], mission: 'leave', task: { via: 2, exit: 1, need: 2, who: '통신반', bar: ['rifle'] }, posts: [[2, 'rifle'], [1, 'rifle']], lend: ['assault', 'mg'], todo: '통신반을 남쪽 능선에서 전초 고지를 거쳐 포병 진지 너머로 내보내세요',
+    { id: 'r-rail', title: '끊긴 데서 온 말', when: '늦겨울 해 질 녘, 두른 북쪽 등성이', map: '전신주 등성이', sky: { night: false, fall: 'snow' }, foe: 'soviet', aim: 0.74, pay: 0.13, slots: 1, foes: [], mission: 'leave', task: { via: 2, exit: 1, need: 2, who: '통신반', bar: ['rifle'] }, posts: [[2, 'rifle'], [1, 'rifle']], lend: ['assault', 'mg'], todo: '통신반을 남쪽 능선에서 전초 고지를 거쳐 포병 진지 너머로 내보내세요',
       intro: [
         ['falk', '두른 북쪽 등성이에서 전차대가 철수했는데 남쪽 능선에 통신반이 남았습니다. 우리 중대에선 한 분대만 데리러 갑니다.', 4],
         ['anselm', '통신반에 걸어 보겠습니다. 전차대가 쓰던 선이 아직 따뜻합니다.', 4],
@@ -326,7 +326,7 @@ SAGAS.river = {
         ['falk', '안젤름, 그만 불러. 목소리 좀 아껴 놔라. 습지 건너 우리 포대에서 우릴 못 알아볼 거다.'],
       ],
     },
-    { id: 'r-trench', title: '뒤에 남은 중대', when: '이른 봄 새벽, 까마귀 언덕 아래 습지', map: '갈대 습지', sky: { night: false, fall: 'rain' }, aim: 0.67, pay: 0.15, slots: 4, foes: [], mission: 'lines', task: { points: [5, 8, 9], limit: 420 }, posts: [[5, 'rifle'], [8, 'mg'], [9, 'rifle']], lend: ['mg', 'rifle'], starved: true, todo: '널빤지 갈림길과 북쪽 둑길, 뱃사공 집을 차례로 뚫으세요',
+    { id: 'r-trench', title: '뒤에 남은 중대', when: '이른 봄 새벽, 까마귀 언덕 아래 습지', map: '포탄 구덩이 늪', sky: { night: false, fall: 'rain' }, aim: 0.62, pay: 0.13, slots: 4, foes: [], mission: 'lines', task: { points: [5, 8, 9], limit: 540 }, posts: [[5, 'rifle'], [8, 'mg'], [9, 'rifle']], lend: ['mg', 'rifle'], starved: true, todo: '널빤지 갈림길과 북쪽 둑길, 뱃사공 집을 차례로 뚫으세요',
       intro: [
         ['falk', '까마귀 언덕에 연합군이 올라섰습니다. 중대장님, 야전병원에서 데리고 나온 네 사람은 저희가 메고 습지를 건너겠습니다.', 5],
         ['anselm', '건너편 우리 포대에서 갈대밭을 비우랍니다. 아직 여기 있다고 했더니 어느 중대냐는데요?', 9],
@@ -351,7 +351,7 @@ SAGAS.river = {
         ['', '팔크는 배급소 문 앞에 앉아 밤을 새웠다. 아침에 문을 열러 온 서기가 발을 좀 비켜 달라고 했다.'],
       ],
     },
-    { id: 'r-bank', title: '다시 굴러온 전차', when: '봄 한낮, 드란 동쪽 들판', map: '끝없는 벌판', sky: { night: false, fall: 'mist' }, foe: 'soviet', aim: 0.64, pay: 0.35, slots: 5, foes: [], mission: 'armour', lend: ['at', 'tank'], task: { need: 3 }, posts: [[4, 'tank'], [8, 'tank']], todo: '동쪽 들판과 갈림길 일대에서 적 전차 3대를 부수세요',
+    { id: 'r-bank', title: '다시 굴러온 전차', when: '봄 한낮, 드란 동쪽 들판', map: '벌판 비행장', names: { 4: '동쪽 들판', 8: '갈림길' }, sky: { night: false, fall: 'mist' }, foe: 'soviet', aim: 0.64, pay: 0.35, slots: 5, foes: [], mission: 'armour', lend: ['at', 'tank'], task: { need: 3 }, posts: [[4, 'tank'], [8, 'tank']], todo: '동쪽 들판과 갈림길 일대에서 적 전차 3대를 부수세요',
       intro: [
         ['dorn', '드란 들판에 전차가 세 대요. 저 갈림길로 들어오면 옆 연대 보급차가 딱 걸리겠소.', 8],
         ['falk', '습지에서 끌고 나온 포를 오늘은 좀 쓰시겠습니까? 그거 끄느라 제 어깨가 아직 안 올라갑니다.', 4, { face: 'smile' }],
@@ -425,7 +425,7 @@ SAGAS.river = {
         ['hagen', '그랬소. 아까부터 그 말을 하려고 여기 서 있었는데... 이제 부두에 댈 배가 없소.', 0, { face: 'sad' }],
       ],
     },
-    { id: 'r-pass', title: '들것 마흔 개', when: '이틀 뒤 새벽, 자렌 뒤 노른 고개', map: '구름 고개', turned: true, sky: { night: false, fall: 'mist' }, aim: 0.58, pay: 0.19, slots: 5, foes: [], mission: 'convoy', task: { route: [2, 5, 8], speed: 0.6, word: '들것 전차' }, posts: [[5, 'rifle', 'mg'], [8, 'rifle', 'mg']], todo: '동쪽 산길에서 고갯마루를 거쳐 서쪽 산길까지 들것을 실은 전차 2대 중 1대 이상을 호위하세요',
+    { id: 'r-pass', title: '들것 마흔 개', when: '이틀 뒤 새벽, 자렌 뒤 노른 고개', map: '초여름 산길', sky: { night: false, fall: 'mist' }, aim: 0.85, pay: 0.41, slots: 5, foes: [], mission: 'convoy', task: { route: [2, 5, 8], speed: 0.6, word: '들것 전차' }, posts: [[5, 'rifle', 'mg'], [8, 'rifle', 'mg']], todo: '동쪽 산길에서 고갯마루를 거쳐 서쪽 산길까지 들것을 실은 전차 2대 중 1대 이상을 호위하세요',
       intro: [
         ['falk', '자렌 부두에 남은 들것 마흔 개를 노른 고개 너머 병원으로 옮깁니다. 로테 씨, 저 전차 두 대에 나눠 실을 수 있겠습니까?', 2],
         ['lotte', '포를 못 쓰는 차라면서요. 위에 사람을 눕혀도 포탑이 돌지는 않겠죠?', 2, { face: 'shock' }],
@@ -591,7 +591,7 @@ SAGAS.river = {
         ['hagen', '전화공 양반, 그 짐 이리 주시오. 예, 아까 그 함장이오. 방금 배를 뺏기고 여기 하역대로 왔소.', 0, { face: 'smile' }],
       ],
     },
-    { id: 'r-line', title: '분필 두 토막', when: '늦여름 밤, 벨하임 동쪽 거리', map: '시가지 교차로', turned: true, sky: { night: true, fall: 'rain' }, aim: 0.9, pay: 0.65, slots: 5, foes: [], mission: 'lines', task: { points: [1, 5, 6] }, posts: [[1, 'rifle'], [5, 'mg', 'rifle'], [6, 'rifle', 'mg']], todo: '동쪽 거리와 중앙 광장, 성당 앞 네거리를 차례로 뚫으세요',
+    { id: 'r-line', title: '분필 두 토막', when: '늦여름 밤, 벨하임 동쪽 거리', map: '폐허가 된 거리', sky: { night: true, fall: 'rain' }, aim: 0.9, pay: 0.65, slots: 5, foes: [], mission: 'lines', task: { points: [1, 5, 6] }, posts: [[1, 'rifle'], [5, 'mg', 'rifle'], [6, 'rifle', 'mg']], todo: '동쪽 거리와 중앙 광장, 성당 앞 네거리를 차례로 뚫으세요',
       intro: [
         ['remer', '벨하임 큰 철길이 끊겼다. 환자들을 지하 차량기지로 옮겨야 하는데 역에서 올라오는 시민들하고 계단에서 엉켰어.', 6],
         ['falk', '로테 씨, 분필을 반 드릴 테니 들것 내려갈 길을 그려 주세요. 올라오실 분들은 제가 맡겠습니다.', 5],
@@ -664,7 +664,7 @@ SAGAS.river = {
         ['falk', '대령님, 제 쪽으로 조금만 기울여 주십시오. 도른 상병 조사서도 같이 끼워 가겠습니다.'],
       ],
     },
-    { id: 'r-west', title: '집 없는 열쇠', when: '늦여름 오후, 두른 서쪽 산울타리', map: '가을 산울타리', turned: true, sky: { night: false, fall: 'rain' }, aim: 0.75, pay: 0.32, slots: 5, foes: [], mission: 'leave', task: { via: 4, exit: 8, need: 2, who: '연락 분대', bar: ['rifle'] }, posts: [[4, 'rifle', 'mg'], [8, 'rifle']], lend: ['assault', 'mg'], todo: '연락 분대를 돌담 길에서 서쪽 갈림길을 지나 방앗간 길 너머로 내보내세요',
+    { id: 'r-west', title: '집 없는 열쇠', when: '늦여름 오후, 두른 서쪽 산울타리', map: '콘크리트 방벽', sky: { night: false, fall: 'rain' }, aim: 0.9, pay: 0.45, slots: 5, foes: [], mission: 'leave', task: { via: 4, exit: 8, need: 2, who: '연락 분대', bar: ['rifle'] }, posts: [[4, 'rifle', 'mg'], [8, 'rifle']], lend: ['assault', 'mg'], todo: '연락 분대를 돌담 길에서 서쪽 갈림길을 지나 방앗간 길 너머로 내보내세요',
       intro: [
         ['anselm', '두른 서쪽 돌담 길에서 사령부 짐차를 따라잡았습니다. 벨하임 청사에서 걷어 간 주민들 집 열쇠가 아직 저 차에 있습니다.', 2],
         ['remer', '연락 분대가 열쇠하고 어젯밤에 가져온 노역 배정표를 싣고 간다. 방앗간 너머 회관에 주인들이 모여 있네.', 8],

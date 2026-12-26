@@ -89,6 +89,7 @@ function lookAround(t) {
     for (const m of who) lookBy(m, grid, m.x, m.y, (s.type === 'sniper' ? (s.inside ? SIGHT.perch : SIGHT.sniper) : s.inside ? SIGHT.inside : m.vehicle ? SIGHT[s.type] : SIGHT.man) * skyReach() * highSight(m) * galeReach() * (chart.sight || 1));
   }
   for (const p of POINTS) if (p.owner === t) lookBy(p, grid, p.x, p.y, p.kind === 'base' ? SIGHT.base : SIGHT.flag);
+  eyeRules(t, grid); // terrain-story.js
   wholeWalls(grid);
   for (const s of foes) {
     if (lurksFrom(s, t) || diveHides(s, t) || cloakHides(s, t) || waitHides(s, t)) continue; // terrain.js, sea.js, sovietboss.js, japan.js

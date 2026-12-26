@@ -12,7 +12,7 @@ function stepShip(m, dt) {
   if (m.hp <= 0 || wet > NAVY.drown || Math.abs(listOf(m)) > NAVY.roll) { q.last ??= 'under'; m.hp = 0; kill(m); return; }
 
   let want = m.yaw, pace = 0;
-  const top = hullOf(s.type, s.team).speed * (1 - wet * .9) * (q.engine > 0 ? .38 : 1) * (q.rudder > 0 ? .8 : 1) * (1 - Math.max(0, .35 - m.hp / m.max)) * throughIce(m);
+  const top = hullOf(s.type, s.team).speed * (1 - wet * .9) * (q.engine > 0 ? .38 : 1) * (q.rudder > 0 ? .8 : 1) * (1 - Math.max(0, .35 - m.hp / m.max)) * throughIce(m) * paceRules(m, Math.cos(m.yaw), Math.sin(m.yaw)); // terrain-story.js: a current
   if (q.evade && battle.time < q.evade.until) { want = q.evade.yaw; pace = 1; }
   else if (m.moving) {
     const gx = m.goal[0] - m.x, gy = m.goal[1] - m.y, gd = Math.hypot(gx, gy);

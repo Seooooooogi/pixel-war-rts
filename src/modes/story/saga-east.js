@@ -62,7 +62,7 @@ SAGAS.east = {
         ['rada', '바랴, 내려와. 나도 좀 올라가자. 너보다 내가 더 멀리 보잖아.', 0, { face: 'angry' }],
       ],
     },
-    { id: 'e-stop', title: '배가 온 자리에', when: '이튿날 아침, 윗솔바 과수원', map: '가을 산울타리', sky: { night: false, fall: 'mist' }, aim: 0.7, pay: 0.3, slots: 3, foes: [], mission: 'keep', lend: ['mg', 'rifle'], task: { points: [5], hold: 360, waves: [[0.1, ['rifle']], [0.34, ['rifle', 'mg']], [0.6, ['rifle', 'assault']], [0.84, ['rifle', 'assault', 'mg']]] }, join: [['mg', '타냐']], todo: '가운데 농장을 6분 동안 지키세요',
+    { id: 'e-stop', title: '배가 온 자리에', when: '이튿날 아침, 윗솔바 과수원', map: '통나무 마을', sky: { night: false, fall: 'mist' }, aim: 0.78, pay: 0.38, slots: 3, foes: [], mission: 'keep', lend: ['mg', 'rifle'], task: { points: [5], hold: 360, waves: [[0.1, ['rifle']], [0.34, ['rifle', 'mg']], [0.6, ['rifle', 'assault']], [0.84, ['rifle', 'assault', 'mg']]] }, join: [['mg', '타냐']], todo: '가운데 농장을 6분 동안 지키세요',
       intro: [
         ['varia', '윗솔바 과수원으로 피란민들이 올라옵니다. 배에서 내리신 분들, 농장 마당을 가로질러 가십시오.', 5],
         ['rada', '아랫마을에서 오신 분 계세요? 옛 나루에서 아이들 데리고 있던 애를 찾는데요.', 5],
@@ -86,7 +86,7 @@ SAGAS.east = {
         ['varia', '아닙니다. 그 손으로 어떻게 또 저으시겠습니까. 그럼... 나루에 들어온 독일군은 몇 중대였습니까? 혹시 보셨습니까?', 0, { face: 'sad' }],
       ],
     },
-    { id: 'e-spool', title: '빈 얼레', when: '가을비 내리는 오후, 두른 철길 동쪽', map: '철교', sky: { night: false, fall: 'rain' }, aim: 0.78, pay: 0.64, slots: 3, foes: [], mission: 'raid', task: { route: [2, 5, 8] }, posts: [[5, 'rifle']], lend: ['rocket', 'mg'], join: ['mila'], todo: '급수탑에서 철교로 오는 적 수송차 여섯 대 중 네 대 이상을 막으세요',
+    { id: 'e-spool', title: '빈 얼레', when: '가을비 내리는 오후, 두른 철길 동쪽', map: '끊어진 철교', sky: { night: false, fall: 'rain' }, aim: 0.68, pay: 0.48, slots: 3, foes: [], mission: 'raid', task: { route: [2, 5, 8] }, posts: [[5, 'rifle']], lend: ['rocket', 'mg'], join: ['mila'], todo: '급수탑에서 철교로 오는 적 수송차 여섯 대 중 네 대 이상을 막으세요',
       intro: [
         ['varia', '중대장님, 두른 과수원에서 독일군이 집집마다 전화선을 걷어 갔습니다. 그걸 실은 차가 철길로 내려옵니다.', 7],
         ['mila', '맥심 사수 밀라 상병입니다. 오늘부터 저희 기관총반도 제26중대입니다. 비 그칠 때까지 신세 좀 지겠습니다.', 0, { face: 'smile' }],
@@ -110,7 +110,7 @@ SAGAS.east = {
         ['mila', '그럼 동역까지는 같이 가야겠네요. 비도 그쳤는데.'],
       ],
     },
-    { id: 'e-key', title: '신발 한 짝', when: '늦가을 해 질 녘, 두른 동역 앞 거리', map: '시가지 교차로', sky: { night: false, fall: 'clear' }, aim: 0.54, pay: 0.16, slots: 3, foes: [], mission: 'fetch', task: { called: '전화공들', spots: [['rifle', 2], ['assault', 5], ['rifle', 8], ['mg', [8, 8]]], aid: 18 }, lend: ['assault'], todo: '공원과 중앙 광장과 작은 정원 일대에서 전화공 네 무리 중 세 무리 이상을 찾아 본부로 데려오세요',
+    { id: 'e-key', title: '신발 한 짝', when: '늦가을 해 질 녘, 두른 동역 앞 거리', map: '역 앞 거리', sky: { night: false, fall: 'clear' }, aim: 0.54, pay: 0.16, slots: 3, foes: [], mission: 'fetch', task: { called: '전화공들', spots: [['rifle', 2], ['assault', 5], ['rifle', 8], ['mg', [8, 8]]], aid: 18 }, lend: ['assault'], todo: '공원과 중앙 광장과 작은 정원 일대에서 전화공 네 무리 중 세 무리 이상을 찾아 본부로 데려오세요',
       intro: [
         ['levik', '두른 동역 앞 수선집에서 전화 왔습니다. 독일군이 끌고 온 솔바 전화공들이 차에서 내려 골목에 숨었답니다.', 5],
         ['varia', '나루에서 일하셨으면 내 동생 어디로 갔는지 아실 거야. 어느 집이래?', 2],
@@ -254,7 +254,7 @@ SAGAS.east = {
         ['varia', '중대장님, 저도 수색대에 붙여 주십시오. 그분한테 제가 가르쳐 드린 샛길이 하나 있습니다.', 0, { face: 'angry' }],
       ],
     },
-    { id: 'e-lake', title: '두 번째 신청', when: '그날 밤, 다린 호수 남쪽 부두', map: '운하 항구', sky: { night: true, fall: 'snow' }, aim: 0.87, pay: 0.56, slots: 4, foes: [], mission: 'seize', task: { points: [5] }, posts: [[5, 'mg', 'rifle']], lend: ['assault'], todo: '병원 객차가 놓인 중앙 부두를 빼앗아 1분 30초 동안 지키세요',
+    { id: 'e-lake', title: '두 번째 신청', when: '그날 밤, 다린 호수 남쪽 부두', map: '얼어붙은 부두', sky: { night: true, fall: 'snow' }, aim: 0.87, pay: 0.56, slots: 4, foes: [], mission: 'seize', task: { points: [5] }, posts: [[5, 'mg', 'rifle']], lend: ['assault'], todo: '병원 객차가 놓인 중앙 부두를 빼앗아 1분 30초 동안 지키세요',
       intro: [
         ['varia', '다린 남부 부두에 병원 객차가 한 칸 남았습니다. 솔바 옛 나루에서 다친 사람들이 여기서 열차를 갈아탔답니다.', 5],
         ['levik', '호수 작업반이 얼음 밑에서 황동 마개를 건졌습니다. 거기 찍힌 번호가 저 중앙 부두 번호입니다.', 5, { way: '9a' }],
@@ -279,7 +279,7 @@ SAGAS.east = {
         ['rada', '레비크, 잠깐. 바랴야... 그 애가 너더러 도와 달래. 처음 듣는 말이잖니. 나하고 어디부터 가 볼까?', 0, { face: 'sad' }],
       ],
     },
-    { id: 'e-gun', title: '귀를 바꾸는 사람', when: '늦겨울 해 질 녘, 두른 북쪽 등성이', map: '무명 고지', turned: true, sky: { night: false, fall: 'snow' }, aim: 0.64, pay: 0.36, slots: 4, foes: [], mission: 'armour', lend: ['at', 'tank'], task: {  }, posts: [[5, 'tank'], [6, 'tank']], dies: { mila: '제26중대 맥심반' }, join: ['savva'], todo: '무명 고지와 남쪽 능선 일대에서 적 전차 다섯 대를 부수세요',
+    { id: 'e-gun', title: '귀를 바꾸는 사람', when: '늦겨울 해 질 녘, 두른 북쪽 등성이', map: '전신주 등성이', turned: true, names: { 1: '포병 진지', 2: '전초 고지', 3: '보급소', 7: '적 보급소', 8: '적 전초 고지', 9: '적 포병 진지' }, sky: { night: false, fall: 'snow' }, aim: 0.61, pay: 0.33, slots: 4, foes: [], mission: 'armour', lend: ['at', 'tank', 'rocket'], task: {  }, posts: [[5, 'tank'], [6, 'tank']], dies: { mila: '제26중대 맥심반' }, join: ['savva'], todo: '등성이 고지와 남쪽 능선 일대에서 적 전차 다섯 대를 부수세요',
       intro: [
         ['savva', '중대장님, 야포반장 사바 하사입니다. 오늘부터 저희 포도 이 중대 겁니다. 어디부터 막아 드릴까요?', 0],
         ['varia', '두른 등성이로 전차가 돌아 들어옵니다. 저 너머에 독일군 제12중대 통신반이 있습니다.', 5],
@@ -660,7 +660,7 @@ SAGAS.east = {
         ['varia', '자렌 부두에서 처음 뵀을 땐 참 반갑게 불러 주셨는데... 이거 보시면 이번엔 어떨지 모르겠습니다.', 0, { face: 'smile' }],
       ],
     },
-    { id: 'e-weir', title: '강 밑으로 건다', when: '늦여름 아침, 솔바 남쪽 물골', map: '갈대 습지', turned: true, sky: { night: false, fall: 'mist' }, aim: 0.9, pay: 0.6, slots: 5, foes: [], mission: 'seize', task: { points: [9] }, posts: [[9, 'mg', 'rifle', 'rifle']], todo: '양수장을 빼앗아 1분 30초 동안 지키세요',
+    { id: 'e-weir', title: '강 밑으로 건다', when: '늦여름 아침, 솔바 남쪽 물골', map: '수문과 둑', turned: true, sky: { night: false, fall: 'mist' }, aim: 0.9, pay: 0.6, slots: 5, foes: [], mission: 'seize', task: { points: [9] }, posts: [[9, 'mg', 'rifle', 'rifle']], todo: '양수장을 빼앗아 1분 30초 동안 지키세요',
       intro: [
         ['rada', '솔바 양수장을 되찾으면 강 밑에 묻은 선으로 두 마을에 전화를 걸 수 있어. 포격 전에 대피소 문부터 열어야 해.', 9],
         ['tisha', '강 건너 정찰병들이 둑 위 중계소에서 연락 오길 기다립니다. 마을에 먼저 걸면 배 뜰 시각을 못 알려 줍니다.', 2],
@@ -684,7 +684,7 @@ SAGAS.east = {
         ['', '티샤는 밤새 강가에서 등불을 들었다. 날이 밝아 건너편 나루의 말뚝까지 보일 때도 불은 이쪽에만 있었다.'],
       ],
     },
-    { id: 'e-return', title: '빈 운전석', when: '초가을 저녁, 솔바 기계 공장', map: '전차 공장', turned: true, sky: { night: false, fall: 'rain' }, aim: 0.9, pay: 0.55, slots: 5, foes: [], mission: 'chase', task: { points: [3, 1], party: ['assault', 'rifle', 'mg'], called: '지휘관 분대', flights: 2, shield: 0.22 }, todo: '변전소와 부품 창고 사이에서 적 지휘관의 호위 분대를 찾아 물리치세요',
+    { id: 'e-return', title: '빈 운전석', when: '초가을 저녁, 솔바 기계 공장', map: '조차장', names: { 7: '변전소', 9: '부품 창고' }, sky: { night: false, fall: 'rain' }, aim: 0.9, pay: 0.55, slots: 5, foes: [], mission: 'chase', task: { points: [7, 9], party: ['assault', 'rifle', 'mg'], called: '지휘관 분대', flights: 2, shield: 0.22 }, todo: '변전소와 부품 창고 사이에서 적 지휘관의 호위 분대를 찾아 물리치세요',
       intro: [
         ['dunya', '솔바 기계 공장으로 우리 전화국 발전차가 끌려갑니다. 독일군 장교 차 뒤에 매달려서 앞바퀴가 저만큼 떴어요.', 3],
         ['rada', '발전차를 찾아와야 전화국 문을 열지. 언제까지 나를 양수장에 앉혀 놓고 온 동네 사람을 여기까지 걷게 할래?', 0, { face: 'angry' }],

@@ -61,7 +61,7 @@ SAGAS.isle = {
         ['hori', '아이고, 그 배가 댁의 배였습니까. 이다야, 우리 거 한 척 빼 드려라. 내가 가서 줄 받겠습니다.', 0, { face: 'smile' }],
       ],
     },
-    { id: 'i-slip', title: '한 물때만', when: '초가을 저녁, 아르네 동쪽 물골', map: '갈대 습지', sky: { night: false, fall: 'mist' }, aim: 0.78, pay: 0.45, slots: 3, foes: [], mission: 'seize', task: { points: [5] }, posts: [[5, 'rifle', 'mg']], lend: ['assault', 'mg'], join: [['mg', '이와세']], todo: '널빤지 갈림길을 빼앗아 1분 30초 동안 지키세요',
+    { id: 'i-slip', title: '한 물때만', when: '초가을 저녁, 아르네 동쪽 물골', map: '갯벌 나루', sky: { night: false, fall: 'mist' }, aim: 0.78, pay: 0.45, slots: 3, foes: [], mission: 'seize', task: { points: [5] }, posts: [[5, 'rifle', 'mg']], lend: ['assault', 'mg'], join: [['mg', '이와세']], todo: '널빤지 갈림길을 빼앗아 1분 30초 동안 지키세요',
       intro: [
         ['lisa', '중사님, 어제 내 배 한 번 대 줬다고 이 물골을 다 안내하래요?', 3, { face: 'angry' }],
         ['hori', '나라에서 큰 배가 옵니다. 갈대밭 어디로 들어와야 배 밑이 안 닿을지 좀 봐 주십시오.', 5],
@@ -85,7 +85,7 @@ SAGAS.isle = {
         ['lisa', '헤엄쳐서 가요?', 0, { face: 'angry' }],
       ],
     },
-    { id: 'i-salt', title: '어머니 몫', when: '가을비 내리는 낮, 아르네 북쪽 밭', map: '가을 산울타리', sky: { night: false, fall: 'rain' }, aim: 0.78, pay: 0.64, slots: 3, foes: [], mission: 'raid', task: { route: [2, 5, 8] }, posts: [[5, 'rifle']], lend: ['rocket', 'mg'], join: ['nishi'], todo: '방앗간 길과 가운데 농장을 지나는 적 수송차 6대 중 4대를 막으세요',
+    { id: 'i-salt', title: '어머니 몫', when: '가을비 내리는 낮, 아르네 북쪽 밭', map: '계단밭', sky: { night: false, fall: 'rain' }, aim: 0.78, pay: 0.64, slots: 3, foes: [], mission: 'raid', task: { route: [2, 5, 8] }, posts: [[5, 'rifle']], lend: ['rocket', 'mg'], join: ['nishi'], todo: '방앗간 길과 가운데 농장을 지나는 적 수송차 6대 중 4대를 막으세요',
       intro: [
         ['nishi', '중대장님, 니시 상병입니다. 착검 돌격대를 데리고 북쪽 밭에 왔습니다. 오늘부터 저희도 제18중대랍니다!', 2, { face: 'smile' }],
         ['hori', '어서 와라. 저 산울타리 뒤에 자리 좀 잡아 봐. 방앗간 길로 적 군수 차량이 내려온다.', 5],
@@ -230,7 +230,7 @@ SAGAS.isle = {
         ['ida', '중사님, 다음에 또 누구한테 기다리라고 전할 땐... 몇 시까지인지도 일러 주십시오.', 0, { face: 'sad' }],
       ],
     },
-    { id: 'i-casting', title: '두 벌의 포대', when: '한겨울 낮, 아르네 동쪽 조선소', map: '전차 공장', sky: { night: false, fall: 'clear' }, foe: 'soviet', aim: 0.87, pay: 0.6, slots: 4, foes: [], mission: 'lines', task: { points: [2, 5, 8] }, posts: [[2, 'rifle'], [5, 'mg', 'rifle'], [8, 'rifle', 'mg']], lend: ['assault'], join: ['kawai'], todo: '서쪽 하역장과 조립 공장과 동쪽 하역장의 방어선을 차례로 뚫으세요',
+    { id: 'i-casting', title: '두 벌의 포대', when: '한겨울 낮, 아르네 동쪽 조선소', map: '조선소', sky: { night: false, fall: 'clear' }, foe: 'soviet', aim: 0.87, pay: 0.6, slots: 4, foes: [], mission: 'lines', task: { points: [2, 5, 8] }, posts: [[2, 'rifle'], [5, 'mg', 'rifle'], [8, 'rifle', 'mg']], lend: ['assault'], join: ['kawai'], todo: '서쪽 하역장과 조립 공장과 동쪽 하역장의 방어선을 차례로 뚫으세요',
       intro: [
         ['kawai', '조선소 서쪽 포대 척탄통반장 가와이 하사입니다. 중대장님, 오늘부터 저희 반은 여기서 쏩니다.', 2],
         ['hori', '반갑습니다. 소련군이 조선소 안까지 들어왔습니다. 교대할 부대에 넘겨줄 포대부터 도로 찾아야겠습니다.', 5, { face: 'smile' }],
@@ -325,7 +325,7 @@ SAGAS.isle = {
         ['hori', '이다야, 취사장에 가서 니시 밥 한 그릇 남겨 놓으라고 해라. 이 녀석이 저녁을 아직 못 먹었다.', 0, { face: 'sad' }],
       ],
     },
-    { id: 'i-market', title: '섬을 판 자리', when: '이른 봄 비 오는 낮, 자렌 북쪽 어시장', map: '시가지 교차로', sky: { night: false, fall: 'rain' }, aim: 0.7, pay: 0.33, slots: 4, foes: [], mission: 'chase', task: { points: [4, 5], party: ['assault', 'rifle'], called: '관측장교 분대' }, todo: '성당 앞 네거리와 중앙 광장 사이에서 관측장교의 호위 분대를 찾아 물리치세요',
+    { id: 'i-market', title: '섬을 판 자리', when: '이른 봄 비 오는 낮, 자렌 북쪽 어시장', map: '어시장', sky: { night: false, fall: 'rain' }, aim: 0.61, pay: 0.26, slots: 4, foes: [], mission: 'chase', task: { points: [4, 5], party: ['assault', 'rifle'], called: '관측장교 분대' }, todo: '성당 앞 네거리와 중앙 광장 사이에서 관측장교의 호위 분대를 찾아 물리치세요',
       intro: [
         ['oki', '중대장, 자렌 어시장에 배만 대면 포탄이 날아오오. 저 위에 우리 배를 세고 앉은 놈이 있소.', 4],
         ['hori', '섬에서 우리 중대를 실어 나른 배들입니다. 마지막 짐은 내리게 해 드려야죠. 올라가 보겠습니다.', 5],
@@ -420,7 +420,7 @@ SAGAS.isle = {
         ['oki', '기관실, 불 꺼라. 저쪽에서 우리 불까지 세겠다. 이다 이병, 하사한테는... 내가 나가서 배를 찾아보겠다고 하시오.', 0, { face: 'sad' }],
       ],
     },
-    { id: 'i-southsea', title: '갑판이 있던 곳', when: '여름비 내리는 오후, 자렌 바깥 남쪽 해협', map: 'naval', sky: { night: false, fall: 'rain' }, aim: 0.9, pay: 0.85, slots: 5, foes: ['destroyer', 'boat', 'cruiser'], score: [240, 240], ships: ['cruiser', 'destroyer', 'destroyer', 'boat', 'boat'], todo: '북쪽과 가운데와 남쪽 해협을 장악해 적 점수를 바닥내세요',
+    { id: 'i-southsea', title: '갑판이 있던 곳', when: '여름비 내리는 오후, 자렌 바깥 남쪽 해협', map: 'stormsea', sky: { night: false, fall: 'rain' }, aim: 0.78, pay: 0.64, slots: 5, foes: ['destroyer', 'boat', 'cruiser'], score: [240, 240], ships: ['cruiser', 'destroyer', 'destroyer', 'boat', 'boat'], todo: '북쪽과 가운데와 남쪽 해협을 장악해 적 점수를 바닥내세요',
       intro: [
         ['oki', '자렌을 빠져나온 배들이 남쪽 해협에서 비에 흩어졌소. 저 등대 밑에 모아서 세른까지 데려갈 참이오.', 6],
         ['seta', '함장님, 자렌에서 저더러 환자들을 선착장에 내려놓고 기다리라고 하셨죠. 그날 밤 어디까지 나가셨어요?', 0, { face: 'sad' }],
@@ -515,7 +515,7 @@ SAGAS.isle = {
         ['nishi', '리사 씨, 동생분 만나시면 첫마디는 좀 좋은 걸로 해 주십시오. 저도 어머니한테 그 얘기부터 들을까 봐 겁납니다.', 0, { face: 'sad' }],
       ],
     },
-    { id: 'i-double', title: '같은 사람의 오른손', when: '한여름 맑은 낮, 드란 바닷길 동쪽 들', map: '끝없는 벌판', sky: { night: false, fall: 'clear' }, foe: 'soviet', aim: 0.7, pay: 0.42, slots: 5, foes: [], mission: 'armour', lend: ['at', 'tank'], task: { need: 3 }, posts: [[4, 'tank'], [5, 'tank'], [8, 'tank']], todo: '동쪽 들판과 갈림길을 따라오는 적 전차 3대를 부수세요',
+    { id: 'i-double', title: '같은 사람의 오른손', when: '한여름 맑은 낮, 드란 바닷길 동쪽 들', map: '벌판 비행장', names: { 4: '동쪽 들판', 8: '갈림길' }, sky: { night: false, fall: 'clear' }, foe: 'soviet', aim: 0.6, pay: 0.32, slots: 5, foes: [], mission: 'armour', lend: ['at', 'at', 'tank', 'rocket'], task: { need: 3, most: [1, 1, 2, 3], limit: 900 }, posts: [[4, 'tank'], [5, 'tank']], todo: '동쪽 들판과 갈림길을 따라오는 적 전차 3대를 부수세요',
       intro: [
         ['kawai', '중대장님, 드란 동쪽 들판에서 적 전차 세 대가 우리 차들을 쫓아옵니다. 북쪽 공장으로 가는 길입니다.', 4],
         ['ida', '갈림길 건너에 해안 예비대가 있습니다. 저희하고 나란히 북쪽으로 올라가고 있답니다.', 8],
@@ -564,7 +564,7 @@ SAGAS.isle = {
         ['nishi', '그럼 저하고 말 맞춰 주십시오. 어머니한테는 제가 아직 배를 못 타서 늦는다고요. 타기만 하면 된다고요.'],
       ],
     },
-    { id: 'i-priority', title: '훈장을 보인 사람', when: '늦여름 안개 낀 낮, 아른 남쪽 절벽길', map: '무명 고지', turned: true, sky: { night: false, fall: 'mist' }, foe: 'soviet', aim: 0.9, pay: 0.85, slots: 5, foes: ['mg', 'assault', 'mortar'], until: 360, score: [240, 300], dies: { nishi: '아른 착검 돌격대' }, todo: '남쪽 능선과 무명 고지와 북쪽 능선에서 6분을 버틴 뒤 물러나세요',
+    { id: 'i-priority', title: '훈장을 보인 사람', when: '늦여름 안개 낀 낮, 아른 남쪽 절벽길', map: '절벽 동굴길', sky: { night: false, fall: 'mist' }, foe: 'soviet', aim: 0.9, pay: 0.85, slots: 5, foes: ['mg', 'assault', 'mortar'], until: 360, score: [240, 300], dies: { nishi: '아른 착검 돌격대' }, todo: '남쪽 능선과 절벽 고지와 북쪽 능선에서 6분을 버틴 뒤 물러나세요',
       intro: [
         ['nishi', '중대장님, 저 오늘 집에 가도 됩니까?', 0, { face: 'smile' }],
         ['ida', '절벽 밑에서 작은 배로 나가면 귀환선에 옮겨 탈 수 있답니다. 훈장 받은 사람부터요.', 5, { face: 'smile' }],
@@ -636,7 +636,7 @@ SAGAS.isle = {
         ['ida', '중사님, 그 편지 좀 같이 찾아 주십시오. 제가 어머니한테 아주 못되게 썼습니다.', 0, { face: 'sad' }],
       ],
     },
-    { id: 'i-master', title: '다녀왔습니다', when: '늦여름 새벽, 아른 외항 송신소', map: '저유소', turned: true, sky: { night: false, fall: 'mist' }, foe: 'soviet', aim: 0.9, pay: 0.55, slots: 5, foes: [], mission: 'deed', task: { points: [3, 5, 9], deed: 'blow' }, posts: [[3, 'rifle', 'mg'], [5, 'mg', 'rifle'], [9, 'rifle', 'rifle']], todo: '펌프장과 중앙 밸브실과 정유탑의 군용 이송 장치를 폭파하세요',
+    { id: 'i-master', title: '다녀왔습니다', when: '늦여름 새벽, 아른 외항 송신소', map: '송신소 곶', sky: { night: false, fall: 'mist' }, foe: 'soviet', aim: 0.9, pay: 0.55, slots: 5, foes: [], mission: 'deed', task: { points: [3, 5, 9], deed: 'blow' }, posts: [[3, 'rifle', 'mg'], [5, 'mg', 'rifle'], [9, 'rifle', 'rifle']], todo: '펌프장과 중앙 밸브실과 정유탑의 군용 이송 장치를 폭파하세요',
       intro: [
         ['oki', '아른 외항에서 우리 배들이 빠지고 있소. 마지막 배가 떨어지면 저 송신소 옆에서 기름을 끊어 주시오.', 3],
         ['kawai', '부두를 뺏기면 적이 우리 기름을 그대로 받아 갑니다. 펌프장부터 폭약을 달겠습니다.', 3],

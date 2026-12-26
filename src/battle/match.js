@@ -164,7 +164,7 @@ function units(t, own, foes, dt) {
     if (robotGuard(s, foes) || robotMedic(s, own, foes)) continue;
     if (robotScout(s, own, foes) || robotCarrier(s, own, foes) || robotBoard(s, own, foes)) continue;
     if (robotFetch(s, foes)) continue;
-    if (robotOil(s, foes)) continue; // terrain-more.js
+    if (robotOil(s, foes) || robotRules(s, foes)) continue; // terrain-more.js, terrain-story.js
     if (robotDig(s, own, foes)) continue;
     if (robotCover(s) || robotRocket(s, foes) || robotTorch(s, own, foes) || robotArmour(s, foes) || robotSniper(s, own, foes) || robotHouse(s, foes) || robotHunt(s, own, foes) || robotLurk(s, foes)) continue;
     if (atBase(s) && isTank(s) && s.state === 'hold' && frac < .95) continue;

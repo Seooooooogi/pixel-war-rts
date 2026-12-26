@@ -116,6 +116,7 @@ function coverChange(changes, from, force = 1) { // changes: [thing, new stage]
   coverRedraw(changes.map(([t]) => t));
   for (const [t] of changes) coverDebris(t, from, force);
   for (const [t, stage] of changes) if (t.oil && stage) oilGoes(t); // terrain-more.js
+  brokeRules(changes); // terrain-story.js
   if (opened) for (const m of men) if (m.vehicle && m.moving) m.field = distanceField(m.goal[0], m.goal[1], cellAt(m.x, m.y), 1e9, gridOf(m.squad.type)); // a tank on its way may take the gap
   near.forEach((s, k) => {
     if (coverMean(s) > before[k] - .35) return;

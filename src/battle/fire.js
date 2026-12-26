@@ -112,6 +112,7 @@ function burst(b) { // b: where, whose, which weapon, and the tank it struck, if
   shellForts(b); doorBlast(b);
   if (w.size > .6 && !chart.indoor && !house && !navAt(b.x, b.y) && kindAt(b.x, b.y) !== KIND_WATER && !chart.bridge(b.x, b.y)) scorch(b.x, b.y);
   if (w.size >= .6 && onIce(b.x, b.y)) breakIce(b);
+  burstRules(b); // terrain-story.js
   coverBlast(b.x, b.y, w.wreck, w.blast);
   if (b.struck) { if (b.struck.hp > 0) dent(b.struck, w, fx, fy, b.by); }
   for (const q of squads) {
