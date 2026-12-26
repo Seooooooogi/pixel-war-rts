@@ -24,6 +24,7 @@ const MEDALS = (() => {
     { id: 'east', icon: 'book', name: '동쪽에서 온 길', about: '소련군 스토리를 끝까지 마치기', count: c => c.east, goal: () => SAGAS.east.chapters.length },
     { id: 'isle', icon: 'book', name: '섬에 남은 이름', about: '일본군 스토리를 끝까지 마치기', count: c => c.isle, goal: () => SAGAS.isle?.chapters.length || 30 },
     { id: 'conquest', icon: 'map', name: '온 땅을 하나로', about: '점령 캠페인에서 적 사령부를 점령하기', count: c => c.conquests, goal: 1 },
+    { id: 'fourway', icon: 'flag', name: '마지막 깃발', about: '점령 캠페인 4파전에서 이기기', count: c => c.fourways, goal: 1 },
     { id: 'ends', icon: 'book', name: '다른 길로', about: '모든 스토리의 결말을 모두 보기', count: c => c.ends, goal: () => Object.values(SAGAS).reduce((n, s) => n + s.ends.length, 0) },
   ] },
   { part: '이기는 방법', list: [
@@ -89,7 +90,7 @@ const recordBook = (() => {
     const all = kept.list, rated = all.filter(g => g.rates), top = k => Math.max(0, ...all.map(g => g.top[k])), done = stored('pixelwar-stages')?.done || {};
     let run = 0, streak = 0; for (const g of rated) { run = g.won ? run + 1 : 0; streak = Math.max(streak, run); }
     return { all, rated, won: rated.filter(g => g.won), streak, run, down: top(0), tanks: top(1), rank: top(2), maps: MAPS.filter(m => !m.custom).map(m => m.name),
-      stages: STAGES.filter(s => done[s.id]).length, conquests: stored('pixelwar-conquest')?.wins?.length || 0, chapters: number(stored('pixelwar-saga')?.at, SAGAS.home.chapters.length), river: number(stored('pixelwar-saga-river')?.at, SAGAS.river.chapters.length), east: number(stored('pixelwar-saga-east')?.at, SAGAS.east.chapters.length), isle: number(stored('pixelwar-saga-isle')?.at, SAGAS.isle?.chapters.length || 30), ends: ['pixelwar-saga', 'pixelwar-saga-river', 'pixelwar-saga-east', 'pixelwar-saga-isle'].reduce((n, k) => n + (stored(k)?.ends?.length || 0), 0) }; // what was won before there was a record book counts here
+      stages: STAGES.filter(s => done[s.id]).length, conquests: stored('pixelwar-conquest')?.wins?.length || 0, fourways: stored('pixelwar-conquest')?.wins?.filter?.(w => w?.armies === 4).length || 0, chapters: number(stored('pixelwar-saga')?.at, SAGAS.home.chapters.length), river: number(stored('pixelwar-saga-river')?.at, SAGAS.river.chapters.length), east: number(stored('pixelwar-saga-east')?.at, SAGAS.east.chapters.length), isle: number(stored('pixelwar-saga-isle')?.at, SAGAS.isle?.chapters.length || 30), ends: ['pixelwar-saga', 'pixelwar-saga-river', 'pixelwar-saga-east', 'pixelwar-saga-isle'].reduce((n, k) => n + (stored(k)?.ends?.length || 0), 0) }; // what was won before there was a record book counts here
   }
   const goalOf = (m, c) => typeof m.goal === 'function' ? m.goal(c) : m.goal;
   function award() { // the medals that are new now

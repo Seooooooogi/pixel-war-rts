@@ -3,7 +3,8 @@
 //   a turn     the player attacks one region next to his own (a battle) or waits; then the enemy may strike back at one of the player's regions; then both are paid
 //   s          the whole campaign, plain data, see newWar(). s.owner[region] is 0 for the player, 1 for the enemy
 //   battle.conquest   marks a battle of the campaign and holds all of its state, so it is saved with the match and gone with the next newBattle()
-// The two sides here are the player and the computer; which factions they are is s.side and s.foe, names in FACTIONS.
+// The two sides here are the player and the computer; which factions they are is s.side and s.foe, names in FACTIONS. With three or four armies there is s.camps as well and s.owner goes up to 3: conquestarmies.js.
+// A battle always has two sides, the player and one army of the computer: battle.conquest.foe is its number in s.owner.
 'use strict';
 const WAR = {
   stock: [220, 30], army: ['rifle', 'rifle', 'mg'], most: 8,         // at the start; most: squads in the army
@@ -70,9 +71,10 @@ const WAR_NAMES = ['샛별', '쇠망치', '회색 늑대', '붉은 매', '북극
 
 /* ---------- the campaign ---------- */
 // army: the squads that go from battle to battle: id, type, name, rank, xp, fights, down. worn[region]: attacks that failed there. guards[region]: squads that hold it. threat: what the enemy means to do after this turn; siege: what he is doing, until it is answered
-function newWar(side, foe, boss, seed = Date.now() % 1e9) {
-  const s = { v: 1, run: Date.now(), seed, side, foe, boss, turn: 1, level: null, owner: {}, guards: {}, worn: {}, stock: WAR.stock.slice(), army: [], next: 1, fallen: [], threat: null, siege: null, news: [], fights: 0, won: 0, time: 0, over: null };
+function newWar(side, foe, boss, seed = Date.now() % 1e9) { // foe: a faction, or a list of two or three for a war of more armies
+  const s = { v: 1, run: Date.now(), seed, side, foe: Array.isArray(foe) ? foe[0] : foe, boss, turn: 1, level: null, owner: {}, guards: {}, worn: {}, stock: WAR.stock.slice(), army: [], next: 1, fallen: [], threat: null, siege: null, news: [], fights: 0, won: 0, time: 0, over: null };
   for (const r of WAR_LAND) { s.owner[r.id] = r.own ? 0 : 1; s.guards[r.id] = r.id === 'home' ? 2 : r.own ? 1 : 0; }
+  if (Array.isArray(foe) && foe.length > 1) warSeat(s, foe);
   for (const type of WAR.army) warJoin(s, type);
   return s;
 }
@@ -86,12 +88,12 @@ function warJoin(s, type, rank = 0, xp = 0) { // a new squad in the army, with a
   return m;
 }
 function warLinked(s, t, without) { // the regions of a side that hang together with its headquarters; only those give anything. without: as if this one were lost
-  const out = new Set(), next = s.owner[WAR_HOME[t]] === t ? [WAR_HOME[t]] : [];
+  const out = new Set(), home = warCamps(s)[t].home, next = s.owner[home] === t ? [home] : [];
   while (next.length) { const k = next.pop(); if (out.has(k) || k === without) continue; out.add(k); for (const n of WAR_AT[k].links) if (s.owner[n] === t) next.push(n); }
   return out;
 }
 const warHas = (s, t, kind) => [...warLinked(s, t)].filter(k => WAR_AT[k].kind === kind).length;
-const warTargets = s => WAR_LAND.filter(r => s.owner[r.id] === 1 && r.links.some(k => s.owner[k] === 0 && warLinked(s, 0).has(k))).map(r => r.id); // only from where supply reaches
+const warTargets = s => WAR_LAND.filter(r => s.owner[r.id] !== 0 && r.links.some(k => s.owner[k] === 0 && warLinked(s, 0).has(k))).map(r => r.id); // only from where supply reaches
 const warPay = s => [...warLinked(s, 0)].reduce((a, k) => a.map((v, n) => v + WAR_KINDS[WAR_AT[k].kind].pay[n]), [0, 0]);
 const warSlots = s => Math.min(WAR.slotsMost, WAR.slots + warHas(s, 0, 'camp'));
 const warFits = (m, r) => !warGround(r).naval && !(warGround(r).indoor && INDOOR.out.includes(m.type));
@@ -103,11 +105,11 @@ function warPicks(s, r) { // whom to take when the player has not chosen: the be
 }
 function warSky(s, r) { const list = r.sky; return { night: hash(s.turn * 3 + r.at[0], r.at[1]) > .82 && !warGround(r).indoor, fall: list[Math.floor(hash(s.turn + r.at[0], r.at[1] + 7) * list.length)] }; }
 function warPower(s, t, r) { // what the land gives a side in a battle for region r
-  const own = [...warLinked(s, t)].map(k => WAR_KINDS[WAR_AT[k].kind]), n = Object.values(s.owner).filter(o => o === t).length, sum = f => own.reduce((a, k) => a + (k[f] || 0), 0), kinds = f => own.filter(k => k === WAR_KINDS[f]).length;
-  const brace = 1 + clamp(WAR.brace[0] * (WAR_LAND.length - n - 3), 0, WAR.brace[1]), up = (1 + Math.min(WAR.grow[1], WAR.grow[0] * (s.turn - 1))) * brace, w = r.strength, hard = (r.hard || 1) * (1 - Math.min(WAR.tire[1], WAR.tire[0] * (s.worn[r.id] || 0)));
-  const all = { works: Math.min(WAR.tanks, kinds('works')), air: kinds('air') > 0, ports: Math.min(WAR.ships[t], kinds('port')) };
+  const own = [...warLinked(s, t)].map(k => WAR_KINDS[WAR_AT[k].kind]), n = warCount(s, t), sum = f => own.reduce((a, k) => a + (k[f] || 0), 0), kinds = f => own.filter(k => k === WAR_KINDS[f]).length;
+  const brace = 1 + clamp(WAR.brace[0] * (warCount(s, 0) - 3), 0, WAR.brace[1]), up = (1 + Math.min(WAR.grow[1], WAR.grow[0] * (s.turn - 1))) * brace, w = r.strength, many = s.camps?.length, crowd = k => many ? WAR.many[k][many] : 1, hard = (r.hard || 1) * (1 - Math.min(WAR.tire[1], WAR.tire[0] * (s.worn[r.id] || 0)));
+  const all = { works: Math.min(WAR.tanks, kinds('works')), air: kinds('air') > 0, ports: Math.min(WAR.ships[t ? 1 : 0], kinds('port')) };
   const seen = t && r.links?.some(k => WAR_AT[k].kind === 'post' && s.owner[k] === 0 && warLinked(s, 0).has(k)) ? WAR.post : 1;
-  return t ? { ...all, cap: Math.min(WAR.cap[2], WAR.foeCap[0] + WAR.foeCap[1] * w + (n >> 2)), men: (WAR.foeMen[0] + WAR.foeMen[1] * sum('farm')) * WAR.foePay[w] * up * hard, fuel: Math.min(WAR.foeFuel[2], WAR.foeFuel[0] + WAR.foeFuel[1] * sum('oil')), aim: WAR.foeAim[w] * hard * brace * seen }
+  return t ? { ...all, cap: Math.min(WAR.cap[2], WAR.foeCap[0] + WAR.foeCap[1] * w + (n >> 2)), men: (WAR.foeMen[0] + WAR.foeMen[1] * sum('farm')) * WAR.foePay[w] * up * hard * crowd('pay'), fuel: Math.min(WAR.foeFuel[2], WAR.foeFuel[0] + WAR.foeFuel[1] * sum('oil')), aim: WAR.foeAim[w] * hard * brace * seen * crowd('aim') }
     : { ...all, cap: Math.min(WAR.cap[2], WAR.cap[0] + WAR.cap[1] * Math.max(0, n - 3)), men: WAR.men[0] + WAR.men[1] * sum('farm'), fuel: Math.min(WAR.fuel[2], WAR.fuel[0] + WAR.fuel[1] * sum('oil')), aim: 1 };
 }
 
@@ -122,48 +124,49 @@ function warRecruit(s, type) {
 const warWhyNoGuard = (s, k) => s.owner[k] !== 0 ? '아군 지역이 아닙니다' : s.guards[k] >= WAR.guards ? '수비대가 가득 찼습니다' : s.stock[0] < WAR.guardPrice ? '인력이 모자랍니다' : '';
 function warGuard(s, k) { if (warWhyNoGuard(s, k)) return false; s.stock[0] -= WAR.guardPrice; s.guards[k]++; return true; }
 const warOdds = (s, a, level) => { const o = WAR.odds; return clamp(o.base + o.guard * s.guards[a.to] - o.power * (a.power - 1) + o.level[level], o.least, o.most); }; // that the guards hold without the player
-const warCan = (s, a) => !!a && s.owner[a.to] === 0 && s.owner[a.from] === 1 && warLinked(s, 1).has(a.from); // the place it was to come from may have been taken
+const warCan = (s, a) => !!a && s.owner[a.to] === 0 && s.owner[a.from] === (a.by || 1) && warLinked(s, a.by || 1).has(a.from); // the place it was to come from may have been taken
 function warPlan(s, level) { // at the start of a turn: what the enemy means to do after it
   s.threat = null;
   if (s.turn <= WAR.peace || warDice(s) > WAR.strike[level]) return;
-  const from = warLinked(s, 1), ways = [], land = Object.values(s.owner).filter(o => o === 1).length;
-  for (const b of from) for (const a of WAR_AT[b].links) if (s.owner[a] === 0) { const p = WAR_KINDS[WAR_AT[a].kind]; ways.push([(a === 'home' ? 150 : p.pay[0] + p.pay[1] * 2 + 30) / (1 + s.guards[a]), a, b]); }
+  const ways = [];
+  for (const t of warFoes(s)) for (const b of warLinked(s, t)) for (const a of WAR_AT[b].links) if (s.owner[a] === 0) { const p = WAR_KINDS[WAR_AT[a].kind]; ways.push([(a === 'home' ? 150 : p.pay[0] + p.pay[1] * 2 + 30) / (1 + s.guards[a]), a, b, t]); }
   if (!ways.length) return;
   let roll = warDice(s) * ways.reduce((n, w) => n + w[0], 0);
   const w = ways.find(q => (roll -= q[0]) <= 0) || ways[0];
-  s.threat = { to: w[1], from: w[2], power: 1 + (s.turn > 6) + (land > 8), roll: warDice(s) };
+  s.threat = { to: w[1], from: w[2], power: 1 + (s.turn > 6) + (warCount(s, w[3]) > (s.camps ? WAR.many.big - 1 : 8)), roll: warDice(s), by: w[3] };
 }
 function warTurnEnds(s, level) { // the player has done what he wanted: the enemy moves, or the next turn begins
   if (s.over) return;
-  if (warCan(s, s.threat)) { s.siege = s.threat; s.threat = null; } else warTurn(s, level);
+  if (warCan(s, s.threat)) { s.siege = s.threat; s.threat = null; if (s.camps) s.struck = s.siege.by; } else warTurn(s, level);
 }
 function warTurn(s, level) {
+  if (s.camps) warClash(s);
   s.turn++; s.siege = null;
   const pay = warPay(s); s.stock = s.stock.map((v, n) => Math.min(1500, v + pay[n]));
   warPlan(s, level);
 }
 function warWait(s, level) { s.news = ['이번 턴은 쉬었습니다.']; warTurnEnds(s, level); }
 function warTaken(s, k, guards) { // the player has won a region: what it brings, and which regions of the enemy are cut off now
-  const news = [], r = WAR_AT[k], pay = WAR_KINDS[r.kind].pay;
+  const news = [], r = warAt(s, k), pay = WAR_KINDS[r.kind].pay, was = s.owner[k], base = warSeatOf(s, k) === was;
   s.owner[k] = 0; s.guards[k] = guards; delete s.worn[k];
-  if (k === WAR_HOME[1]) { s.over = 'won'; return ['적 사령부를 점령했습니다. 전쟁이 끝났습니다.']; }
+  if (base && warFoes(s).length < 2) { s.over = 'won'; if (s.camps) s.camps[was].out = { turn: s.turn, by: 0 }; return [`${s.camps ? '마지막 남은 ' : ''}${r.name}를 점령했습니다. 전쟁이 끝났습니다.`]; }
   s.stock = s.stock.map((v, n) => v + pay[n]);
   news.push(`${r.name} 점령. ${WAR_KINDS[r.kind].line}.`);
-  const linked = warLinked(s, 1), cut = WAR_LAND.filter(q => s.owner[q.id] === 1 && !linked.has(q.id));
-  for (const q of cut) { s.owner[q.id] = 0; s.guards[q.id] = 0; }
-  if (cut.length) news.push(`사령부와 길이 끊긴 ${cut.map(q => q.name).join(', ')}의 적이 항복했습니다.`);
+  if (base) return [...news, ...warFall(s, was, 0)];
+  const cut = warCut(s, was, 0);
+  if (cut.length) news.push(`사령부와 길이 끊긴 ${cut.map(q => q.name).join(', ')}의 ${warArmy(s, was)}이 항복했습니다.`);
   return news;
 }
-function warLost(s, k) {
-  s.owner[k] = 1; s.guards[k] = 0;
-  if (k === WAR_HOME[0]) { s.over = 'lost'; return ['사령부를 빼앗겨 전쟁에서 졌습니다.']; }
+function warLost(s, k, by = 1) {
+  s.owner[k] = by; s.guards[k] = 0;
+  if (k === WAR_HOME[0]) { s.over = 'lost'; return [s.camps ? `${warArmy(s, by)}에게 사령부를 빼앗겨 전쟁에서 졌습니다.` : '사령부를 빼앗겨 전쟁에서 졌습니다.']; }
   const linked = warLinked(s, 0), cut = WAR_LAND.filter(q => s.owner[q.id] === 0 && !linked.has(q.id));
-  return [`적이 ${josa(WAR_AT[k].name, '을', '를')} 빼앗았습니다.`, ...cut.length ? [`${cut.map(q => q.name).join(', ')}: 사령부와 길이 끊겨 혜택을 얻지 못합니다.`] : []];
+  return [`${warArmy(s, by)}이 ${josa(warAt(s, k).name, '을', '를')} 빼앗았습니다.`, ...cut.length ? [`${cut.map(q => q.name).join(', ')}: 사령부와 길이 끊겨 혜택을 얻지 못합니다.`] : []];
 }
 function warLeave(s, level) { // the guards are left alone with it
   const a = s.siege; if (!a) return null;
   const held = a.roll < warOdds(s, a, level);
-  s.news = held ? [`${WAR_AT[a.to].name} 수비대가 적의 공격을 막아 냈습니다.`] : warLost(s, a.to);
+  s.news = held ? [`${warAt(s, a.to).name} 수비대가 ${warArmy(s, a.by || 1)}의 공격을 막아 냈습니다.`] : warLost(s, a.to, a.by);
   if (held) s.guards[a.to] = Math.max(0, s.guards[a.to] - 1);
   s.siege = null;
   if (!s.over) warTurn(s, level);
@@ -172,9 +175,9 @@ function warLeave(s, level) { // the guards are left alone with it
 
 /* ---------- a battle of the campaign ---------- */
 function beginConquest(s, job) { // right after newBattle(level), which has to know the sides. job: { kind: 'attack' or 'defend', region, picks }
-  const r = WAR_AT[job.region], here = warGround(r), attack = job.kind === 'attack', strong = attack ? r.strength : s.siege?.power || 1, power = [warPower(s, 0, r), warPower(s, 1, attack ? r : { strength: strong })];
+  const r = warAt(s, job.region), here = warGround(r), attack = job.kind === 'attack', foe = warFoeOf(s, job), strong = attack ? r.strength : s.siege?.power || 1, power = [warPower(s, 0, r), warPower(s, foe, attack ? r : { strength: strong })];
   if (!attack) { power[1].aim *= WAR.raid.aim; power[1].men *= WAR.raid.pay; }
-  const g = battle.conquest = { run: s.run, turn: s.turn, kind: job.kind, region: r.id, picks: (job.picks || warPicks(s, r)).filter(id => s.army.some(m => m.id === id && warFits(m, r))).slice(0, warSlots(s)), power, sent: [], tanks: [0, 0], until: attack || here.naval ? 0 : WAR.until };
+  const g = battle.conquest = { run: s.run, turn: s.turn, kind: job.kind, region: r.id, picks: (job.picks || warPicks(s, r)).filter(id => s.army.some(m => m.id === id && warFits(m, r))).slice(0, warSlots(s)), power, sent: [], tanks: [0, 0], until: attack || here.naval ? 0 : WAR.until, foe, hq: !!r.hq };
   for (const t of [0, 1]) { battle.pay[t] *= power[t].men; battle.aim[t] *= power[t].aim; }
   if (battle.level > 2) { battle.aim[1] *= WAR.fourth; battle.pay[1] *= WAR.fourth; }
   score = score.map(() => WAR.score);
@@ -199,7 +202,8 @@ function beginConquest(s, job) { // right after newBattle(level), which has to k
   return g;
 }
 const warFlag = (k, t) => Object.assign(POINTS[k], { owner: t, hold: 1, by: t });
-const warStyle = g => g.kind === 'defend' ? 'rush' : WAR_AT[g.region].style || 'plain';
+const warFoeOf = (s, job) => (job.kind === 'attack' ? s.owner[job.region] : s.siege?.by) || 1; // which army of the computer a battle is against
+const warStyle = g => g.kind === 'defend' ? 'rush' : g.hq ? WAR_BASE.style : WAR_AT[g.region].style || 'plain';
 {
   const plain = stepMatch, terms = whyNot, strike = whyNoStrike;
   stepMatch = dt => {
@@ -217,7 +221,7 @@ const warStyle = g => g.kind === 'defend' ? 'rush' : WAR_AT[g.region].style || '
   whyNoStrike = t => battle.conquest && !battle.conquest.power[t].air && !runwayFor(t) ? chart.runway ? '활주로 한가운데를 차지해야 폭격을 부를 수 있습니다' : '비행장을 차지해야 폭격을 부를 수 있습니다' : strike(t);
 }
 function conquestAfter(s, won, level) { // the campaign as this battle has left it. Changes s; returns what is worth telling
-  const g = battle.conquest, r = WAR_AT[g.region], attack = g.kind === 'attack', news = { up: [], fallen: [], joined: [], land: [] }, alive = id => squads.find(q => q.id === id && q.men.length);
+  const g = battle.conquest, r = warAt(s, g.region), attack = g.kind === 'attack', news = { up: [], fallen: [], joined: [], land: [] }, alive = id => squads.find(q => q.id === id && q.men.length);
   s.fights++; if (won) s.won++; s.time += Math.round(battle.time);
   s.level = s.level === null ? level : Math.min(s.level, level); // the easiest level that was used
   for (const [id, squad] of g.sent) {
@@ -230,8 +234,8 @@ function conquestAfter(s, won, level) { // the campaign as this battle has left 
   const sent = new Set(g.sent.map(q => q[1])), rest = chart.naval ? [] : squads.filter(q => !q.team && q.men.length && !sent.has(q.id) && !q.guest && !isGuard(q) && !q.convoy && q.type !== 'heavy').sort((a, b) => warWorth(b) - warWorth(a));
   if (won) for (const q of rest.slice(0, 2)) if (q.rank && s.army.length < WAR.most) { rest.splice(rest.indexOf(q), 1); news.joined.push(warJoin(s, q.type, q.rank, q.xp)); }
   const guards = clamp(Math.ceil(rest.length / 2), 1, WAR.guards);
-  if (won) news.land = attack ? warTaken(s, r.id, guards) : (s.guards[r.id] = guards, [`${r.name}에서 적을 물리쳤습니다.`]);
-  else if (attack) { s.worn[r.id] = (s.worn[r.id] || 0) + 1; news.land = [`${r.name} 공격에 실패했습니다. 그곳의 적도 지쳐서 다음 공격은 조금 쉬워집니다.`]; } else news.land = warLost(s, r.id);
+  if (won) news.land = attack ? warTaken(s, r.id, guards) : (s.guards[r.id] = guards, [`${r.name}에서 ${warArmy(s, g.foe || 1)}을 물리쳤습니다.`]);
+  else if (attack) { s.worn[r.id] = (s.worn[r.id] || 0) + 1; news.land = [`${r.name} 공격에 실패했습니다. 그곳의 적도 지쳐서 다음 공격은 조금 쉬워집니다.`]; } else news.land = warLost(s, r.id, g.foe);
   s.news = news.land.slice(); s.siege = null;
   if (!s.over) attack ? warTurnEnds(s, level) : warTurn(s, level);
   return news;

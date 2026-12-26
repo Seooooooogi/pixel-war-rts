@@ -4,13 +4,13 @@
 const WAR_PIC = [480, 280];
 let paintWar; // paintWar(canvas, s, marks): s is the campaign; marks: { pick: a region, open: regions that can be attacked, siege: a region under attack }
 {
-  const [WIDE, HIGH] = WAR_PIC, OURS = [244, 196, 74], THEIRS = [88, 132, 196], WET = [[44, 78, 104], [58, 98, 124], [76, 120, 144], [112, 156, 172]];
+  const [WIDE, HIGH] = WAR_PIC, TONES = [[244, 196, 74], [88, 132, 196], [206, 88, 72], [150, 100, 188]], WET = [[44, 78, 104], [58, 98, 124], [76, 120, 144], [112, 156, 172]];
   const GROUND = { // four tones, dark to light
     grass: [[74, 108, 58], [92, 126, 62], [112, 142, 68], [136, 160, 80]], wheat: [[142, 128, 62], [168, 148, 72], [192, 170, 86], [212, 192, 106]], autumn: [[108, 92, 50], [136, 110, 56], [160, 128, 62], [182, 148, 74]],
     marsh: [[62, 86, 66], [78, 104, 72], [96, 120, 78], [118, 138, 88]], mud: [[92, 74, 58], [114, 92, 68], [136, 110, 80], [156, 130, 94]], desert: [[176, 142, 92], [198, 164, 108], [216, 184, 126], [230, 202, 146]], snow: [[172, 188, 198], [196, 208, 212], [216, 224, 224], [236, 240, 236]],
   };
   const INKY = [28, 27, 25], put = (o, x, y, c) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < WIDE && y < HIGH) o.color[y * WIDE + x] = rgb(...c); }, box = (o, x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(o, x + i, y + j, c); };
-  let land = null;
+  let land = null, built = ''; // built: headquarters besides the two of every campaign, standing in the picture
 
   /* ---------- small things on the ground ---------- */
   function tree(o, x, y, kind) {
@@ -50,7 +50,7 @@ let paintWar; // paintWar(canvas, s, marks): s is the campaign; marks: { pick: a
     snow: (o, x, y, q) => q < .52 ? tree(o, x, y, 'fir') : q < .66 && peak(o, x, y, 9), sea() {},
   };
 
-  function survey() { // which region every spot belongs to, and the ground
+  function survey(more) { // which region every spot belongs to, and the ground
     const N = WIDE * HIGH, o = land = { of: new Uint8Array(N).fill(255), color: new Uint32Array(N), wet: new Uint8Array(N), kept: new Uint8Array(N) };
     for (let y = 0; y < HIGH; y++) for (let x = 0; x < WIDE; x++) {
       const i = y * WIDE + x, u = x + (noise(x * .045, y * .045) - .5) * 26 + (noise(x * .16 + 40, y * .16) - .5) * 9, v = y + (noise(x * .045 + 90, y * .045 + 30) - .5) * 26 + (noise(x * .16, y * .16 + 70) - .5) * 9;
@@ -91,18 +91,20 @@ let paintWar; // paintWar(canvas, s, marks): s is the campaign; marks: { pick: a
     }
     for (let k = 0; k < 26; k++) { const x = 266 + hash(k, 81) * 72 | 0, y = 6 + hash(k, 82) * 44 | 0, w = 4 + hash(k, 83) * 7 | 0; if (o.wet[y * WIDE + x] && o.wet[y * WIDE + x + w]) { box(o, x, y, w, 3, [226, 238, 240]); box(o, x, y + 3, w, 1, [140, 176, 190]); } } // ice
     for (let k = 0; k < 12; k++) { const x = 344 + hash(k, 91) * 70 | 0, y = 234 + hash(k, 92) * 38 | 0; if (o.wet[y * WIDE + x] && Math.hypot(x - 378, y - 254) > 16) { box(o, x, y, 5, 3, [92, 88, 88]); box(o, x + 1, y - 1, 3, 2, [136, 130, 122]); } } // rocks
+    for (const k of more) SIGNS.base(o, WAR_AT[k].at[0], WAR_AT[k].at[1] - 21);
     for (const r of WAR_LAND) SIGNS[r.sign || r.kind](o, r.at[0], r.at[1] - 6);
   }
 
   paintWar = (canvas, s, { pick = null, open = [], siege = null } = {}) => {
-    if (!land) survey();
+    const more = warCamps(s).map(c => c.home).filter(k => !WAR_HOME.includes(k));
+    if (!land || built !== more.join()) { built = more.join(); survey(more); }
     if (canvas.width !== WIDE) { canvas.width = WIDE; canvas.height = HIGH; }
     const g = canvas.getContext('2d'), img = g.createImageData(WIDE, HIGH), out = new Uint32Array(img.data.buffer), { of, color, wet } = land;
-    const owner = WAR_LAND.map(r => s.owner[r.id]), linked = [warLinked(s, 0), warLinked(s, 1)], fed = WAR_LAND.map((r, k) => linked[owner[k]].has(r.id)), chosen = WAR_LAND.findIndex(r => r.id === pick), aim = WAR_LAND.map(r => open.includes(r.id)), hit = WAR_LAND.findIndex(r => r.id === siege);
+    const owner = WAR_LAND.map(r => s.owner[r.id]), linked = warCamps(s).map((c, t) => warLinked(s, t)), fed = WAR_LAND.map((r, k) => linked[owner[k]].has(r.id)), chosen = WAR_LAND.findIndex(r => r.id === pick), aim = WAR_LAND.map(r => open.includes(r.id)), hit = WAR_LAND.findIndex(r => r.id === siege);
     for (let y = 0; y < HIGH; y++) for (let x = 0; x < WIDE; x++) {
       const i = y * WIDE + x, k = of[i]; let c = color[i];
       if (k !== 255) {
-        const m = owner[k] ? THEIRS : OURS, next = [x + 1 < WIDE ? of[i + 1] : k, y + 1 < HIGH ? of[i + WIDE] : k, x ? of[i - 1] : k, y ? of[i - WIDE] : k];
+        const m = TONES[owner[k]], next = [x + 1 < WIDE ? of[i + 1] : k, y + 1 < HIGH ? of[i + WIDE] : k, x ? of[i - 1] : k, y ? of[i - WIDE] : k];
         let q = wet[i] ? .14 : fed[k] ? .2 : .06;
         if (next.some(n => n !== k)) { // the border: thick where the front is
           const front = next.some(n => n !== 255 && n !== k && owner[n] !== owner[k]);
