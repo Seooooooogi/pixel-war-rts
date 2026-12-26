@@ -99,7 +99,7 @@ function refreshPanels() {
     canvas.style.cursor = foe || aimed ? 'crosshair' : own ? 'pointer' : 'default';
     plan = foe || own || aimed ? null : planAt(w.x, w.y);
   } else if (!act && active()) { plan = null; aimed = null; aimedCar = null; canvas.style.cursor = hover && squadAt(hover, me) ? 'pointer' : 'default'; }
-  const list = mine(), cards = $('cards'), key = list.map(s => s.id + s.name).join();
+  const list = mine(), cards = $('cards'), key = list.map(s => `${s.id}${s.name}/${s.slot}`).join();
   for (const s of picked) if (!s.men.length) picked.delete(s);
   if (cards.dataset.key !== key) {
     cards.dataset.key = key;

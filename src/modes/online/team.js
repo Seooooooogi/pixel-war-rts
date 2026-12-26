@@ -82,7 +82,7 @@ const everyBoss = () => [...battle.boss || [], ...(battle.pair?.sides || []).fla
   const match = stepMatch, comeUp = raise, able = whyNot, heavyWhy = whyNoHeavy, call = callSupport, down = land, crate = openParcel, back = refund, chiefs = stepBosses;
   raise = (team, ...rest) => {
     const s = comeUp(team, ...rest);
-    if (pairOn(team)) { s.seat = purseAt[team]; s.slot = 0; for (let k = 1; !s.slot; k++) if (!squads.some(o => o !== s && o.team === team && o.seat === s.seat && o.men.length && o.slot === k)) s.slot = k; }
+    if (pairOn(team)) { s.seat = purseAt[team]; s.slot = 0; for (let k = firstSlot(team, s.seat); !s.slot; k++) if (!squads.some(o => o !== s && o.team === team && o.seat === s.seat && o.men.length && o.slot === k)) s.slot = k; }
     return s;
   };
   stepMatch = dt => { // the income of the side is shared out, and both lines go on

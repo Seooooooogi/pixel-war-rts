@@ -57,7 +57,7 @@ const FIERCE = 1.25; // the level above hard: this many times the hard enemy's a
 function raise(team, type, off = 0) {
   const key = team + type, n = battle.names[key] = (battle.names[key] || 0) + 1, [x, y] = BASES[team], face = chart.front[team], ahead = chart.out[team];
   const s = addSquad(team, type, `${nameOf(team, type)} ${n}`, x + Math.cos(face) * ahead - Math.sin(face) * off, y + Math.sin(face) * ahead + Math.cos(face) * off, face);
-  for (let k = 1; !s.slot; k++) if (!squads.some(o => o !== s && o.team === team && o.men.length && o.slot === k)) s.slot = k;
+  for (let k = firstSlot(team); !s.slot; k++) if (!squads.some(o => o !== s && o.team === team && o.men.length && o.slot === k)) s.slot = k;
   return s;
 }
 const room = (type, t) => { const u = unitOf(t, type); return u.room || u.size; };

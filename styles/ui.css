@@ -39,6 +39,7 @@ canvas.face{--k:1;width:calc(var(--dots)*var(--k)*1px);height:calc(var(--dots)*v
 #strike{text-align:left;line-height:1.2}#strike>span{font-size:12px;font-weight:400}#hud #bar .no{color:#a8a48f}.teaching:not(.teachcalls) #strike,.teaching:not(.teachdig) #dig{display:none!important}#hud #unload{background:var(--sun);color:var(--ink)}
 #cards{position:relative;display:flex;gap:8px;flex-wrap:wrap}
 #cards button{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:8px;row-gap:2px;align-items:center;text-align:left;min-width:142px;padding:6px 10px 9px 6px;touch-action:none}#cards.wide button{touch-action:pan-x}#cards button *{pointer-events:none}
+#cards.sorting button{transition:transform .12s}#cards.sorting .lifted{transition:none;z-index:2;opacity:.9;cursor:grabbing}#cards button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #cards .face{grid-row:1/4;justify-self:center}#cards b{font-size:12px;white-space:nowrap}#cards .short{display:none}
 .face{background:#8f9a5b;box-shadow:inset 0 0 0 1px #0003}#cards button[aria-pressed=true] .face{background:#a9b56b}
 #cards button>.face{box-shadow:0 0 0 2px var(--ink)}

@@ -42,7 +42,7 @@ const MISSION_WAVES = [ // hold: when, and who comes
 /* ---------- the start of a mission ---------- */
 function missionSquad(team, type, x, y, face, name) { // like raise(), but anywhere on the map
   const key = team + type, n = battle.names[key] = (battle.names[key] || 0) + 1, s = addSquad(team, type, name || `${nameOf(team, type)} ${n}`, x, y, face);
-  if (!name) for (let k = 1; !s.slot; k++) if (!squads.some(o => o !== s && o.team === team && o.slot === k)) s.slot = k;
+  if (!name) for (let k = firstSlot(team); !s.slot; k++) if (!squads.some(o => o !== s && o.team === team && o.slot === k)) s.slot = k;
   return s;
 }
 function beginMission(kind) { // right after newBattle()

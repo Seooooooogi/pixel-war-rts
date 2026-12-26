@@ -53,7 +53,7 @@ const matchSave = (() => {
         if (input && !input.checked) { input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); }
       }
       if ($('go').disabled) { addEventListener('mapchosen', () => setTimeout(resume), { once: true }); return; } // the mode has chosen another map
-      putState(state); campaign.resumed(battle.stage);
+      putState(state); keepFirst(); campaign.resumed(battle.stage);
       drop(); picked.clear(); before.clear(); for (const s of mine()) before.set(s, mood(s)); // no news about what was known already
       lead = Math.sign(starsOf(0) - starsOf(1)); warned = score[0] < 50 ? 2 : score[0] < 100 ? 1 : 0;
       cam.x = +view[0] || cam.x; cam.y = +view[1] || cam.y; hold();

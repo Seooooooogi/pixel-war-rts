@@ -117,7 +117,7 @@ MISSION_PLAY.rescue = {
       if ((s.aid += dt) < rule.aid) continue;
       m.state = ''; rule.hunt.slice(0, rule.most[battle.level]).forEach((type, k) => raise(1, type, k * 3 - 1.5));
       s.convoy = false; s.shield = 1; s.fear = 0;
-      for (let k = 1; !s.slot; k++) if (!squads.some(o => o !== s && !o.team && o.men.length && o.slot === k)) s.slot = k;
+      for (let k = firstSlot(0); !s.slot; k++) if (!squads.some(o => o !== s && !o.team && o.men.length && o.slot === k)) s.slot = k;
       hear('ready'); tell(`${s.name} 합류. ${rule.most[battle.level] ? '적이 뒤쫓습니다. ' : ''}본부까지 데려오세요`);
     }
     for (const s of m.cut) if (!s.convoy && s.men.length && !m.found.includes(s.id) && atBase(s)) { m.found.push(s.id); s.weary = false; hear('taken'); tell(`${s.name} 구출 완료`); }
