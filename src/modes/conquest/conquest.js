@@ -95,7 +95,7 @@ const warTargets = s => WAR_LAND.filter(r => s.owner[r.id] === 1 && r.links.some
 const warPay = s => [...warLinked(s, 0)].reduce((a, k) => a.map((v, n) => v + WAR_KINDS[WAR_AT[k].kind].pay[n]), [0, 0]);
 const warSlots = s => Math.min(WAR.slotsMost, WAR.slots + warHas(s, 0, 'camp'));
 const warFits = (m, r) => !warGround(r).naval && !(warGround(r).indoor && INDOOR.out.includes(m.type));
-const warWorth = m => m.rank * 10 + Math.min(9, m.xp);
+const warWorth = m => m.rank * 10 + Math.min(9, m.xp / 10);
 function warPicks(s, r) { // whom to take when the player has not chosen: the best, but not all of one kind
   const fit = s.army.filter(m => warFits(m, r)).sort((a, b) => warWorth(b) - warWorth(a)), out = [];
   for (const limit of [2, 99]) for (const m of fit) if (out.length < warSlots(s) && !out.includes(m) && out.filter(o => o.type === m.type).length < limit) out.push(m);

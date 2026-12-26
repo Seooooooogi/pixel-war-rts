@@ -16,7 +16,7 @@ const warring = {}; // what these parts share: conquestscreen.js, conquestplay.j
       if (Array.isArray(v?.wins)) saved.wins = v.wins.filter(w => w && w.turns > 0 && FACTIONS[w.side]).slice(-50);
       if (s && s.v === 1 && FACTIONS[s.side] && Array.isArray(s.army) && s.army.every(m => UNITS[m.type]) && Array.isArray(s.fallen) && s.stock.every(Number.isFinite)) {
         for (const r of WAR_LAND) { if (s.owner[r.id] !== 0 && s.owner[r.id] !== 1) s.owner[r.id] = 1; s.guards[r.id] = clamp(s.guards[r.id] | 0, 0, WAR.guards); } // a region that came later is the enemy's
-        s.worn ||= {}; saved.now = s;
+        s.worn ||= {}; s.army.forEach(caughtUp); saved.now = s;
       }
     } catch { /* private window or damaged: no campaign yet */ }
   }

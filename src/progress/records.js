@@ -35,7 +35,8 @@ const MEDALS = (() => {
   { part: '분대', list: [
     { id: 'ace', icon: 'helmet', name: '에이스 분대', about: '한 전투에서 한 분대로 적 40명 쓰러뜨리기', count: c => c.down, goal: 40 },
     { id: 'hunter', icon: 'helmet', name: '전차 사냥꾼', about: '한 전투에서 한 분대로 차량 3대 파괴하기', count: c => c.tanks, goal: 3 },
-    { id: 'elite', icon: 'helmet', name: '최정예', about: '분대를 정예 계급까지 키우기', count: c => c.rank, goal: 3 },
+    { id: 'elite', icon: 'helmet', name: '최정예', about: '분대를 3단계 정예까지 키우기', count: c => c.rank, goal: 3 },
+    { id: 'legend', icon: 'helmet', name: '살아 있는 전설', about: '분대를 10단계 전설까지 키우기', count: c => c.rank, goal: 10 },
     { id: 'foes', icon: 'swords', name: '화력 우세', about: '적 병사를 모두 합쳐 1000명 쓰러뜨리기', count: c => total(c.all, g => g.down), goal: 1000 },
     { id: 'scrap', icon: 'guns', name: '고철 수집가', about: '적 차량을 모두 합쳐 50대 파괴하기', count: c => total(c.all, g => g.tanks), goal: 50 },
     { id: 'flags', icon: 'flag', name: '깃발 수집가', about: '거점을 모두 합쳐 200번 점령하기', count: c => total(c.all, g => g.flags), goal: 200 },
@@ -65,8 +66,8 @@ const recordBook = (() => {
     if (!g || typeof g !== 'object' || !text(g.id) || !(g.at > 0 && g.at < 8e15) || !text(g.map)) return null;
     return { id: text(g.id), at: g.at, won: g.won === true, how: text(g.how, 12), time: number(g.time), mode: text(g.mode, 20), name: text(g.name), title: text(g.title), note: text(g.note, 80), rates: g.rates !== false, map: text(g.map), mission: text(g.mission, 20),
       level: [0, 1, 2, 3].includes(g.level) ? g.level : 1, side: text(g.side, 20), boss: text(g.boss, 20), bossName: text(g.bossName), style: text(g.style, 20), night: g.night === true, fall: text(g.fall, 12),
-      score: [number(g.score?.[0]), number(g.score?.[1])], behind: number(g.behind), down: number(g.down), tanks: number(g.tanks), flags: number(g.flags), wiped: number(g.wiped), lost: number(g.lost), cars: number(g.cars), top: [number(g.top?.[0]), number(g.top?.[1]), number(g.top?.[2], 3)],
-      best: (Array.isArray(g.best) ? g.best : []).slice(0, 3).filter(s => s && text(s.type, 20)).map(s => ({ type: text(s.type, 20), name: text(s.name), rank: Math.round(number(s.rank, 3)), down: number(s.down), tanks: number(s.tanks), flags: number(s.flags), lost: number(s.lost), worth: number(s.worth), gone: s.gone === true })) };
+      score: [number(g.score?.[0]), number(g.score?.[1])], behind: number(g.behind), down: number(g.down), tanks: number(g.tanks), flags: number(g.flags), wiped: number(g.wiped), lost: number(g.lost), cars: number(g.cars), top: [number(g.top?.[0]), number(g.top?.[1]), number(g.top?.[2], TOP_RANK)],
+      best: (Array.isArray(g.best) ? g.best : []).slice(0, 3).filter(s => s && text(s.type, 20)).map(s => ({ type: text(s.type, 20), name: text(s.name), rank: Math.round(number(s.rank, TOP_RANK)), down: number(s.down), tanks: number(s.tanks), flags: number(s.flags), lost: number(s.lost), worth: number(s.worth), gone: s.gone === true })) };
   }
   function book(v) {
     const got = {}; for (const p of MEDALS) for (const m of p.list) if (v?.got?.[m.id] > 0 && v.got[m.id] < 8e15) got[m.id] = v.got[m.id];

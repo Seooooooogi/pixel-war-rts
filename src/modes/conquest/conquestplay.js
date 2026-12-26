@@ -69,7 +69,7 @@ let conquest;
       const was = warCopy(s), news = conquestAfter(s, won, battle.level);
       if (!won) warring.undo = { before: was, job: jobOf(g) };
       if (s.over === 'won') { warring.saved.wins.push({ side: s.side, level: s.level, turns: s.turn, at: Date.now() }); warring.saved.wins = warring.saved.wins.slice(-50); }
-      rows = [...news.land.map(warring.safe), news.up.length && `진급: ${news.up.map(m => `<b>${warring.safe(m.name)}</b> ${VET.names[m.rank]}`).join(', ')}`, news.joined.length && `군에 새로 들어온 분대: ${names(news.joined)}`, news.fallen.length && `돌아오지 못한 분대: ${names(news.fallen)}`, won && !s.over && !chart.naval && `수비대 ${s.guards[r.id]}개가 남았습니다.`, !won && '다시 싸우면 이 전투를 시작하기 전으로 돌아갑니다.'].filter(Boolean);
+      rows = [...news.land.map(warring.safe), news.up.length && `진급: ${news.up.map(m => `<b>${warring.safe(m.name)}</b> ${rankWords(m.rank)}`).join(', ')}`, news.joined.length && `군에 새로 들어온 분대: ${names(news.joined)}`, news.fallen.length && `돌아오지 못한 분대: ${names(news.fallen)}`, won && !s.over && !chart.naval && `수비대 ${s.guards[r.id]}개가 남았습니다.`, !won && '다시 싸우면 이 전투를 시작하기 전으로 돌아갑니다.'].filter(Boolean);
       warring.save();
     }
     $('story').insertAdjacentHTML('afterend', `<div id="warnews" data-on="result">${rows.map(q => `<p>${q}</p>`).join('')}</div>`);

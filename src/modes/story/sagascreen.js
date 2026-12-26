@@ -24,7 +24,7 @@ const telling = {}; // what these parts share: sagascreen.js, sagaplay.js
     if ((v.order || 1) < SAGA.order) older(t, v); else if (!strangers.length) continue;
     localStorage.setItem(keyOf(t), JSON.stringify(v));
   } catch { /* private window or damaged */ }
-  function load() { telling.saved = blank(); try { const v = JSON.parse(localStorage.getItem(keyOf(telling.tale))); if (v && v.at >= 0 && v.at <= SAGAS[telling.tale].chapters.length && Array.isArray(v.company?.members) && v.company.members.every(m => UNITS[m.type]) && Array.isArray(v.company.fallen)) { telling.saved = { ...telling.saved, ...v }; telling.saved.company.tale = telling.tale; } } catch { /* private window or damaged: from the beginning */ } }
+  function load() { telling.saved = blank(); try { const v = JSON.parse(localStorage.getItem(keyOf(telling.tale))); if (v && v.at >= 0 && v.at <= SAGAS[telling.tale].chapters.length && Array.isArray(v.company?.members) && v.company.members.every(m => UNITS[m.type]) && Array.isArray(v.company.fallen)) { telling.saved = { ...telling.saved, ...v }; telling.saved.company.tale = telling.tale; for (const c of [telling.saved.company, ...Object.values(telling.saved.starts)]) c.members.forEach(caughtUp); } } catch { /* private window or damaged: from the beginning */ } }
   load(); sagaTale = () => telling.tale;
   function use(t) { // the other story; also when a match of it is taken up again
     t = SAGAS[t] ? t : 'home';

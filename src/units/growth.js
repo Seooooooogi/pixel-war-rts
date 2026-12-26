@@ -47,7 +47,7 @@ sagaEnds.push((company, news, won, g) => { // a lost battle changes nothing, as 
   const b = company.boss;
   if (!won || !b || !atSea() && battle.boss?.[0] !== b.name) return;
   const name = BOSSES[b.name].name, s = atSea() ? { rank: b.rank, xp: b.xp } : guardOf(0);
-  if (s && s.rank > b.rank) news.more.push(`${UNITS[b.name].name}가 ${VET.names[s.rank]}로 진급했습니다`);
+  if (s && s.rank > b.rank) news.more.push(`${UNITS[b.name].name}가 ${rankWords(s.rank)} 계급으로 진급했습니다`);
   if (!s) news.more.push(`${name}의 호위대는 전멸해 새 병사로 채웁니다. 배운 능력은 그대로입니다`);
   b.wins++; b.rank = s ? s.rank : 0; b.xp = s ? s.xp : 0;
   if (toLearn(b)) news.more.push(`${josa(name, '이', '가')} 새 능력을 배울 수 있습니다. 이야기 화면에서 고르세요`);

@@ -39,7 +39,7 @@ function sagaJoin(c, ch) { // before a battle: who comes to the company, and new
   return c;
 }
 const sagaFits = (m, ch) => { const at = groundOf(ch); return !ch.away?.includes(m.hero) && !(at.indoor ? INDOOR.out.includes(m.type) : at.naval && !at.beach && armored(m)); }; // tanks and guns stay outside a building, and a tank does not go aboard
-const sagaWorth = m => (m.hero ? 100 : 0) + m.rank * 10 + Math.min(9, m.xp);
+const sagaWorth = m => (m.hero ? 1000 : 0) + m.rank * 10 + Math.min(9, m.xp / 10);
 function sagaPicks(c, ch) { // whom to take along when the player has not chosen: the leaders of the story, then the best, but not all of one kind
   const fit = c.members.filter(m => sagaFits(m, ch)), out = fit.filter(m => m.hero).slice(0, ch.slots), rest = fit.filter(m => !m.hero).sort((a, b) => sagaWorth(b) - sagaWorth(a)), many = t => out.filter(m => m.type === t).length;
   for (const limit of [2, 99]) for (const m of rest) if (out.length < ch.slots && !out.includes(m) && many(m.type) < limit) out.push(m);
