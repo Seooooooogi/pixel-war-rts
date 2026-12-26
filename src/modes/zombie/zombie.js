@@ -11,8 +11,8 @@ const ZOMBIE = {
   start: 320, first: 8,                                       // pay at the start, seconds before the first of them climb out
   tide: { rise: 90, ebb: 20, low: .55, high: 1.35, calm: .28 }, // the pressure grows for so long and eases for so long: times the usual flow at the start and end of the rise, and in the ebb
   flow: [.6, .0135, .000011],                                // of them a second: at the start, more for each second, more for each second squared
-  tough: [300, .0018, 1200, .000006],                         // from this second on their health grows by this share a second; and from the third number on by this share more for each second squared, or a post with every weapon at its best would stand for ever
-  level: { flow: [.72, 1, 1.3, 1.62], health: [.9, 1, 1.12, 1.4], pay: [1.15, 1, .92, .74] },
+  tough: [300, .0018, 660, .000009],                          // from this second on their health grows by this share a second; and from the third number on by this share more for each second squared, or a post with every weapon at its best would stand for ever
+  level: { flow: [.72, 1, 1.3, 1.62], health: [.9, 1, 1.12, 1.4], pay: [1.15, 1, .92, .74], late: [.75, 1, 1, 1] }, // late: times what the last two numbers of tough add
   gate: 700, crew: 280, mend: 7,                              // health of a barricade and of a weapon's crew; what one man repairs a second
   rise: 8, back: 45,                                          // seconds until a fallen man of ours gets up again, and until a lost squad is replaced
   tiger: 300, warn: 45,                                       // seconds between two of the big ones, and how long before it is announced
@@ -57,7 +57,14 @@ Object.assign(MISSIONS, {
   zombie: {
     title: '좀비 디펜스', stars: [], tag: '좀비',
     story: '묘지 한가운데의 무전 벙커를 지키세요. 좀비가 사방에서 끝없이 일어납니다. 얼마나 버텼는지가 기록으로 남습니다.',
-    goals: ['가운데 <b>무전 벙커</b>가 부서지면 끝입니다', '좀비를 처치하면 <b>자금</b>이 들어옵니다. 노란 표시가 있는 <b>포좌</b>를 눌러 무기를 놓고, 놓은 무기를 눌러 강화하거나 방향을 바꾸세요', '문의 <b>바리케이드</b>가 부서지면 소총 분대나 화염방사조를 옆에 세워 고치세요', '<b>생산</b>에서 자금으로 <b>분대와 전차</b>를 뽑습니다. 가운데 건물 옆에 있으면 줄어든 병사도 자금으로 보충합니다', '좀비를 연달아 처치하면 <b>폭격</b>이 충전됩니다. 가득 차면 원하는 곳에 부르세요', '쓰러진 아군은 8초 뒤 <b>좀비로 일어납니다</b>. 불에 태우면 일어나지 않습니다'],
+    goals: ['가운데 <b>무전 벙커</b>가 부서지면 끝입니다',
+      '좀비를 처치하면 <b>자금</b>이 들어옵니다. 노란 표시가 있는 <b>포좌</b>를 눌러 무기를 놓고, 놓은 무기를 눌러 강화하거나 방향을 바꾸세요',
+      '3단계 무기는 <b>두 갈래</b> 중 하나로 강화하고, 그 뒤로는 끝없이 강화합니다. <b>자물쇠 표시</b>를 누르면 포좌를 더 만듭니다',
+      '문의 <b>바리케이드</b>를 누르면 고치거나 <b>철판, 콘크리트</b>로 강화합니다. 가운데 건물도 눌러서 <b>수리하고 보강</b>합니다',
+      '<b>생산</b>에서 자금으로 <b>분대와 전차</b>를 뽑습니다. 그 안의 <b>강화와 연구</b>에서 포좌와 분대를 더 강하게 만듭니다',
+      '<b>지원</b>에서 포격과 네이팜을 부릅니다. <b>폭격</b>은 좀비를 연달아 처치하면 무료로 충전됩니다',
+      '<b>계약</b>에 판돈을 걸면 더 센 떼가 옵니다. 시간 안에 모두 처치하면 몇 배로 돌려받습니다',
+      '쓰러진 아군은 8초 뒤 <b>좀비로 일어납니다</b>. 불에 태우면 일어나지 않습니다'],
   },
 });
 MISSION_FORCES.zombie = [];
@@ -78,10 +85,11 @@ const bunkerOf = () => things.find(t => t.name === chart.heart);
 //   stream  how many there may be before the steady flow waits; what else comes may fill it up to crowd
 //   pierce, burn, eases  times the men a shell of the anti-tank gun goes through (rounded up), the heat of the flamethrower, and for each level what bullets do to armour
 //   swap    [from, to] in the texts of what to do; tips: other words when a kind first comes
+//   late    like grow, for the part that begins with the third number of ZOMBIE.tough    deal    times every price of what is bought late: levels from the fourth on, new pits, gates, building, support, contracts, research
 //   prize   like pay, for the big ones only                                    bodies  how many of the fallen stay on the ground
 //   No name may be one of LANDLAW (terrain-story.js), as tide and thin are: a map that has such a field lives by that rule
 //   bosses  their order                                                    own     name of the rules that only this map has, see OWN in zombieboss.js
-const MIDDLE = [0, 0], coreAt = () => chart.core || MIDDLE, mostDead = () => chart.crowd ?? ZOMBIE.most, tideOf = () => chart.ebbs || ZOMBIE.tide;
+const MIDDLE = [0, 0], coreAt = () => chart.core || MIDDLE, mostDead = () => chart.crowd ?? ZOMBIE.most, tideOf = () => chart.ebbs || ZOMBIE.tide, dealNow = v => Math.ceil(v * (chart.deal ?? 1) / 10) * 10; // a price of what is bought late, on this map
 const square = (x, y) => { const c = coreAt(); return Math.max(Math.abs(x - c[0]), Math.abs(y - c[1])); }, rimOf = (x, y) => chart.lines ? chart.lines[0] - x : Math.max(Math.abs(x) - chart.post[0], Math.abs(y) - chart.post[1]); // how far from the middle; how far outside the walls, below 0 inside
 const onX = g => !!chart.lines || Math.abs(g.x) > chart.post[0] - .5; // does this gate stand on one of the two walls across x?
 const outward = g => chart.lines ? -1 : Math.sign(onX(g) ? g.x : g.y), outOf = (g, x, y) => chart.lines ? g.x - x : rimOf(x, y); // which way is out at this gate; how far outside its wall
@@ -118,7 +126,8 @@ function waysIn() {
 /* ---------- where and when they come ---------- */
 function tideNow(t) { const d = tideOf(), x = t % (d.rise + d.ebb); return x < d.rise ? lerp(d.low, d.high, x / d.rise) : d.calm; }
 const flowNow = (t, level) => { const [a, b, c] = chart.press || ZOMBIE.flow; return (a + b * t + c * t * t) * (chart.rate ?? 1) * ZOMBIE.level.flow[level] * EASE * tideNow(t) * (battle.mission.more || 1); }; // EASE: match.js
-const healthNow = (t, level) => (1 + (Math.max(0, t - ZOMBIE.tough[0]) * ZOMBIE.tough[1] + Math.max(0, t - ZOMBIE.tough[2]) * Math.max(0, t - ZOMBIE.tough[2]) * ZOMBIE.tough[3]) * (chart.grow?.[level] ?? chart.grow ?? 1)) * (chart.frail ?? 1) * ZOMBIE.level.health[level] * EASE * (battle.mission.tough || 1); // more, tough, share: coop.js
+const growOf = (v, level) => v?.[level] ?? v ?? 1; // one value for all levels, or one for each
+const healthNow = (t, level) => (1 + (Math.max(0, t - ZOMBIE.tough[0]) * ZOMBIE.tough[1] * growOf(chart.grow, level) + Math.max(0, t - ZOMBIE.tough[2]) * Math.max(0, t - ZOMBIE.tough[2]) * ZOMBIE.tough[3] * growOf(chart.late ?? chart.grow, level) * ZOMBIE.level.late[level])) * (chart.frail ?? 1) * ZOMBIE.level.health[level] * EASE * (battle.mission.tough || 1); // more, tough, share: coop.js
 function graveSide(k) { // where a grave lies, as seen on the screen
   const g = chart.graves[k], a = project(...coreAt(), 0), b = project(g.x, g.y, 0);
   return COMPASS[(Math.round(Math.atan2((b.sy - a.sy) * 1.6, b.sx - a.sx) / (Math.PI / 4)) + 8) % 8];

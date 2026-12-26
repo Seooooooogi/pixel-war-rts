@@ -65,8 +65,8 @@ function hurtGate(g, d) {
   showGate(g);
 }
 function showGate(g) { // its three pieces fall one after the other
-  const own = things.filter(t => t.kind === 'barrier' && Math.hypot(middle(t).x - g.x, middle(t).y - g.y) < 2.5), stand = Math.ceil(g.hp / ZOMBIE.gate * own.length - .01);
-  own.forEach((t, k) => { const stage = k < stand ? 0 : 1; if (t.stage !== stage) { t.stage = stage; pictureOf(t); const [x0, y0, x1, y1] = t.box; compose(Math.max(0, x0 - 5), Math.max(0, y0 - 5), Math.min(MAP_W, x1 + 5), Math.min(MAP_H, y1 + 5)); hear('snap', g.x, g.y); } }); // they block no cells, so the ways stay as they are
+  const own = things.filter(t => t.kind === 'barrier' && Math.hypot(middle(t).x - g.x, middle(t).y - g.y) < 2.5), stand = Math.ceil(g.hp / gateFull(g) * own.length - .01);
+  own.forEach((t, k) => { const stage = (g.tier || 0) * 2 + (k < stand ? 0 : 1); if (t.stage !== stage) { t.stage = stage; pictureOf(t); const [x0, y0, x1, y1] = t.box; compose(Math.max(0, x0 - 5), Math.max(0, y0 - 5), Math.min(MAP_W, x1 + 5), Math.min(MAP_H, y1 + 5)); hear('snap', g.x, g.y); } }); // they block no cells, so the ways stay as they are
 }
 function hurtBunker(d, x, y) { // gathered into blows worth hearing
   const m = battle.mission, house = bunkerOf();
@@ -110,9 +110,9 @@ function stepTiger(o, dt) { // it knows no way round and fires nothing: it drive
   const m = battle.mission, [cx, cy] = coreAt(), [gx, gy] = o.path[o.leg], d = Math.hypot(gx - o.x, gy - o.y), last = o.leg === o.path.length - 1, off = turnBy(o.yaw, last && d < .6 ? Math.atan2(cy - o.y, cx - o.x) : Math.atan2(gy - o.y, gx - o.x));
   if (d < 1.2 && !last) { o.leg++; return; }
   o.recoil -= dt; o.yaw += clamp(off, -.7 * dt, .7 * dt); o.turret = o.yaw + Math.sin(battle.time * .5 + o.squad.id) * .3;
-  if (d > .6) { const v = o.pace * cube(Math.max(0, Math.cos(off))) * dt; o.x += Math.cos(o.yaw) * v; o.y += Math.sin(o.yaw) * v; o.rolled += v; }
+  if (d > .6) { const v = barred(o) ? 0 : o.pace * cube(Math.max(0, Math.cos(off))) * dt; o.x += Math.cos(o.yaw) * v; o.y += Math.sin(o.yaw) * v; o.rolled += v; }
   else if ((o.ram -= dt) < 0) { o.ram = 2.3; hurtBunker(46, (o.x + cx) * .5, (o.y + cy) * .5); shakeFrom(o.x, o.y, .5); hear('stone', o.x, o.y); }
-  for (const g of m.gates) if (g.hp > 0 && Math.hypot(g.x - o.x, g.y - o.y) < 3.4) { hurtGate(g, 1e6); shakeFrom(g.x, g.y, .6); }
+  for (const g of m.gates) if (g.hp > 0 && Math.hypot(g.x - o.x, g.y - o.y) < 3.4 && hurtGate(g, 1e6) !== false) shakeFrom(g.x, g.y, .6);
   for (const p of m.pads) if (p.type && p.hp > 0 && Math.hypot(p.x - o.x, p.y - o.y) < 3) hurtPad(p, 150 * dt);
   for (const q of ourMen) if (q.hp > 0 && Math.hypot(q.x - o.x, q.y - o.y) < (q.vehicle ? 4 : 2.2)) { wound(q, (q.vehicle ? 90 : 260) * dt, null); q.squad.hitAgo = 0; if (q.hp <= 0) kill(q); }
 }

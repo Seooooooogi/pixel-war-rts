@@ -33,7 +33,7 @@ const troopTerms = type => { const u = unitOf(0, type), [manpower, time] = TROOP
 function whyNoTroops(type) {
   if (!(type in TROOPS)) return '여기서는 뽑을 수 없습니다';
   if (queues[0].length >= ZOMBIE.troops.queue) return '대기열이 가득 찼습니다';
-  if (headcount(0) + missing(0) + room(type, 0) > ZOMBIE.troops.cap) return '진지가 가득 찼습니다';
+  if (headcount(0) + missing(0) + room(type, 0) > menCap()) return '진지가 가득 찼습니다';
   return funds() < TROOPS[type][0] ? '자금이 모자랍니다' : '';
 }
 function stepTroops(dt) { // they come out of the bunker, as from a headquarters
@@ -58,11 +58,12 @@ function stepUndead(dt) {
   spawnDead(m, dt); stepRising(m); stepBooms(m); stepLobs(m); OWN[chart.own]?.step(m, dt);
   for (const p of m.pads) if (p.type && p.hp > 0) stepGun(p, dt);
   for (const s of squads) if (!s.team && s.state === 'hold' && s.men.length) { // hands on the boards, once nothing bites
-    const g = m.gates.find(g => g.hp < ZOMBIE.gate && Math.hypot(g.x - s.x, g.y - s.y) < 4.5);
+    const g = m.gates.find(g => g.hp < gateFull(g) && Math.hypot(g.x - s.x, g.y - s.y) < 4.5);
     s.mends = !!g && battle.time - (g.hitAt ?? -9) > 1.2 && !crowdAt(g.x, g.y, 2.4);
-    if (s.mends) { g.hp = Math.min(ZOMBIE.gate, g.hp + ZOMBIE.mend * s.men.length * dt); showGate(g); if ((s.knock = (s.knock || 0) - dt) < 0) { s.knock = .5; hear('dig', g.x, g.y); } }
+    if (s.mends) { g.hp = Math.min(gateFull(g), g.hp + mendNow() * s.men.length * dt); showGate(g); if ((s.knock = (s.knock || 0) - dt) < 0) { s.knock = .5; hear('dig', g.x, g.y); } }
   }
   stepTroops(dt);
+  stepPact(m, dt); // zombiefire.js
   restock(m);
   if (battle.time - m.chainAt > ZOMBIE.bombs.chain && m.gauge < raidNeed(m)) { m.chain = 0; m.gauge = Math.max(0, m.gauge - ZOMBIE.bombs.fade * dt); }
   if ((m.moan = (m.moan || 0) - dt) < 0) { m.moan = 1.4 + Math.random() * 2.2; const all = squads.filter(s => s.horde && s.men.length), s = all[Math.random() * all.length | 0]; if (s) { const o = s.men[Math.random() * s.men.length | 0]; hear('groan', o.x, o.y); } }
@@ -81,7 +82,7 @@ MISSION_PLAY.zombie = {
     if (battle.time < ZOMBIE.first) return ['포좌를 눌러 무기를 놓으세요', ''];
     if (rules?.first?.(m)) return rules.news(m);
     if (down) return [`쓰러진 사수 ${down}곳. 포좌를 눌러 다시 배치하세요`, 'bad'];
-    if (broken) return [`문 ${broken}곳이 뚫렸습니다. 분대를 세워 고치세요`, 'bad'];
+    if (broken) return [`문 ${broken}곳이 뚫렸습니다. 문을 누르거나 분대를 세워 고치세요`, 'bad'];
     const t = battle.time - ZOMBIE.first, x = t % (tideOf().rise + tideOf().ebb), big = ZOMBIE.tiger * (m.tigers + 1) - battle.time, side = [...new Set(m.open.slice(0, 2).map(graveSide))].join(', ');
     const own = OWN[chart.own]?.news?.(m); if (own) return own;
     if (big < ZOMBIE.warn) return [`${bossesAt(m.tigers + 1).map(k => DEAD[k].name).join(', ')}까지 ${Math.ceil(big)}초`, 'bad'];

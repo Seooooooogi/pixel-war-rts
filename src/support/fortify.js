@@ -192,7 +192,7 @@ function razeWork(w) {
 }
 function clearForts() { // before a match, from healGround(): true when the ground has to be put together again
   const n = things.length;
-  for (let k = n - 1; k >= 0; k--) if (things[k].work) things.splice(k, 1);
+  for (let k = n - 1; k >= 0; k--) if (things[k].work || things[k].made?.[0] === 'post') things.splice(k, 1); // post: zombiewalls.js
   things.forEach((t, k) => { t.id = k + 1; }); // map.owner points at things by number
   return things.length < n;
 }

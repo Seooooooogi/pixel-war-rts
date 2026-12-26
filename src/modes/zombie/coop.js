@@ -61,7 +61,7 @@ const seatMen = k => squads.reduce((n, s) => n + (s.seat === k && s.men.length ?
     if (!coop()) return able(type);
     if (!(type in TROOPS)) return '여기서는 뽑을 수 없습니다';
     if (queues[0].length >= ZOMBIE.troops.queue) return '대기열이 가득 찼습니다';
-    if (seatMen(purseAt[0]) + room(type, 0) > COOP.cap) return `분대는 각자 ${COOP.cap}명까지 뽑을 수 있습니다`;
+    if (seatMen(purseAt[0]) + room(type, 0) > menCap()) return `분대는 각자 ${menCap()}명까지 뽑을 수 있습니다`;
     return funds() < TROOPS[type][0] ? '자금이 모자랍니다' : '';
   };
   stepTroops = dt => { if (coop()) for (const k of [0, 1]) withSeat(k, () => { stock[0].fuel = 999; line(dt); }); else line(dt); };
@@ -87,17 +87,18 @@ const seatMen = k => squads.reduce((n, s) => n + (s.seat === k && s.men.length ?
 }
 
 /* ---------- orders that only this mode has; each is carried out on both machines ---------- */
-const PAD_ACTS = { raise: raiseGun, crew: crewGun, sell: k => sellGun(k) };
+const PAD_ACTS = { raise: k => raiseGun(k), way1: k => raiseGun(k, 1), way2: k => raiseGun(k, 2), dig: k => openPit(k), crew: crewGun, sell: k => sellGun(k) };
 function whyNotPad(k, act) { // what can be told before it is tried
+  if (act === 'dig') return whyNoPit(k);
   const p = battle.mission.pads[k], cash = funds();
   if (act in GUNS) return p.type ? '이미 무기가 있습니다' : cash < padPrice(act, 1) ? '자금이 모자랍니다' : '';
   if (!p.type) return '빈 포좌입니다';
-  if (act === 'raise') return p.hp <= 0 || p.level > 2 ? '더 강화할 수 없습니다' : cash < padPrice(p.type, p.level + 1) ? '자금이 모자랍니다' : '';
+  if (act === 'raise' || act === 'way1' || act === 'way2') return whyNoRaise(p, +act[3] || 0);
   if (act === 'crew') return p.hp > 0 ? '이미 사수가 있습니다' : crowdAt(p.x, p.y, 2) ? '포좌에 좀비가 있습니다' : cash < padAgain(p) ? '자금이 모자랍니다' : '';
   return act === 'sell' && coop() && p.seat !== seat ? '친구가 놓은 무기는 철거할 수 없습니다' : '';
 }
 function padOrder(k, act, face) { // everything that is done to a weapon pit; also what the friend's page asks for, so nothing is taken on trust
-  const p = undead() && battle.mission.pads[k];
+  const p = undead() && (act === 'dig' ? padAt(k) : battle.mission.pads[k]);
   if (!p) return false;
   const why = act === 'turn' ? p.type && Number.isFinite(face) ? turnGun(k, face) : '빈 포좌입니다' : Object.hasOwn(PAD_ACTS, act) ? PAD_ACTS[act](k) : Object.hasOwn(GUNS, act) ? buyGun(k, act) : '알 수 없는 명령입니다';
   if (why && !hushed) { hear('no'); say(why); } // the friend was quicker

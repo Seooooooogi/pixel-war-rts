@@ -44,11 +44,14 @@
   <div id="squads"><div id="watch"></div><div id="groups" role="group" aria-label="부대지정" hidden><button id="tie" type="button" data-icon="multi" hidden>묶기<span class="mouse"> (Ctrl+숫자)</span></button><div id="ties"></div></div><div id="bar"><button id="open" type="button" data-icon="make" aria-expanded="false" aria-controls="make">생산</button><button id="strike" type="button" data-icon="air" aria-pressed="false" aria-expanded="false" aria-controls="calls"><b>지원</b><span></span></button><button id="raid" type="button" data-icon="air" aria-pressed="false" hidden><b>폭격</b><span></span></button><button id="pal" type="button" data-icon="duo" aria-expanded="false" aria-controls="palmenu" hidden>친구</button><button id="dig" type="button" data-icon="dig" aria-expanded="false" aria-controls="digmenu">진지<span class="mouse"> (I)</span></button><button id="gear" type="button" data-icon="gear" aria-expanded="false" aria-controls="gearmenu" hidden>장비</button><button id="back" type="button" data-icon="back">후퇴<span class="mouse"> (R)</span></button><button id="unload" type="button" data-icon="unload" hidden>하차<span class="mouse"> (O)</span></button><button id="multi" type="button" data-icon="multi" aria-pressed="false">여러 분대</button><button id="all" type="button" data-icon="all">전체</button></div><div id="cards"></div></div>
   <button id="nextwave" type="button" hidden><b>다음 공격 부르기</b><span></span></button>
   <div id="zoom"><button id="nearer" type="button" aria-label="확대" title="확대 (+)">+</button><button id="wider" type="button" aria-label="축소" title="축소 (-)">−</button></div>
-  <div id="make"><p id="queue">병력 생산</p><i id="queuebar" aria-hidden="true"><i></i></i><div id="buys"></div></div>
+  <div id="make"><p id="queue">병력 생산</p><i id="queuebar" aria-hidden="true"><i></i></i><div id="buys"></div><button id="study" type="button" data-icon="gear" title="[ 키" aria-expanded="false" aria-controls="studymenu">강화와 연구</button></div>
   <div id="calls"></div>
   <div id="digmenu" hidden></div>
   <div id="gearmenu" hidden></div>
   <div id="padmenu" role="group" aria-label="포좌" hidden></div>
+  <div id="firemenu" role="group" aria-label="지원과 계약" hidden></div>
+  <button id="pact" type="button" title="누르면 계약 좀비가 있는 곳을 봅니다" hidden><b></b><span></span></button>
+  <div id="studymenu" role="group" aria-label="강화와 연구" hidden></div>
   <div id="palmenu" role="group" aria-label="친구" hidden></div>
   <div id="digput"><button id="digyes" type="button">여기에 짓기</button><button id="digturn" type="button">돌리기</button><button id="digno" type="button">취소</button></div>
   <canvas id="mini" aria-label="미니맵. 누르면 그곳으로 이동합니다."></canvas>
@@ -250,8 +253,6 @@
 <script src="src/maps/maps-high.js"></script>
 <script src="src/modes/story/map-abbey.js"></script>
 <script src="src/modes/zombie/zombiemap.js"></script>
-<script src="src/modes/zombie/zombiemaps.js"></script>
-<script src="src/modes/zombie/zombieavenue.js"></script>
 <script src="src/modes/sea/seamap.js"></script>
 <script src="src/maps/mapforge.js"></script>
 <script src="src/maps/forgehill.js"></script>
@@ -336,7 +337,8 @@
 <script src="src/modes/zombie/zombiestep.js"></script>
 <script src="src/modes/zombie/zombielook.js"></script>
 <script src="src/modes/zombie/zombieboss.js"></script>
-<script src="src/modes/zombie/zombiesurge.js"></script>
+<script src="src/modes/zombie/zombiepits.js"></script>
+<script src="src/modes/zombie/zombiewalls.js"></script>
 <script src="src/modes/sea/sealook.js"></script>
 <script src="src/modes/sea/sealookwater.js"></script>
 <script src="src/modes/sea/flattoplook.js"></script>
@@ -359,7 +361,6 @@
 <script src="src/audio/players-more.js"></script>
 <script src="src/audio/tunes-more.js"></script>
 <script src="src/audio/tunes-land.js"></script>
-<script src="src/audio/tunes-avenue.js"></script>
 <script src="src/audio/music.js"></script>
 <script src="src/modes/tutorial/tutorial.js"></script>
 <script src="src/modes/tutorial/lessons.js"></script>
@@ -376,6 +377,7 @@
 <script src="src/modes/story/sagaplay.js"></script>
 <script src="src/modes/survival/survivalscreen.js"></script>
 <script src="src/modes/zombie/zombiescreen.js"></script>
+<script src="src/modes/zombie/zombiestudy.js"></script>
 <script src="src/modes/sea/seascreen.js"></script>
 <script src="src/modes/conquest/conquestmap.js"></script>
 <script src="src/modes/sea/beachlook.js"></script>
@@ -394,6 +396,7 @@
 <script src="src/modes/conquest/conquestpick.js"></script>
 <script src="src/modes/online/mapsend.js"></script>
 <script src="src/modes/zombie/coopscreen.js"></script>
+<script src="src/modes/zombie/zombiefire.js"></script>
 <script src="src/modes/online/online.js"></script>
 <script src="src/modes/online/onlinematch.js"></script>
 <script src="src/modes/online/onlinepages.js"></script>

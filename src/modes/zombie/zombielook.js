@@ -86,15 +86,15 @@ function padSign(p, x, y, m) { // over a pit: a cross where a weapon can go, str
   }
   const up = p.type === 'how' ? 46 : 36;
   if (p.hp <= 0) { flat(x - 4, y - up - 6, 9, 13, blink ? RED : INK); flat(x - 1, y - up - 4, 3, 6, WHITE); flat(x - 1, y - up + 3, 3, 2, WHITE); return; }
-  const w = p.level * 5 + 1; flat(x - (w >> 1), y - up, w, 5, INK); for (let k = 0; k < p.level; k++) flat(x - (w >> 1) + 1 + k * 5, y - up + 1, 4, 3, chosenOne ? WHITE : isOwn(p) ? YELLOW : PAL);
+  const w = p.level * 5 + 1; if (p.level > 3) levelSign(p, x, y - up, chosenOne ? WHITE : isOwn(p) ? YELLOW : PAL); else { flat(x - (w >> 1), y - up, w, 5, INK); for (let k = 0; k < p.level; k++) flat(x - (w >> 1) + 1 + k * 5, y - up + 1, 4, 3, chosenOne ? WHITE : isOwn(p) ? YELLOW : PAL); }
   const bar = (row, share, c) => { flat(x - 8, y - up + row, 17, 4, INK); flat(x - 7, y - up + row + 1, Math.round(15 * clamp(share, 0, 1)), 2, c); };
   if (p.hp < ZOMBIE.crew) bar(5, p.hp / ZOMBIE.crew, p.hp < ZOMBIE.crew * .4 ? RED : WHITE);
   if (p.type === 'mg' && p.heat > .45) bar(9, p.heat, p.hot && blink ? RED : AMBER);
-  if (p.type === 'quad' && p.shot > .3) bar(9, 1 - p.shot / GUNS.quad.load[p.level - 1], WHITE);
+  if (p.type === 'quad' && p.shot > .3) bar(9, 1 - p.shot / val(pitGun(p).load, p), WHITE);
 }
 function gateSign(g, x, y) {
-  if (g.hp >= ZOMBIE.gate * .97) return;
-  const share = g.hp / ZOMBIE.gate, w = 26;
+  if (g.hp >= gateFull(g) * .97) return;
+  const share = g.hp / gateFull(g), w = 26;
   flat(x - w / 2 - 1, y - 26, w + 2, 6, g.hp ? INK : (clock * 3 | 0) % 2 ? RED : INK); if (g.hp) flat(x - w / 2, y - 25, Math.ceil(w * share), 4, share < .35 ? RED : share < .7 ? AMBER : WHITE); else flat(x - w / 2, y - 25, w, 4, INK);
 }
 function graveSign(x, y, left, top) { // an arrow at the edge of the picture towards an open grave; nothing where it can be seen
@@ -104,7 +104,7 @@ function graveSign(x, y, left, top) { // an arrow at the edge of the picture tow
   for (const [grow, tone] of [[2, INK], [0, RED]]) for (let r = -4 - grow; r <= 5 + grow; r += .5) { const half = (5 + grow - r) * .55; for (let w = -half; w <= half; w += .5) flat(Math.round(px + c * r - s * w), Math.round(py + s * r + c * w), 1, 1, tone); }
 }
 function padReach(p, type, level, left, top) { // the ground a weapon covers
-  const g = GUNS[type], r = Array.isArray(g.range) ? g.range[level - 1] : g.range, arc = g.arc || Math.PI;
+  const g = type === p.type ? pitGun(p) : GUNS[type], r = val(g.range, { level }), arc = g.arc || Math.PI;
   for (let a = -arc; a <= arc; a += .5 / r) { const x = p.x + Math.cos(p.face + a) * r, y = p.y + Math.sin(p.face + a) * r; if (edgeOf(x, y) < .96) groundDot(x, y, YELLOW, left, top); if (g.least) groundDot(p.x + Math.cos(p.face + a) * g.least, p.y + Math.sin(p.face + a) * g.least, WHITE, left, top); }
   if (g.arc) for (const s of [-1, 1]) for (let q = 1.8; q < r; q += .5) groundDot(p.x + Math.cos(p.face + s * arc) * q, p.y + Math.sin(p.face + s * arc) * q, YELLOW, left, top);
 }

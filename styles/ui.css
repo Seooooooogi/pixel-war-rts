@@ -202,7 +202,8 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;margin:0}
 #cards [data-g]:not([data-g=""])::after{content:attr(data-g);position:absolute;left:0;top:0;min-width:16px;padding:2px 3px;background:var(--sun);color:var(--ink);box-shadow:0 0 0 2px var(--ink);font:700 12px/1.1 var(--px);text-align:center}
 @media(max-width:900px),(pointer:coarse) and (max-height:500px){
 #groups{position:fixed;flex-wrap:nowrap;left:max(8px,env(safe-area-inset-left));max-width:calc(100vw - 76px);bottom:calc(var(--dock) + 66px);overflow-x:auto;scrollbar-width:none;gap:7px;padding:3px;margin:-3px;pointer-events:none}.placing #groups{display:none}
-#groups button{flex:none;min-height:44px;padding:4px 10px;gap:5px}#cards.tiny [data-g]:not([data-g=""])::after{min-width:12px;padding:1px 2px;box-shadow:0 0 0 1px var(--ink)}}
+#groups button{flex:none;min-height:44px;padding:4px 10px;gap:5px}#cards.narrow [data-g]:not([data-g=""])::after{min-width:12px;padding:1px 2px;box-shadow:0 0 0 1px var(--ink)}
+#cards.narrow:not(.tiny) [data-g]:not([data-g=""]) b{padding-left:12px;letter-spacing:-.06em}}
 
 /* commanders (boss.js, bosspick.js) */
 #bossnote,#levels .note{width:100%;margin:0;font:13px/1.45 var(--text)}

@@ -3,6 +3,8 @@
 // Records are kept in this browser: for each level the longest time held, and how many were shot in that battle.
 'use strict';
 const yardPicked = () => graveMapOf($('yards')?.querySelector('input:checked')?.value) || GRAVEYARD; // the map chosen for this mode; read by stages.js
+let openFire = () => aimStrike('air'); // the button of the air raid; zombiefire.js opens its sheet instead
+const SHEETS = [], oneSheet = shut => { for (const f of SHEETS) if (f !== shut) f(); }; // the sheets of this mode, by what closes them: whichever opens closes the others
 let padOpen = () => -1, tapPad = () => false; // which pit's sheet is open; tapPad(place in the view, the press) from released() in controls.js: true when it was for a pit
 const graveyard = (() => {
   const KEY = 'pixelwar-', LAST = 'pixelwar-yard', LEVELS = ['쉬움', '보통', '어려움', '매우 어려움'], menu = $('padmenu'), raid = $('raid'), box = $('zombiebest'), body = document.body.classList;
@@ -20,17 +22,19 @@ const graveyard = (() => {
   const BRIEF = { mg: '한 방향을 계속 쏩니다', flame: '가까운 길목을 태웁니다', mortar: '먼 곳의 떼를 터뜨립니다', at: '철모형, 티거를 꿰뚫습니다', quad: '넓은 곳을 쓸어버립니다', how: '가장 큰 한 방, 느립니다' }; // one line each, so the sheet stays low
   const GAIN = { mg: '더 빨리 쏘고 덜 뜨거워집니다', flame: '더 멀리, 더 뜨겁게 태웁니다', mortar: '더 자주, 더 넓게 터집니다', at: '더 세게, 더 여럿을 꿰뚫습니다', quad: '탄창이 커지고 장전이 빨라집니다', how: '더 크게 터지고 더 자주 쏩니다' };
   function fill() { // written again only when something in it has changed
-    const p = pads()[open], cash = funds(), key = [open, p.type, p.level, p.hp > 0, padWorthNow(p), cash].join();
+    const p = padAt(open), cash = funds(), costs = p.shut ? [pitPrice()] : p.type ? [padAgain(p), padPrice(p.type, p.level + 1)] : Object.values(GUNS).map(g => g.price[0]),
+      key = [open = p.k, p.type, p.level, p.way, p.hp > 0, padWorthNow(p), costs, costs.map(n => cash >= n)].join(); // a place that has become a pit has a new number; not the sum itself, or a mouse would lose its button between press and release
     if (key === drawn) return;
     drawn = key;
     const item = (act, name, line, cost, can) => `<button type="button" data-act="${act}"${can ? '' : ' class="no"'}><b>${name}</b><span>${line}</span><span class="cost">${cost}</span></button>`;
     const head = (name, line) => `<header><b>${name}</b><p>${line}</p><button type="button" data-act="shut">닫기</button></header>`;
     const had = menu.contains(document.activeElement) && document.activeElement.dataset.act;
-    if (!p.type) menu.innerHTML = head('빈 포좌', '무엇을 놓을까요?') + Object.keys(GUNS).map(k => item(k, GUNS[k].name, BRIEF[k], `자금 ${GUNS[k].price[0]}`, cash >= GUNS[k].price[0])).join('');
+    if (p.shut) menu.innerHTML = head('새 포좌 자리', '무기를 하나 더 놓을 수 있습니다') + item('dig', '포좌 만들기', '무기는 따로 삽니다', `자금 ${pitPrice()}`, cash >= pitPrice());
+    else if (!p.type) menu.innerHTML = head('빈 포좌', '무엇을 놓을까요?') + Object.keys(GUNS).map(k => item(k, GUNS[k].name, BRIEF[k], `자금 ${GUNS[k].price[0]}`, cash >= GUNS[k].price[0])).join('');
     else {
-      const g = GUNS[p.type], down = p.hp <= 0, price = p.level < 3 && padPrice(p.type, p.level + 1);
-      menu.innerHTML = head(`${g.name} ${p.level}단계`, (isOwn(p) ? '' : '친구가 놓았습니다. ') + (down ? '사수가 쓰러졌습니다' : g.about))
-        + (down ? item('crew', '사수 다시 배치', '주변에 좀비가 없어야 합니다', `자금 ${padAgain(p)}`, cash >= padAgain(p)) : price ? item('raise', `${p.level + 1}단계로 강화`, GAIN[p.type], `자금 ${price}`, cash >= price) : item('full', '강화 완료', '더 올릴 단계가 없습니다', '', false))
+      const g = GUNS[p.type], down = p.hp <= 0, price = padPrice(p.type, p.level + 1), ways = PITS.ways[p.type], way = ways[p.way - 1];
+      menu.innerHTML = head(`${g.name} ${p.level}단계`, (isOwn(p) ? '' : '친구가 놓았습니다. ') + (down ? '사수가 쓰러졌습니다' : way ? `${way.name}: ${way.line}` : p.level === 3 ? '두 갈래 중 하나를 고르세요. 나중에 바꾸려면 철거해야 합니다' : g.about))
+        + (down ? item('crew', '사수 다시 배치', '주변에 좀비가 없어야 합니다', `자금 ${padAgain(p)}`, cash >= padAgain(p)) : p.level === 3 ? ways.map((w, n) => item(`way${n + 1}`, w.name, w.line, `자금 ${price}`, cash >= price)).join('') : item('raise', `${p.level + 1}단계로 강화`, way ? `피해량 +${Math.round(PITS.more * 100)}%${p.level > 4 ? `, 지금까지 +${Math.round((mightAt(p.level) - 1) * 100)}%` : ''}` : GAIN[p.type], `자금 ${price}`, cash >= price))
         + (g.arc && !down ? item('turn', '방향 바꾸기', '누른 뒤 겨눌 곳을 누르세요', '무료', true) : '') + (isOwn(p) ? item('sell', '철거', '다른 무기를 놓을 수 있게 비웁니다', `자금 +${padBack(p)}`, true) : '');
     }
     if (had) menu.querySelector(`[data-act="${had}"]`)?.focus({ preventScroll: true });
@@ -41,29 +45,31 @@ const graveyard = (() => {
     menu.hidden = k < 0;
     canvas.style.translate = '';
     if (k < 0) return;
-    openedAt = performance.now();
+    openedAt = performance.now(); oneSheet(shut);
     stopPlacing(); openDig(false); openMake(false); aimStrike(false);
     document.documentElement.style.setProperty('--digup', innerHeight - $('squads').getBoundingClientRect().top + 'px');
     fill();
     if (!phone.matches) return;
     // the sheet must not cover its own pit: the view moves, and where the map ends the whole picture is pushed up under the bar at the top
-    const p = pads()[k], q = project(p.x, p.y, 0), room = VH - menu.getBoundingClientRect().height / scale, at = Math.max(30, room - 22);
+    const p = padAt(k), q = project(p.x, p.y, 0), room = VH - menu.getBoundingClientRect().height / scale, at = Math.max(30, room - 22);
     if (q.sy - camTop() > at || q.sy - camTop() < 40) { cam.y = q.sy + VH / 2 - Math.min(at, room / 2); hold(); }
     canvas.style.translate = `0 ${-Math.max(0, Math.round((q.sy - camTop() - at) * scale))}px`;
   }
+  const shut = () => { if (open >= 0) show(-1); turning = -1; };
+  SHEETS.push(shut);
   const failed = why => { hear('no'); say(why); };
   menu.addEventListener('click', e => {
     const b = e.target.closest('button'), k = open; if (!b || !playing() || k < 0 || performance.now() - openedAt < 350) return; // the tap that opened the sheet also ends in a click, on whatever has just appeared under the finger
-    const act = b.dataset.act, p = pads()[k], name = p.type && GUNS[p.type].name;
+    const act = b.dataset.act, p = padAt(k), name = p.type && GUNS[p.type].name;
     if (act === 'shut') return show(-1);
-    if (act === 'full') return;
     if (act === 'turn') { show(-1); turning = k; hear('tick'); return say(`${name}: 겨눌 곳을 누르세요`); }
     const why = whyNotPad(k, act); // coop.js
     if (why) return failed(why);
     if (!padOrder(k, act)) return;
-    hear(act === 'sell' ? 'dig' : 'ready');
-    say(act === 'raise' ? `${name} ${p.level}단계` : act === 'crew' ? `${name}: 사수를 다시 배치했습니다` : act === 'sell' ? `${josa(name, '을', '를')} 철거했습니다` : `${GUNS[act].name} 배치 완료`);
-    if (act === 'raise') fill(); else show(-1);
+    hear(act === 'sell' || act === 'dig' ? 'dig' : 'ready');
+    const way = act.startsWith('way') && PITS.ways[p.type][act[3] - 1];
+    say(act === 'dig' ? '포좌를 만들었습니다. 무기를 고르세요' : way ? `${name}: ${way.name}` : act === 'raise' ? `${name} ${p.level}단계` : act === 'crew' ? `${name}: 사수를 다시 배치했습니다` : act === 'sell' ? `${josa(name, '을', '를')} 철거했습니다` : `${GUNS[act].name} 배치 완료`);
+    if (act === 'raise' || act === 'dig' || way) fill(); else show(-1);
   });
   tapPad = (at, a) => {
     if (!playing()) return false;
@@ -74,13 +80,14 @@ const graveyard = (() => {
     }
     if (a.moved || a.kind === 'order' && chosen().length) return false; // the right button sends the squads picked
     let best = null, near = Math.max(15, 24 / scale);
-    for (const p of pads()) { const q = project(p.x, p.y, .7), d = Math.hypot(q.sx - camLeft() - at[0], q.sy - camTop() - at[1]); if (d < near) { near = d; best = p; } }
+    for (const p of [...pads(), ...pitSpots()]) { const q = project(p.x, p.y, .7), d = Math.hypot(q.sx - camLeft() - at[0], q.sy - camTop() - at[1]); if (d < near) { near = d; best = p; } }
     const own = squadNear(at, me, near); // a squad right under the finger comes first
-    if (!best || own.s && own.d < near) { if (open >= 0) { show(-1); return !own.s; } return false; }
+    if (!best || own.s && own.d < near - (best.shut ? 9 : 0)) { if (open >= 0) { show(-1); return !own.s; } return false; }
     hear('tick'); show(open === best.k ? -1 : best.k);
     return true;
   };
   for (const id of ['dig', 'raid', 'back', 'open']) $(id).addEventListener('click', () => show(-1));
+  $('study').addEventListener('click', () => { show(-1); turning = -1; }); // zombiestudy.js
 
   const placeFirst = startPlacing;
   startPlacing = kind => { // for fingers the outline starts outside the nearest gate, where the dead come from, and not among the pits
@@ -92,11 +99,11 @@ const graveyard = (() => {
   };
 
   /* ---------- the air raid ---------- */
-  raid.addEventListener('click', () => { raid.blur(); if (playing()) aimStrike(aiming ? false : 'air'); });
+  raid.addEventListener('click', () => { raid.blur(); if (playing()) aiming ? aimStrike(false) : openFire(); });
   addEventListener('keydown', e => { // before the keys in gearpick.js: nothing is fitted out here
     if (!playing() || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.code === 'Escape' && (open >= 0 || turning >= 0)) { show(-1); turning = -1; e.stopImmediatePropagation(); e.preventDefault(); return; }
-    if (['BracketLeft', 'BracketRight'].includes(e.code)) { e.stopImmediatePropagation(); if (!e.repeat) failed('이 모드에서는 분대 장비를 쓸 수 없습니다'); }
+    if (['BracketLeft', 'BracketRight'].includes(e.code)) { e.stopImmediatePropagation(); if (!e.repeat) { show(-1); turning = -1; toggleStudy(); } }
   }, true);
 
   const news = CALLS.air.done;
@@ -127,7 +134,7 @@ const graveyard = (() => {
     plain();
     if (!on) return;
     const m = battle.mission, saved = kept[chart.key], share = raidShare(), ready = share >= 100;
-    if (!queues[me][0]) $('queue').textContent = `병력 생산, 아군 ${coop() ? `${seatMen(seat)}/${COOP.cap}` : `${headcount(me)}/${ZOMBIE.troops.cap}`}`;
+    if (!queues[me][0]) $('queue').textContent = `병력 생산, 아군 ${`${coop() ? seatMen(seat) : headcount(me)}/${menCap()}`}`;
     $('mpg').textContent = ''; $('pop').textContent = deadCount();
     put(raid.lastElementChild, aiming ? '취소' : ready ? '준비됨' : `${share}%`); raid.style.setProperty('--full', share + '%');
     raid.classList.toggle('ready', ready); raid.setAttribute('aria-pressed', !!aiming);

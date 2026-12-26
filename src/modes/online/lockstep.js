@@ -90,6 +90,9 @@ relayOrder('orderDig', ['own', 'word', 'spot', 'spot', 'turn', 'flag'], s => s.s
 relayOrder('buy', ['side', 'word'], (t, type) => !whyNot(t, type));
 relayOrder('callSupport', ['side', 'word', 'spot', 'spot', 'turn?'], (t, kind, x, y) => !whyNoCall(t, kind) && !whyNotHere(t, kind, x, y));
 relayOrder('padOrder', ['turn', 'word', 'turn?'], (k, act) => act === 'turn' || !whyNotPad(k, act)); // the zombie defence for two: coop.js
+relayOrder('postOrder', ['turn', 'word'], (k, act) => !whyNotPost(k, act)); // zombiewalls.js
+relayOrder('studyOrder', ['word', 'turn'], kind => !whyNotStudy(kind)); // zombiestudy.js
+relayOrder('kitOrder', ['own', 'word', 'turn'], (s, kind) => !whyNotKit(s, kind));
 relayOrder('giveFunds', ['side', 'turn'], (t, sum) => stock[t].manpower >= sum);
 relayOrder('giveFuel', ['side', 'turn'], (t, sum) => stock[t].fuel >= sum); // team.js
 relayOrder('sendPing', ['side', 'spot', 'spot'], () => true);
@@ -109,7 +112,7 @@ function duelSum() {
   for (const s of stock) { add(s.manpower); add(s.fuel); }
   for (const p of POINTS) { add(p.owner); add(p.hold); }
   for (const t of [0, 1]) for (const p of sharesOf(t)?.purses || []) { add(p.manpower); add(p.fuel); }
-  if (undead()) { const m = battle.mission; add(m.gauge); add(m.kills); for (const p of m.pads) { add(p.hp); add(p.level); add(p.yaw); add(p.shot); } for (const g of m.gates) add(g.hp); for (const q of m.lobs || []) { add(q.x); add(q.y); add(q.at); } for (const w of [m.rail, m.deep, m.surge]) if (w) { add(w.at); add(w.n); add(w.left); add(w.load); } }
+  if (undead()) { const m = battle.mission; add(m.gauge); add(m.kills); for (const p of m.pads) { add(p.hp); add(p.level); add(p.way || 0); add(p.yaw); add(p.shot); } for (const v of Object.values(m.study || {})) add(v); if (m.deals) { add(m.deals.n); add(m.deals.won); add(m.deals.pact?.left || 0); } for (const g of m.gates) { add(g.hp); add(g.tier || 0); } add(m.post?.level || 0); add(m.post?.fixes || 0); add(m.post?.mended || 0); for (const q of m.lobs || []) { add(q.x); add(q.y); add(q.at); } for (const w of [m.rail, m.deep, m.surge]) if (w) { add(w.at); add(w.n); add(w.left); add(w.load); } }
   for (const s of squads) { add(s.id); add(s.fear); add(s.setup); add(s.men.length); add(s.face); add(s.seenAt); }
   for (const m of men) { add(m.x); add(m.y); add(m.hp); add(m.yaw); }
   for (const t of things) if (t.hp !== undefined && t.hp !== t.full) add(t.hp);
