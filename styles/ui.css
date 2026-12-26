@@ -195,6 +195,15 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;margin:0}
 @media(max-width:560px) and (max-height:760px){#menu button:not(#resume) span{display:none!important}#menu button:not([hidden]):not(#resume){min-height:44px}#menu{gap:8px}#home{gap:8px;padding-top:8px}#panel #logo{font-size:28px;margin:0 0 2px}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none!important}}
 
+/* control groups (squadorder.js) */
+#groups{display:flex;flex-wrap:wrap;gap:8px}#groups[hidden],.teaching #groups,.watching #groups{display:none}#ties{display:contents}
+#groups button{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:6px 12px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}#groups #tie::before{width:18px;height:18px}#tie span{font-weight:400}
+#ties button{touch-action:none}#ties button *{pointer-events:none}#groups.wide #ties button{touch-action:pan-x}#ties b{font-size:16px}#ties span{font-size:12px;font-weight:400}
+#cards [data-g]:not([data-g=""])::after{content:attr(data-g);position:absolute;left:0;top:0;min-width:16px;padding:2px 3px;background:var(--sun);color:var(--ink);box-shadow:0 0 0 2px var(--ink);font:700 12px/1.1 var(--px);text-align:center}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+#groups{position:fixed;flex-wrap:nowrap;left:max(8px,env(safe-area-inset-left));max-width:calc(100vw - 76px);bottom:calc(var(--dock) + 66px);overflow-x:auto;scrollbar-width:none;gap:7px;padding:3px;margin:-3px;pointer-events:none}.placing #groups{display:none}
+#groups button{flex:none;min-height:44px;padding:4px 10px;gap:5px}#cards.tiny [data-g]:not([data-g=""])::after{min-width:12px;padding:1px 2px;box-shadow:0 0 0 1px var(--ink)}}
+
 /* commanders (boss.js, bosspick.js) */
 #bossnote,#levels .note{width:100%;margin:0;font:13px/1.45 var(--text)}
 #calls .who{grid-column:1/-1;margin:0;padding:2px 4px 4px;font:700 13px var(--px)}#calls .who span{font-weight:400;color:var(--dim)}

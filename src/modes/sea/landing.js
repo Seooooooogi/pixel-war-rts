@@ -62,7 +62,7 @@ function goAshore(s, x, y) { // the ramp is down
   const m = s.men[0], [gx, gy] = s.ashore, face = Math.atan2(gy - y, gx - x), type = s.cargo, key = s.team + type, n = battle.names[key] = (battle.names[key] || 0) + 1;
   const made = addSquad(s.team, type, `${nameOf(s.team, type)} ${n}`, x, y, face);
   for (const o of made.men) { o.hp = o.max * (.5 + .5 * Math.min(1, m.hp / m.max * 1.4)); if (!made.men[0].vehicle) { o.x = x + (o.x - x) * .4; o.y = y + (o.y - y) * .4; if (navAt(o.x, o.y)) { o.x = x; o.y = y; } } }
-  made.slot = s.slot; made.seenAt = s.seenAt; if (s.seat !== undefined) made.seat = s.seat;
+  made.slot = s.slot; made.seenAt = s.seenAt; if (s.seat !== undefined) made.seat = s.seat; if (s.group) made.group = s.group;
   (sea().empties ||= []).push({ x: m.x, y: m.y, yaw: m.yaw, at: battle.time, team: s.team });
   s.men.length = 0; men.splice(men.indexOf(m), 1); s.state = 'gone';
   landedShip(s, made);

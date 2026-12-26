@@ -44,7 +44,7 @@ function endCoop() { // the friend has left: all of it belongs to the one who st
   for (const key of ['purses', 'lines', 'more', 'tough', 'share', 'pings', 'given', 'lostOf']) delete m[key];
   battle.record = { mode: 'zombie', name: '좀비 디펜스', rates: false, note: '' };
   purseAt[0] = 0; hushed = false; let n = 0;
-  for (const s of squads) if (!s.team) { delete s.seat; if (s.men.length) s.slot = ++n; }
+  for (const s of squads) if (!s.team) { if (s.seat !== seat) delete s.group; delete s.seat; if (s.men.length) s.slot = ++n; }
   for (const p of m.pads) delete p.seat;
 }
 

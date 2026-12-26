@@ -36,6 +36,86 @@ function orderPlace(s, n) { // the squad goes where number n is now, and those b
   stepBosses = dt => { bosses(dt); keepFirst(); };
 }
 
+/* ---------- several squads tied into one group ---------- */
+// s.group: 1 to 9, or nothing. A squad is in one group at most. Like s.slot it is part of the battle, so it is saved and comes back after a reload online;
+// it travels as orderGroup() (lockstep.js), nothing in the rules goes by it, and only the owner's screen shows it. A key with a group picks the group, any other key its squad as before.
+function orderGroup(s, n) {
+  if (!(Number.isInteger(n) && n > 0 && n < 10)) n = 0;
+  if ((s.group || 0) === n) return false;
+  if (n) s.group = n; else delete s.group;
+  return true;
+}
+const tiedIn = n => mine().filter(s => s.group === n);
+const tiedUp = n => { const all = tiedIn(n), out = all.filter(s => !s.riding); return out.length ? out : all.slice(0, 1); }; // those that can take orders: whoever rides goes where the half-track goes
+function tiedNow() { // the group that is picked, whole and with nobody else, or 0
+  const list = chosen(), n = list[0]?.group, up = n ? tiedUp(n) : [];
+  return n && up.length === list.length && up.every(s => picked.has(s)) ? n : 0;
+}
+function pickGroup(n, add) { // false: there is no such group
+  const list = tiedUp(n);
+  if (!list.length) return false;
+  if (add) pick(list.every(s => picked.has(s)) ? list : list.filter(s => !picked.has(s)), true);
+  else {
+    if (tiedNow() === n) focusOn({ x: list.reduce((a, s) => a + s.x, 0) / list.length, y: list.reduce((a, s) => a + s.y, 0) / list.length });
+    pick(list);
+  }
+  return true;
+}
+function freeTie(list) { // the number for the button: the group that is being enlarged, or that of a squad in it, so that its key goes on picking that squad
+  const all = [1, 2, 3, 4, 5, 6, 7, 8, 9], free = all.filter(n => tiedIn(n).every(s => list.includes(s)));
+  return all.find(n => tiedIn(n).length > 1 && tiedIn(n).every(s => list.includes(s))) || list.map(s => s.slot).sort((a, b) => a - b).find(n => free.includes(n)) || free[0] || 9;
+}
+function tieGroup(n, more) { // more: the squads join those already in it
+  const list = chosen();
+  if (!list.length) { hear('no'); say(seamen() ? '먼저 묶을 배를 고르세요' : '먼저 묶을 분대를 고르세요'); return; }
+  n ||= freeTie(list);
+  const others = tiedIn(n).filter(s => !list.includes(s)), count = list.length + (more ? others.length : 0);
+  if (!more) for (const s of others) orderGroup(s, 0);
+  for (const s of list) orderGroup(s, n);
+  hear('tick'); setMulti(false);
+  say(count === 1 ? `${list[0].name}: ${n}번 부대로 지정했습니다` : `${seamen() ? `배 ${count}척을` : `분대 ${count}개를`} ${n}번 부대로 묶었습니다`);
+}
+function untieGroup(n) { for (const s of tiedIn(n)) orderGroup(s, 0); hear('tick'); say(`${n}번 부대를 풀었습니다`); }
+let tiesShown = '';
+function refreshGroups() { // from refreshPanels(): the row of groups, and the number on each card
+  const list = mine(), now = tiedNow(), ties = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [n, list.filter(s => s.group === n).length]).filter(t => t[1]), key = ties.join(' ') + (seamen() ? 's' : ''), row = $('groups'), tie = $('tie');
+  if (key !== tiesShown) { tiesShown = key; $('ties').innerHTML = ties.map(([n, k]) => `<button type="button" data-g="${n}" aria-label="${n}번 부대, ${seamen() ? `배 ${k}척` : `분대 ${k}개`}"><b>${n}</b><span>${seamen() ? `${k}척` : `${k}분대`}</span></button>`).join(''); }
+  for (const b of $('ties').children) b.setAttribute('aria-pressed', +b.dataset.g === now);
+  tie.hidden = !now && chosen().length < 2; tie.firstChild.data = now ? '풀기' : '묶기'; tie.querySelector('span').hidden = !!now;
+  row.hidden = tie.hidden && !ties.length; row.classList.toggle('wide', row.scrollWidth > row.clientWidth + 1);
+  list.forEach((s, k) => { const b = $('cards').children[k]; if (b && b.dataset.g !== String(s.group || '')) b.dataset.g = s.group || ''; });
+}
+const TIE_DIGITS = ['010110010010111', '111001111100111', '111001011001111', '101101111001001', '111100111001111', '111100111101111', '111001010010010', '111101111101111', '111101111001111']; // three by five
+function drawTie(s, x, y) { // from drawBadges(): the number of the group, right of the badge and of its rank
+  if (!s.group || s.team !== me || !isOwn(s) || battle.watch) return;
+  const at = x + (!s.rank ? 14 : s.rank === TOP_RANK ? 25 : 21);
+  flat(at, y - 1, 7, 11, INK); flat(at + 1, y, 5, 9, YELLOW);
+  for (let k = 0; k < 15; k++) if (TIE_DIGITS[s.group - 1][k] === '1') flat(at + 2 + k % 3, y + 2 + (k / 3 | 0), 1, 1, INK);
+}
+{
+  const row = $('groups');
+  row.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || !active()) return;
+    if (b.id !== 'tie') pickGroup(+b.dataset.g, e.shiftKey || multi); else if (tiedNow()) untieGroup(tiedNow()); else tieGroup();
+    b.blur();
+  });
+  row.addEventListener('pointerdown', e => { // a finger drags a group to the battlefield as it does a card, see controls.js
+    const n = +e.target.closest('button')?.dataset.g, s = n && tiedUp(n)[0];
+    if (e.pointerType !== 'touch' || !s || !active() || act) return;
+    usesTouch(); openMake(false);
+    act = { kind: 'send', card: true, group: n, squad: s, screen: [e.clientX, e.clientY], last: [e.clientX, e.clientY], moved: false, id: e.pointerId };
+  });
+  row.addEventListener('pointermove', e => { if (act && act.group && act.moved && act.id === e.pointerId && !row.hasPointerCapture(e.pointerId)) row.setPointerCapture(e.pointerId); });
+  row.addEventListener('contextmenu', e => e.preventDefault()); // a long press
+  addEventListener('keydown', e => {
+    const n = e.ctrlKey && !e.metaKey && !e.altKey && /^Digit([1-9])$/.exec(e.code);
+    if (!n || !active() || battle.watch || teaching) return;
+    e.preventDefault(); // some browsers go to another tab with it
+    if (!e.repeat) tieGroup(+n[1], e.shiftKey);
+  });
+}
+
 /* ---------- a card dragged along the row ---------- */
 {
   const row = $('cards'), HOLD = 350; // milliseconds a finger rests on a card before it can be moved in a row that scrolls

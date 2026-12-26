@@ -118,7 +118,7 @@ function refreshPanels() {
     before.set(s, m);
   });
   refreshPlacing();
-  refreshCars(); refreshGear();
+  refreshCars(); refreshGear(); refreshGroups(); // squadorder.js
   $('back').disabled = !chosen().some(s => s.state !== 'retreat');
   const st = stock[me], plus = n => `+${Math.round(n * 60)}`;
   $('mp').textContent = Math.floor(st.manpower); $('mpg').textContent = `${plus(st.gain[0])}/분`;

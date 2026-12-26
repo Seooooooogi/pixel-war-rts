@@ -121,9 +121,10 @@ function moved(e) {
   if (!act) { hover = e.pointerType === 'touch' ? null : at; return; }
   if (act.kind === 'pinch') { if (fingers.size === 2) pinch(); return; }
   if (e.pointerId !== act.id) return;
-  if (!act.moved && Math.hypot(e.clientX - act.screen[0], e.clientY - act.screen[1]) > 10) {
+  if (!act.moved && Math.hypot(e.clientX - act.screen[0], e.clientY - act.screen[1]) > 10 && !(act.group && $('groups').classList.contains('wide') && Math.abs(e.clientY - act.screen[1]) < 10)) { // a row of groups that scrolls sideways
     act.moved = true;
-    if (act.kind === 'send' && !picked.has(act.squad)) pick([act.squad], multi);
+    if (act.group) { if (!tiedUp(act.group).every(s => picked.has(s))) pickGroup(act.group, multi); } // squadorder.js
+    else if (act.kind === 'send' && !picked.has(act.squad)) pick([act.squad], multi);
   }
   if (!act.moved) return;
   if (act.kind === 'send') act.last = [e.clientX, e.clientY]; // carry() does the rest each frame
@@ -198,7 +199,7 @@ function released(e) {
   }
 }
 function calledOff(e) { fingers.delete(e.pointerId); if (!act || act.kind === 'pinch' || act.id === e.pointerId) { if (act && act.kind === 'pinch' && fingers.size) return; drop(); } }
-for (const el of [canvas, $('cards')]) { el.addEventListener('pointermove', moved); el.addEventListener('pointerup', released); el.addEventListener('pointercancel', calledOff); }
+for (const el of [canvas, $('cards'), $('groups')]) { el.addEventListener('pointermove', moved); el.addEventListener('pointerup', released); el.addEventListener('pointercancel', calledOff); }
 // a second finger anywhere else on the screen also calls off a drag
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && act && act.kind === 'send' && act.id !== e.pointerId && e.target !== canvas) { if (act.moved) say('이동을 취소했습니다'); drop(); } }, true);
 canvas.addEventListener('pointerleave', () => { hover = null; if (!act) plan = null; });
@@ -224,6 +225,7 @@ addEventListener('keydown', e => {
   if (KEYS[e.code]) { down.add(e.code); e.preventDefault(); return; }
   if (!active()) return;
   const n = /^Digit([1-9])$/.exec(e.code), make = BUYS.find(b => b[1] === e.code);
+  if (n && pickGroup(+n[1], e.shiftKey)) return;
   if (n) { const s = mine().find(q => q.slot === +n[1]); if (s) { if (picked.has(s) && picked.size === 1) focusOn(s); pick([s], e.shiftKey); } }
   else if (make) { if (e.code === 'Slash') e.preventDefault(); order(make[0]); } // some browsers search the page with it
   else if (e.code === 'KeyM') toggleSound();

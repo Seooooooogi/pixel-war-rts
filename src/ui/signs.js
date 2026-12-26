@@ -107,7 +107,7 @@ function drawBadges(left, top) {
   for (const s of squads) {
     if (!s.men.length || !shown(s) || s.riding || (s.horde && s.horde !== 'tiger')) continue; // zombie.js: a horde carries no badge
     const [bx, by] = badgeAt(s), x = bx - left - 7, y = by - top, m = mood(s), blink = (clock * 4 | 0) % 2;
-    drawRank(s, x, y); drawBossMarks(s, x, y); drawGear(s, x, y); drawBrawl(s, x, y); drawSlope(s, x, y);
+    drawRank(s, x, y); drawBossMarks(s, x, y); drawGear(s, x, y); drawBrawl(s, x, y); drawSlope(s, x, y); drawTie(s, x, y);
     flat(x - 1, y - 1, 15, 11, picked.has(s) ? YELLOW : m && blink ? RED : INK); flat(x, y, 13, 9, s.state === 'retreat' ? WHITE : isOwn(s) ? FLAG[s.team] : PAL);
     if (s.state === 'retreat') { for (let k = 0; k < 4; k++) { const i = s.team ? 8 - k + 1 : 4 + k - 1; flat(i + x, y + 4 - k, 1, k * 2 + 1, INK); } }
     else if (s.type === 'tank') { flat(x + 2, y + 5, 9, 3, INK); flat(x + 4, y + 2, 4, 3, INK); flat(x + 8, y + 3, 4, 1, INK); }
