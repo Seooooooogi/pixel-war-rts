@@ -57,6 +57,7 @@ function civilFrame(o) {
 const insideRoom = (r, x, y) => x > r[0] && x < r[2] && y > r[1] && y < r[3];
 const heldOpen = m => m.held.filter(g => g.state === 'held' || g.state === 'free');
 function groupSpot(g) { let x = 0, y = 0; for (const o of g.men) { x += o.x; y += o.y; } g.x = x / g.men.length; g.y = y / g.men.length; }
+const whoIn = g => g.called || `${g.name}의 인질`; // what the news calls them; `called` is for the people of a chapter (missions-saga.js)
 function leadPeople(m, g, rule, dt) { // freed: after the nearest squad, and home
   let lead = null, least = rule.follow, foe = null, near = 1e9;
   for (const s of squads) {
@@ -67,10 +68,10 @@ function leadPeople(m, g, rule, dt) { // freed: after the nearest squad, and hom
   if (foe && near > rule.guard) {
     Object.assign(g, { state: 'held', alarmed: true, clear: 0, left: rule.again, whole: rule.again, room: [g.x - 5, g.y - 5, g.x + 5, g.y + 5], loose: true });
     for (const o of g.men) o.pose = POSE_KNEEL;
-    hear('losing'); tell(`${g.name}의 인질이 다시 붙잡혔습니다`); return;
+    hear('losing'); tell(`${josa(whoIn(g), '이', '가')} 다시 붙잡혔습니다`); return;
   }
   const [hx, hy] = BASES[0], home = Math.hypot(g.x - hx, g.y - hy);
-  if (home < 6.5) { g.state = 'home'; m.done++; hear('taken'); tell(`${g.name}의 인질 구출 완료. ${rule.need}무리 가운데 ${m.done}무리`); return; }
+  if (home < 6.5) { g.state = 'home'; m.done++; hear('taken'); tell(`${whoIn(g)} 구출 완료. ${rule.need}무리 가운데 ${m.done}무리`); return; }
   g.lead = lead ? lead.id : null;
   if ((g.look -= dt) <= 0) {
     g.look = .5; g.way = null;

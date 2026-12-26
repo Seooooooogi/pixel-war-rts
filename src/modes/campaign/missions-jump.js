@@ -42,11 +42,11 @@ MISSION_PLAY.jump = {
     }
     if (m.done >= m.whole) end('won', '적 대공포 세 문을 모두 부쉈습니다.');
   },
-  pull(m, t, k) { const g = m.guns.find(q => q.k === k); return !g ? 0 : g.at !== null ? (t ? .5 : -2) : MISSION.jump.pull[t]; },
+  pull(m, t, k) { const g = m.guns.find(q => q.k === k); return !g ? 0 : g.at !== null ? (t ? .5 : -2) : ruleOf(m).pull[t]; },
   marks: m => m.guns.filter(g => g.at === null).map(g => ({ x: POINTS[g.k].x, y: POINTS[g.k].y })),
   news(m) {
     const now = m.guns.find(g => g.state === 'go') || m.guns.find(g => g.state === 'fight');
-    return now ? now.state === 'fight' ? ['원 안에 적이 있어 폭약을 설치하지 못합니다', 'bad'] : [`${POINTS[now.k].name} 대공포 파괴까지 ${missionClock(MISSION.jump.fuse - now.set)}`, 'good'] : battle.time < 8 ? ['공수부대가 내려오는 중입니다', ''] : ['★ 대공포 원 안에 분대를 세우세요', ''];
+    return now ? now.state === 'fight' ? ['원 안에 적이 있어 폭약을 설치하지 못합니다', 'bad'] : [`${POINTS[now.k].name} 대공포 파괴까지 ${missionClock(ruleOf(m).fuse - now.set)}`, 'good'] : battle.time < 8 ? ['공수부대가 내려오는 중입니다', ''] : ['★ 대공포 원 안에 분대를 세우세요', ''];
   },
   amount: m => `파괴 ${m.done}/${m.whole}`,
   report: m => `부순 대공포는 ${m.done}문입니다.`,
@@ -63,7 +63,7 @@ MISSION_PLAY.jump = {
   over(m, left, top) { // how far the charge is, above everything
     for (const g of m.guns) if (g.at === null && g.set) {
       const p = project(POINTS[g.k].x, POINTS[g.k].y, 0), x = Math.round(p.sx) - left - 20, y = Math.round(p.sy) - top + 26;
-      flat(x - 1, y - 1, 42, 7, INK); flat(x, y, Math.ceil(40 * g.set / MISSION.jump.fuse), 5, g.state === 'fight' ? RED : YELLOW);
+      flat(x - 1, y - 1, 42, 7, INK); flat(x, y, Math.ceil(40 * g.set / ruleOf(m).fuse), 5, g.state === 'fight' ? RED : YELLOW);
     }
   },
 };

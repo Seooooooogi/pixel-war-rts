@@ -3,12 +3,12 @@
 // Only the rules are here. What a skill does is asked for by boss.js, support.js and airaim.js; choosing is in growpick.js.
 'use strict';
 const GROWTH = {
-  after: [1, 2, 4, 6],                 // victories after which there is something to learn
+  after: [1, 4, 8, 13, 18, 24],        // victories after which there is something to learn
   calm: .55,                           // suppression the guards take
   wait: .7, price: .6,                 // times the usual, for the commander's own calls
   back: 50,                            // seconds until a lost guard squad returns, in place of GUARD.back
   heal: .02, near: 8, quiet: 5,        // share of the whole a second, for infantry this close that has not been hit for so long
-  foe: { home: 1.3, river: 1.35, each: .04 }, // the enemy's aim and pay in a story battle with a commander, times the usual, for each story; each: more for every skill he has learned
+  foe: { home: 1.3, river: 1.35, east: 1.3, each: .04 }, // the enemy's aim and pay in a story battle with a commander, times the usual, for each story; each: more for every skill he has learned
 };
 const SKILLS = {
   sixth: { name: '여섯 번째 호위병', about: '호위대가 한 명 늘어 여섯 명이 됩니다' },
@@ -30,7 +30,7 @@ function callTerms(t, kind) { // price and waiting time of a call for this side
 }
 const skillOf = k => SKILLS[k] || { name: CALLS[BOSSES[k].call].name, about: `${BOSSES[k].name}의 능력을 배웁니다. ${BOSSES[k].about}` };
 const mateNames = name => { const list = bossesOf(BOSSES[name].side), at = list.indexOf(name); return [1, 2].map(k => list[(at + k) % list.length]); }; // the two after him, so that somebody can learn from everyone
-const skillChoice = b => [['sixth', 'calm'], ['swift', 'thrift'], mateNames(b.name), ['care', 'hurry']][b.skills.length] || null; // what he can learn next, two at a time
+const skillChoice = b => [['sixth', 'calm'], ['swift', 'thrift'], mateNames(b.name), ['care', 'hurry']][b.skills.length] || Object.keys(SKILLS).filter(k => !b.skills.includes(k)).slice(0, 2); // what he can learn next, two at a time; in the end, of what he has let go by
 const toLearn = b => b && b.skills.length < GROWTH.after.length && b.wins >= GROWTH.after[b.skills.length] ? skillChoice(b) : null;
 const newChief = name => ({ name, wins: 0, skills: [], rank: 0, xp: 0 });
 

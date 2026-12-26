@@ -34,6 +34,7 @@ const MISSION_FORCES = {
 };
 // missions with rules in a file of their own (missions-war.js): begin, step, pull and what the player sees, by name
 const MISSION_PLAY = {};
+const missionTitle = m => ruleOf(m).title || MISSIONS[m.kind].title; // a chapter may call it something else
 const MISSION_WAVES = [ // hold: when, and who comes
   [50, ['rifle', 'assault']], [125, ['rifle', 'mg', 'assault']], [205, ['rifle', 'rifle', 'mortar']],
   [285, ['tank', 'rifle']], [365, ['rifle', 'assault', 'mg']], [425, ['tank', 'assault', 'rifle']],
@@ -45,21 +46,23 @@ function missionSquad(team, type, x, y, face, name) { // like raise(), but anywh
   if (!name) for (let k = firstSlot(team); !s.slot; k++) if (!squads.some(o => o !== s && o.team === team && o.slot === k)) s.slot = k;
   return s;
 }
-function beginMission(kind) { // right after newBattle()
+const ruleOf = m => m.rule || MISSION[m.kind]; // the numbers of this mission: those above, or what a chapter of a story has made of them
+function beginMission(kind, own, forces) { // right after newBattle(). own: what differs from MISSION[kind]; forces: in place of MISSION_FORCES[kind]. Both come from a chapter (saga.js)
   battle.level ??= 1; // some missions go by it
-  const rule = MISSION[kind], m = battle.mission = { kind, done: 0, whole: rule.hold || 0, left: rule.limit || 0, lost: 0, wave: 0, state: '', warned: 0 };
-  POINTS.forEach((p, k) => { if (p.kind === 'victory' && !MISSIONS[kind].stars.includes(k)) p.kind = 'manpower'; });
-  const own = (t, ...list) => { for (const k of list) Object.assign(POINTS[k], { owner: t, hold: 1, by: t }); };
-  if (kind === 'bridge') own(1, 5, 7, 8, 9);
-  if (kind === 'convoy') own(1, 5, 7, 8, 9);
-  if (kind === 'hold') { own(0, 2, 5); own(1, 8); for (const s of squads) s.slot = 0; }
-  if (rule.held) rule.held.forEach((list, t) => own(t, ...list));
-  const placed = MISSION_FORCES[kind].map(f => missionSquad(...f));
+  const rule = own ? { ...MISSION[kind], ...own } : MISSION[kind], m = battle.mission = { kind, done: 0, whole: rule.hold || 0, left: rule.limit || 0, lost: 0, wave: 0, state: '', warned: 0 };
+  if (own) m.rule = rule;
+  POINTS.forEach((p, k) => { if (p.kind === 'victory' && !(rule.stars || MISSIONS[kind].stars).includes(k)) p.kind = 'manpower'; });
+  const give = (t, ...list) => { for (const k of list) Object.assign(POINTS[k], { owner: t, hold: 1, by: t }); };
+  if (kind === 'bridge') give(1, 5, 7, 8, 9);
+  if (kind === 'convoy' && !rule.held) give(1, 5, 7, 8, 9);
+  if (kind === 'hold') { give(0, 2, 5); give(1, 8); for (const s of squads) s.slot = 0; }
+  if (rule.held) rule.held.forEach((list, t) => give(t, ...list));
+  const placed = (forces || MISSION_FORCES[kind]).map(f => missionSquad(...f));
   if (kind === 'hold') for (const t of [0, 1]) [...placed, ...squads.filter(s => !placed.includes(s))].filter(s => s.team === t).forEach((s, k) => { s.slot = k + 1; }); // the men on the island come first
   if (kind === 'convoy') {
     m.path = convoyPath(rule.route); m.whole = m.path.at(-1)[2]; m.cars = [];
     for (const n of [0, 1]) {
-      const at = rule.gap * (1 - n), [x, y, , face] = alongPath(m.path, at), s = addSquad(0, 'tank', `호송 전차 ${n + 1}`, x, y, face);
+      const at = rule.gap * (1 - n), [x, y, , face] = alongPath(m.path, at), s = addSquad(0, rule.car || 'tank', `${rule.word || '호송 전차'} ${n + 1}`, x, y, face);
       s.convoy = true; s.along = at; Object.assign(s.men[0], { x, y, yaw: face, turret: face, shot: 1e9, coax: 1e9, scan: 1e9 }); // the gun is out of order
       m.cars.push(s);
     }
@@ -90,9 +93,10 @@ function alongPath(path, d) { // x, y, index and heading at this distance
   const a = path[k - 1], b = path[k], q = clamp((d - a[2]) / (b[2] - a[2]), 0, 1);
   return [lerp(a[0], b[0], q), lerp(a[1], b[1], q), k, Math.atan2(b[1] - a[1], b[0] - a[0])];
 }
+const convoyWord = m => ruleOf(m).word || '호송 전차';
 const missionCars = () => battle.mission.cars.filter(s => s.men.length);
 function stepConvoy(m, dt) {
-  const rule = MISSION.convoy, cars = missionCars(), lead = cars[0];
+  const rule = ruleOf(m), cars = missionCars(), lead = cars[0];
   if (!lead) return;
   const close = (s, r, test) => men.some(o => test(o) && Math.hypot(o.x - s.x, o.y - s.y) < r);
   const escorted = cars.some(c => close(c, rule.near, o => !o.team && !o.squad.convoy && o.squad.state !== 'retreat')), barred = cars.some(c => close(c, rule.foe, o => o.team === 1 && o.squad.state !== 'retreat' && spotted(o.squad, 0)));
@@ -110,7 +114,7 @@ function stepConvoy(m, dt) {
 
 /* ---------- every step ---------- */
 function stepMission(dt) { // called from stepMatch() in place of the look at the score
-  const m = battle.mission, rule = MISSION[m.kind], play = MISSION_PLAY[m.kind], p = POINTS[rule.point], end = (over, why) => { battle.over = over; battle.how = 'mission'; m.why = why; };
+  const m = battle.mission, rule = ruleOf(m), play = MISSION_PLAY[m.kind], p = POINTS[rule.point], end = (over, why) => { battle.over = over; battle.how = 'mission'; m.why = why; };
   score = [MATCH.score, MATCH.score]; // no part in a mission
   if (m.kind === 'hold') {
     const before = m.done;
@@ -140,8 +144,8 @@ function stepMission(dt) { // called from stepMatch() in place of the look at th
   } else {
     stepConvoy(m, dt);
     const cars = missionCars();
-    if (!cars.length) return end('lost', '호송 전차를 모두 잃었습니다.');
-    if (cars[0].along >= m.whole - .1) return end('won', cars.length > 1 ? '호송 전차 두 대가 모두 도착했습니다.' : '호송 전차 한 대가 도착했습니다.');
+    if (!cars.length) return end('lost', `${josa(convoyWord(m), '을', '를')} 모두 잃었습니다.`);
+    if (cars[0].along >= m.whole - .1) return end('won', `${convoyWord(m)} ${cars.length > 1 ? '두 대가 모두' : '한 대가'} 도착했습니다.`);
   }
   const low = m.left < 60 ? 2 : m.left < 180 ? 1 : 0;
   if (low > m.warned) { m.warned = low; hear('alarm'); tell(`남은 시간이 ${low === 2 ? 1 : 3}분입니다`); }
@@ -175,7 +179,7 @@ function missionNews() { // what is going on, and what to do about it
   const m = battle.mission;
   if (MISSION_PLAY[m.kind]) return MISSION_PLAY[m.kind].news(m);
   if (m.kind === 'bridge') return { go: ['다리를 지키는 중입니다. 버티세요', 'good'], fight: ['교전 중이라 시간이 멈췄습니다', 'bad'], enemy: ['★ 다리의 적을 몰아내고 점령하세요', ''], empty: ['★ 원 안에 분대를 세워 점령하세요', ''] }[m.state] || ['', ''];
-  if (m.kind === 'convoy') return { wait: [`출발까지 ${missionClock(MISSION.convoy.wait - battle.time)}. 앞길을 먼저 치우세요`, ''], go: ['호송 전차가 나아가는 중입니다', 'good'], alone: ['멈춤: 분대를 전차 옆에 두세요', 'bad'], barred: ['멈춤: 가까운 적을 몰아내세요', 'bad'] }[m.state] || ['', ''];
+  if (m.kind === 'convoy') return { wait: [`출발까지 ${missionClock(MISSION.convoy.wait - battle.time)}. 앞길을 먼저 치우세요`, ''], go: [`${josa(convoyWord(m), '이', '가')} 나아가는 중입니다`, 'good'], alone: [`멈춤: 분대를 ${convoyWord(m)} 옆에 두세요`, 'bad'], barred: ['멈춤: 가까운 적을 몰아내세요', 'bad'] }[m.state] || ['', ''];
   if (m.lost) return [`${missionClock(MISSION.hold.mercy - m.lost)} 안에 섬을 되찾으세요`, 'bad'];
   const next = MISSION_WAVES[m.wave], p = POINTS[MISSION.hold.point], wait = next ? `다음 공격 ${missionClock(next[0] - m.done)}` : '마지막 공격을 막으세요';
   return p.fight ? [`섬에 적이 들어왔습니다. ${wait}`, 'bad'] : p.owner !== 0 ? ['★ 섬에 분대를 세워 되찾으세요', 'bad'] : [`섬을 지키는 중. ${wait}`, 'good'];
@@ -187,16 +191,16 @@ function missionAmount() { // the figure beside the bar
 }
 function showMission() { // in place of the score at the top; called from refreshScore()
   const m = battle.mission, [text, tone] = missionNews(), left = m.kind === 'hold' ? m.whole - m.done : m.left;
-  $('missionname').textContent = MISSIONS[m.kind].title; $('missionbar').style.width = clamp(m.done / m.whole, 0, 1) * 100 + '%';
+  $('missionname').textContent = missionTitle(m); $('missionbar').style.width = clamp(m.done / m.whole, 0, 1) * 100 + '%';
   $('missionamount').textContent = missionAmount();
-  $('missionleft').textContent = missionClock(left); $('missionleft').className = MISSION[m.kind].limit && left < 60 ? 'drop' : '';
+  $('missionleft').textContent = missionClock(left); $('missionleft').className = ruleOf(m).limit && left < 60 ? 'drop' : '';
   $('missionleft').previousElementSibling.textContent = MISSION_PLAY[m.kind]?.clock || '남은 시간';
   $('now').textContent = text; $('now').className = tone;
 }
 function missionStory(over) { // for the pause and result screens
   const m = battle.mission, play = MISSION_PLAY[m.kind];
   if (over) return m.why + (over === 'lost' ? ` ${play ? play.report(m) : m.kind === 'convoy' ? `전체 길의 ${missionAmount()}까지 갔습니다.` : m.kind === 'bridge' ? `다리를 지킨 시간은 ${missionAmount()}입니다.` : `버틴 시간은 ${missionClock(Math.min(m.whole, m.done))}입니다.`}` : '');
-  return `${MISSIONS[m.kind].title}: ${m.kind === 'hold' ? '' : `${missionAmount()}, `}${play?.clock || '남은 시간'} ${missionClock(m.kind === 'hold' ? m.whole - m.done : m.left)}. ${missionNews()[0]}.`;
+  return `${missionTitle(m)}: ${m.kind === 'hold' ? '' : `${missionAmount()}, `}${play?.clock || '남은 시간'} ${missionClock(m.kind === 'hold' ? m.whole - m.done : m.left)}. ${missionNews()[0]}.`;
 }
 function dotRoute(path, from, to, left, top) { // the way still to go
   for (let d = Math.ceil(from / 1.2) * 1.2; d < to - 2.4; d += 1.2) { const [x, y] = alongPath(path, d); groundDot(x, y, YELLOW, left, top); groundDot(x + .16, y + .16, YELLOW, left, top); }

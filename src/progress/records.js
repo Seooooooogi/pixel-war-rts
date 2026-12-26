@@ -19,10 +19,12 @@ const MEDALS = (() => {
     { id: 'streak', icon: 'swords', name: '파죽지세', about: '5번 연달아 이기기', count: c => c.streak, goal: 5 },
     { id: 'hard', icon: 'helmet', name: '어려운 길', about: '어려움 이상에서 이기기', count: some(g => g.level >= 2), goal: 1 },
     { id: 'stages', icon: 'flag', name: '전선 돌파', about: '모든 스테이지 완료하기', count: c => c.stages, goal: () => STAGES.length },
-    { id: 'story', icon: 'book', name: '집으로 가는 길', about: '연합군 스토리를 끝까지 마치기', count: c => c.chapters, goal: () => CHAPTERS.length },
+    { id: 'story', icon: 'book', name: '집으로 가는 길', about: '연합군 스토리를 끝까지 마치기', count: c => c.chapters, goal: () => SAGAS.home.chapters.length },
     { id: 'river', icon: 'book', name: '강 건너에서', about: '독일군 스토리를 끝까지 마치기', count: c => c.river, goal: () => SAGAS.river.chapters.length },
+    { id: 'east', icon: 'book', name: '동쪽에서 온 길', about: '소련군 스토리를 끝까지 마치기', count: c => c.east, goal: () => SAGAS.east.chapters.length },
+    { id: 'isle', icon: 'book', name: '섬에 남은 이름', about: '일본군 스토리를 끝까지 마치기', count: c => c.isle, goal: () => SAGAS.isle?.chapters.length || 30 },
     { id: 'conquest', icon: 'map', name: '온 땅을 하나로', about: '점령 캠페인에서 적 사령부를 점령하기', count: c => c.conquests, goal: 1 },
-    { id: 'ends', icon: 'book', name: '다른 길로', about: '두 스토리의 결말 여섯 가지를 모두 보기', count: c => c.ends, goal: () => SAGAS.home.ends.length + SAGAS.river.ends.length },
+    { id: 'ends', icon: 'book', name: '다른 길로', about: '모든 스토리의 결말을 모두 보기', count: c => c.ends, goal: () => Object.values(SAGAS).reduce((n, s) => n + s.ends.length, 0) },
   ] },
   { part: '이기는 방법', list: [
     { id: 'base', icon: 'flag', name: '본부 함락', about: '적 본부를 점령해 이기기', count: some(g => g.how === 'base'), goal: 1 },
@@ -87,7 +89,7 @@ const recordBook = (() => {
     const all = kept.list, rated = all.filter(g => g.rates), top = k => Math.max(0, ...all.map(g => g.top[k])), done = stored('pixelwar-stages')?.done || {};
     let run = 0, streak = 0; for (const g of rated) { run = g.won ? run + 1 : 0; streak = Math.max(streak, run); }
     return { all, rated, won: rated.filter(g => g.won), streak, run, down: top(0), tanks: top(1), rank: top(2), maps: MAPS.filter(m => !m.custom).map(m => m.name),
-      stages: STAGES.filter(s => done[s.id]).length, conquests: stored('pixelwar-conquest')?.wins?.length || 0, chapters: number(stored('pixelwar-saga')?.at, CHAPTERS.length), river: number(stored('pixelwar-saga-river')?.at, SAGAS.river.chapters.length), ends: ['pixelwar-saga', 'pixelwar-saga-river'].reduce((n, k) => n + (stored(k)?.ends?.length || 0), 0) }; // what was won before there was a record book counts here
+      stages: STAGES.filter(s => done[s.id]).length, conquests: stored('pixelwar-conquest')?.wins?.length || 0, chapters: number(stored('pixelwar-saga')?.at, SAGAS.home.chapters.length), river: number(stored('pixelwar-saga-river')?.at, SAGAS.river.chapters.length), east: number(stored('pixelwar-saga-east')?.at, SAGAS.east.chapters.length), isle: number(stored('pixelwar-saga-isle')?.at, SAGAS.isle?.chapters.length || 30), ends: ['pixelwar-saga', 'pixelwar-saga-river', 'pixelwar-saga-east', 'pixelwar-saga-isle'].reduce((n, k) => n + (stored(k)?.ends?.length || 0), 0) }; // what was won before there was a record book counts here
   }
   const goalOf = (m, c) => typeof m.goal === 'function' ? m.goal(c) : m.goal;
   function award() { // the medals that are new now

@@ -37,7 +37,7 @@ const titled = s => s.rank ? `${VET.names[s.rank]} ${s.name}` : s.name;
 
 function earn(s, worth) {
   if (!s || !s.men.length || battle.lesson) return; // no ranks in the first lesson
-  s.xp += worth / priceOf(s.type);
+  s.xp += worth / priceOf(s.type) * (battle.saga && s.member ? SAGA.learn : 1);
   const was = s.rank;
   if (caughtUp(s).rank === was) return;
   s.rose = battle.time;

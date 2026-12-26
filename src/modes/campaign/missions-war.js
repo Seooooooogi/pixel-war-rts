@@ -84,13 +84,13 @@ MISSION_PLAY.raid = {
   },
   pull(m, t, k, p) { // the ground just ahead of the first truck, or where the next will come by
     const s = m.trucks[0], [x, y] = alongPath(m.path, s ? Math.min(m.length, s.along + 7) : m.length * .45), d = Math.hypot(p.x - x, p.y - y);
-    return d < 16 ? MISSION.raid.pull[t] * (1 - d / 32) : 0;
+    return d < 16 ? ruleOf(m).pull[t] * (1 - d / 32) : 0;
   },
   marks: m => m.trucks.length ? m.trucks.map(s => ({ x: s.x, y: s.y, squad: s })) : [],
   spot: m => { const [x, y] = alongPath(m.path, m.trucks[0] ? m.trucks[0].along : m.length * .45); return { x, y }; },
   news(m) {
     const [text, tone] = !m.trucks.length ? ['점선 길목에 분대를 먼저 세우세요', ''] : m.trucks.some(s => s.barred) ? ['수송차가 막혀 멈췄습니다. 지금 부수세요', 'good'] : ['★ 수송차의 길을 막고 부수세요', 'bad'];
-    return [`${text}. 놓침 ${m.slipped}/${MISSION.raid.slip}`, tone];
+    return [`${text}. 놓침 ${m.slipped}/${ruleOf(m).slip}`, tone];
   },
   amount: m => `파괴 ${m.done}/${m.whole}`,
   report: m => `부순 수송차는 ${m.done}대입니다.`,
@@ -127,7 +127,7 @@ MISSION_PLAY.rescue = {
     else if (m.cut.length - m.lost < rule.need) end('lost', '낙오한 분대를 너무 많이 잃었습니다.');
   },
   open: m => m.cut.filter(s => s.men.length && !m.found.includes(s.id)),
-  pull(m, t, k, p) { return MISSION_PLAY.rescue.open(m).some(s => s.convoy && Math.hypot(s.x - p.x, s.y - p.y) < 6) ? MISSION.rescue.pull[t] : 0; },
+  pull(m, t, k, p) { return MISSION_PLAY.rescue.open(m).some(s => s.convoy && Math.hypot(s.x - p.x, s.y - p.y) < 6) ? ruleOf(m).pull[t] : 0; },
   marks: m => MISSION_PLAY.rescue.open(m).map(s => ({ x: s.x, y: s.y, squad: s })),
   news(m) {
     const open = MISSION_PLAY.rescue.open(m), joined = open.filter(s => !s.convoy).length;
@@ -137,7 +137,7 @@ MISSION_PLAY.rescue = {
   amount: m => `구출 ${m.done}/${m.whole}`,
   report: m => `구출한 분대는 ${m.done}개입니다.`,
   ground(m, left, top) {
-    for (const s of MISSION_PLAY.rescue.open(m)) if (s.convoy) for (let a = 0; a < 6.283; a += .05) if ((a / .2 | 0) % 2) groundDot(s.x + Math.cos(a) * MISSION.rescue.reach, s.y + Math.sin(a) * MISSION.rescue.reach, YELLOW, left, top);
+    for (const s of MISSION_PLAY.rescue.open(m)) if (s.convoy) for (let a = 0; a < 6.283; a += .05) if ((a / .2 | 0) % 2) groundDot(s.x + Math.cos(a) * ruleOf(m).reach, s.y + Math.sin(a) * ruleOf(m).reach, YELLOW, left, top);
   },
 };
 
@@ -175,11 +175,11 @@ MISSION_PLAY.sabotage = {
     }
     if (m.done >= m.whole) end('won', '적 창고 세 곳을 모두 폭파했습니다.');
   },
-  pull(m, t, k, p) { const d = m.depots.find(q => q.k === k); return !d ? 0 : d.at !== null ? (t ? 0 : -3) : t ? MISSION.sabotage.pull[1] : d.set ? 4 : p.links.some(n => POINTS[n].owner === 0) ? MISSION.sabotage.pull[0] : -1; },
+  pull(m, t, k, p) { const d = m.depots.find(q => q.k === k); return !d ? 0 : d.at !== null ? (t ? 0 : -3) : t ? ruleOf(m).pull[1] : d.set ? 4 : p.links.some(n => POINTS[n].owner === 0) ? ruleOf(m).pull[0] : -1; },
   marks: m => m.depots.filter(d => d.at === null).map(d => ({ x: POINTS[d.k].x, y: POINTS[d.k].y })),
   news(m) {
     const now = m.depots.find(d => d.state === 'go') || m.depots.find(d => d.state === 'fight');
-    return !now ? ['★ 창고 원 안에 분대를 세우세요', ''] : now.state === 'fight' ? ['원 안에 적이 있어 폭약을 설치하지 못합니다', 'bad'] : [`${POINTS[now.k].name} 폭파까지 ${missionClock(MISSION.sabotage.fuse - now.set)}`, 'good'];
+    return !now ? ['★ 창고 원 안에 분대를 세우세요', ''] : now.state === 'fight' ? ['원 안에 적이 있어 폭약을 설치하지 못합니다', 'bad'] : [`${POINTS[now.k].name} 폭파까지 ${missionClock(ruleOf(m).fuse - now.set)}`, 'good'];
   },
   amount: m => `폭파 ${m.done}/${m.whole}`,
   report: m => `폭파한 창고는 ${m.done}곳입니다.`,
@@ -196,7 +196,7 @@ MISSION_PLAY.sabotage = {
   over(m, left, top) { // how far the charge is, above everything
     for (const d of m.depots) if (d.at === null && d.set) {
       const p = project(POINTS[d.k].x, POINTS[d.k].y, 0), x = Math.round(p.sx) - left - 20, y = Math.round(p.sy) - top + 26;
-      flat(x - 1, y - 1, 42, 7, INK); flat(x, y, Math.ceil(40 * d.set / MISSION.sabotage.fuse), 5, d.state === 'fight' ? RED : YELLOW);
+      flat(x - 1, y - 1, 42, 7, INK); flat(x, y, Math.ceil(40 * d.set / ruleOf(m).fuse), 5, d.state === 'fight' ? RED : YELLOW);
     }
   },
 };
@@ -217,11 +217,11 @@ MISSION_PLAY.breach = {
     }
     m.done = m.line + m.kept / rule.keep;
   },
-  pull(m, t, k) { return k === MISSION.breach.points[m.line] ? MISSION.breach.pull[t] : 0; },
-  marks: m => { const p = POINTS[MISSION.breach.points[m.line]]; return p ? [{ x: p.x, y: p.y }] : []; },
+  pull(m, t, k) { return k === ruleOf(m).points[m.line] ? ruleOf(m).pull[t] : 0; },
+  marks: m => { const p = POINTS[ruleOf(m).points[m.line]]; return p ? [{ x: p.x, y: p.y }] : []; },
   news(m) {
-    const name = POINTS[MISSION.breach.points[Math.min(m.line, m.whole - 1)]].name;
-    return m.state === 'go' ? [`${name} 돌파까지 ${missionClock(MISSION.breach.keep - m.kept)}. 버티세요`, 'good'] : m.state === 'fight' ? ['교전 중이라 시간이 멈췄습니다', 'bad'] : [`★ ${josa(name, '을', '를')} 점령하세요`, ''];
+    const name = POINTS[ruleOf(m).points[Math.min(m.line, m.whole - 1)]].name;
+    return m.state === 'go' ? [`${name} 돌파까지 ${missionClock(ruleOf(m).keep - m.kept)}. 버티세요`, 'good'] : m.state === 'fight' ? ['교전 중이라 시간이 멈췄습니다', 'bad'] : [`★ ${josa(name, '을', '를')} 점령하세요`, ''];
   },
   amount: m => `돌파 ${m.line}/${m.whole}`,
   report: m => `돌파한 곳은 ${m.line}곳입니다.`,

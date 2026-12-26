@@ -71,7 +71,7 @@
   <p id="story" data-on="setup pause result">양쪽 모두 300점으로 시작합니다. 적 점수를 먼저 0으로 만들거나, 적 본부를 점령하면 승리입니다.</p>
   <button id="lessonmore" type="button" data-on="result" data-icon="flag" hidden>다른 튜토리얼 하기</button>
   <ol id="missiongoal" data-on="setup pause"></ol>
-  <div id="levels" data-on="setup"><fieldset id="mode"><legend>모드</legend><label data-icon="book" data-about="연합군과 독일군, 두 중대의 이야기. 살아남은 분대가 다음 전투로 이어집니다"><input type="radio" name="mode" value="story">스토리</label><label data-icon="flag" data-about="전투와 임무를 차례로 깨 나갑니다. 뒤로 갈수록 적이 강해집니다"><input type="radio" name="mode" value="stages" checked>스테이지 진행</label><label data-icon="map" data-about="큰 지도에서 지역을 하나씩 빼앗습니다. 차지한 지역에 따라 자원과 병력이 달라집니다"><input type="radio" name="mode" value="conquest">점령 캠페인</label><label data-icon="swords" data-about="전장, 난이도, 날씨를 마음대로 고릅니다"><input type="radio" name="mode" value="free">자유 전투</label><label data-icon="bunker" data-about="끝없이 몰려오는 적을 막고 최고 기록에 도전합니다"><input type="radio" name="mode" value="survival">생존전</label><label data-icon="skull" data-about="묘지, 유령 열차역, 늪의 등대에서 끝없이 몰려오는 좀비를 화력으로 쓸어버립니다"><input type="radio" name="mode" value="zombie">좀비 디펜스</label><label data-icon="anchor" data-about="구축함, 잠수함, 전함을 몰고 바다에서 싸웁니다"><input type="radio" name="mode" value="naval">해상전</label><label data-icon="eye" data-about="두 AI의 싸움을 지켜봅니다"><input type="radio" name="mode" value="watch">AI끼리 대전</label><label data-icon="duo" data-about="방을 만들고 주소를 보내 친구와 겨루거나 함께 좀비를 막습니다"><input type="radio" name="mode" value="online">친구와 대전</label></fieldset>
+  <div id="levels" data-on="setup"><fieldset id="mode"><legend>모드</legend><label data-icon="book" data-about="연합군, 독일군, 소련군, 일본군 네 중대의 이야기. 살아남은 분대가 다음 전투로 이어집니다"><input type="radio" name="mode" value="story">스토리</label><label data-icon="flag" data-about="전투와 임무를 차례로 깨 나갑니다. 뒤로 갈수록 적이 강해집니다"><input type="radio" name="mode" value="stages" checked>스테이지 진행</label><label data-icon="map" data-about="큰 지도에서 지역을 하나씩 빼앗습니다. 차지한 지역에 따라 자원과 병력이 달라집니다"><input type="radio" name="mode" value="conquest">점령 캠페인</label><label data-icon="swords" data-about="전장, 난이도, 날씨를 마음대로 고릅니다"><input type="radio" name="mode" value="free">자유 전투</label><label data-icon="bunker" data-about="끝없이 몰려오는 적을 막고 최고 기록에 도전합니다"><input type="radio" name="mode" value="survival">생존전</label><label data-icon="skull" data-about="묘지, 유령 열차역, 늪의 등대에서 끝없이 몰려오는 좀비를 화력으로 쓸어버립니다"><input type="radio" name="mode" value="zombie">좀비 디펜스</label><label data-icon="anchor" data-about="구축함, 잠수함, 전함을 몰고 바다에서 싸웁니다"><input type="radio" name="mode" value="naval">해상전</label><label data-icon="eye" data-about="두 AI의 싸움을 지켜봅니다"><input type="radio" name="mode" value="watch">AI끼리 대전</label><label data-icon="duo" data-about="방을 만들고 주소를 보내 친구와 겨루거나 함께 좀비를 막습니다"><input type="radio" name="mode" value="online">친구와 대전</label></fieldset>
   <div id="duel" data-mode="online"><p id="duelsay" role="status"></p>
     <div id="dueldoor"><button id="duelmake" type="button">방 만들기</button><p><label for="duelcode">방 번호</label><input id="duelcode" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="숫자 6자리"><button id="dueljoin" type="button">들어가기</button></p></div>
     <div id="duelroom" hidden><p>방 번호 <b id="duelnumber"></b></p><button id="duelshare" type="button">초대 주소 보내기</button><button id="duelout" type="button">방 나가기</button><p><label for="duelname">내 이름</label><input id="duelname" type="text" maxlength="8" autocomplete="off" placeholder="8글자까지"></p><div id="duelfolk" hidden></div><button id="duelturn" type="button" hidden>편 다시 짜기</button></div></div>
@@ -170,7 +170,8 @@
     <dl data-tab="진영" id="sidehelp"></dl>
     <dl data-tab="지원과 진지">
       <dt>지휘관</dt><dd>전투 전에 자기 진영의 지휘관 한 명을 고릅니다. 지휘관은 특별호위대와 함께 전장에 직접 나섭니다. 별 표시가 있는 분대가 호위대이고, 보통 분대보다 무기가 좋습니다. 호위병이 대신 총을 맞기 때문에 지휘관은 마지막까지 남습니다. 호위대가 전멸하면 지휘관은 90초 뒤 본부에서 새 호위대와 함께 돌아오고, 그동안 전용 능력을 쓸 수 없습니다. 위험하면 본부로 후퇴시켜 병사를 보충하세요. 적 호위대를 쓰러뜨리면 적의 전용 능력도 막힙니다</dd>
-      <dt>자라는 지휘관</dt><dd>스토리에서는 이야기 화면에서 지휘관을 한 명 고르고 끝까지 함께 갑니다. 1, 2, 4, 6번째로 이긴 뒤에 새 능력을 하나씩 고릅니다. 병사가 늘거나, 전용 능력이 싸지거나, 같은 진영 다른 지휘관 두 명 중 한 명의 능력을 배웁니다. 호위대의 계급도 이어집니다. 배운 능력의 단축키는 ' 입니다</dd>
+      <dt>스토리</dt><dd>연합군, 독일군, 소련군, 일본군의 이야기가 30장씩 있습니다. 중간에 어느 길로 갈지 고르는 장이 있고, 고른 길에 따라 전투와 결말이 달라집니다. 살아남은 분대는 계급을 지닌 채 다음 장에 나섭니다. 보급이 끊긴 전투에서는 분대를 부르거나 병사를 보충할 수 없으니 엄폐를 지키며 아껴 싸우세요. 머리 위에 ★가 있는 분대는 끝까지 살려야 합니다</dd>
+      <dt>자라는 지휘관</dt><dd>스토리에서는 이야기 화면에서 지휘관을 한 명 고르고 끝까지 함께 갑니다. 1, 4, 8, 13, 18, 24번째로 이긴 뒤에 새 능력을 하나씩 고릅니다. 병사가 늘거나, 전용 능력이 싸지거나, 같은 진영 다른 지휘관 두 명 중 한 명의 능력을 배웁니다. 호위대의 계급도 이어집니다. 배운 능력의 단축키는 ' 입니다</dd>
       <dt>적 성격</dt><dd>돌격형은 초반부터 뭉쳐서 밀고 옵니다. 방어형은 ★을 차지한 뒤 진지를 지어 굳게 지키고, 기갑형은 연료를 모아 전차를 빨리 보냅니다. 자유 전투와 AI끼리 대전에서는 시작 화면에서 고를 수 있습니다. 적의 수입과 사격 솜씨는 성격과 상관없이 난이도에 따라 달라집니다</dd>
       <dt>지원 요청</dt><dd><span class="mouse">지원 버튼이나 단축키(지휘관 전용 능력 0, 폭격 B, 포병 H, 연막 N, 정찰 J, 공수부대 `)를 누르고 땅을 클릭합니다. 폭격, 이동 탄막, 화염 장막, 연막과 공수부대는 누른 채 끌면 방향이 바뀌고, 오른쪽 클릭으로 취소합니다. </span><span class="finger">지원 버튼에서 하나를 고르고 땅에 손가락을 대면 표시가 손가락을 따라옵니다. 손가락을 떼면 그곳에 부르고, 다른 손가락을 대면 취소합니다. </span>정찰기와 공수부대는 보이지 않는 곳에도 부를 수 있습니다. 돌격 명령, 사수 명령, 긴급 수리, 긴급 충원, 전차 돌격은 원 안의 아군에게만 효과가 있습니다. 나머지는 아군 시야 안에만 부를 수 있습니다. 폭격과 포격은 적 본부 근처에 할 수 없습니다. 적도 지원을 부르니 붉은 표시가 뜨면 벗어나세요</dd>
       <dt>공수부대</dt><dd>인력 260, 연료 40. 4분부터 부를 수 있습니다. 9초 뒤 수송기가 날아와 정예 보병 한 분대를 낙하산으로 내립니다. 적 전선 뒤에도 내릴 수 있지만 적 본부 근처, 물 위, 걸어서 갈 수 없는 곳에는 내릴 수 없습니다. 떠 있는 4초 동안 가까운 적에게 공격받고, 기관총과 장갑차에는 특히 큰 피해를 입으니 적이 없는 곳에 내리세요. 뇌우, 눈보라, 모래바람 속에서는 흩어져 내립니다. 가까이서 강하고 건물에 들어갈 수 있으며, 본부에서 병사를 보충합니다. 한 번에 세 분대까지 둘 수 있습니다. 적 본부로 이어지는 거점을 빼앗으면 그 너머 거점의 수입이 끊깁니다</dd>
@@ -272,9 +273,10 @@
 <script src="src/modes/campaign/missions-war.js"></script>
 <script src="src/modes/survival/survival.js"></script>
 <script src="src/modes/story/saga-script.js"></script>
+<script src="src/modes/story/saga-home.js"></script>
 <script src="src/modes/story/saga-river.js"></script>
-<script src="src/modes/story/saga-forks.js"></script>
-<script src="src/modes/story/saga-summer.js"></script>
+<script src="src/modes/story/saga-east.js"></script>
+<script src="src/modes/story/saga-isle.js"></script>
 <script src="src/modes/story/saga.js"></script>
 <script src="src/core/pause.js"></script>
 <script src="src/battle/wreck.js"></script>
@@ -312,6 +314,9 @@
 <script src="src/battle/indoor.js"></script>
 <script src="src/modes/campaign/missions-indoor.js"></script>
 <script src="src/modes/campaign/missions-jump.js"></script>
+<script src="src/maps/maps-turned.js"></script>
+<script src="src/modes/story/missions-saga.js"></script>
+<script src="src/modes/story/saga-goals.js"></script>
 <script src="src/modes/conquest/conquest.js"></script>
 <script src="src/battle/ambient.js"></script>
 <script src="src/core/main.js"></script>

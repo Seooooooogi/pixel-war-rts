@@ -73,7 +73,7 @@ let sagaFace, sagaLooks; // sagaLooks: other files may add faces of their own (b
   }
   sagaFace = name => {
     if (made.has(name)) return made.get(name);
-    const canvas = document.createElement('canvas'), g = canvas.getContext('2d'), q = LOOKS[name];
+    const canvas = document.createElement('canvas'), g = canvas.getContext('2d'), q = LOOKS[name] || LOOKS.marten; // somebody without a look of their own is a soldier among others
     canvas.width = canvas.height = SIZE;
     newTarget(SIZE, SIZE, CX, CY); model(q);
     const img = g.createImageData(SIZE, SIZE), out = new Uint32Array(img.data.buffer);

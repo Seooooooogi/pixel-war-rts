@@ -51,3 +51,8 @@
 @media(max-width:900px),(pointer:coarse) and (max-height:500px){#saga .two:has(#sagaboss [data-boss],#sagaboss [data-skill])>:last-child{order:-1}}
 /* the drawn portraits (facepics.js) are scaled smoothly, unlike everything made of pixels */
 :is(#saga,#sagaradio,#sagaboss,#talepick,#bosspick) canvas.drawn{image-rendering:auto}
+/* the parts of a story, one of them open; and the veterans of a story as it was before it was written anew */
+#saga .part{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;align-items:baseline;text-align:left;margin:0 0 6px;padding:9px 12px;box-shadow:none;background:var(--deck);color:var(--cream)}#saga .part b{font:700 15px var(--px)}#saga .part small{font:13px/1.35 var(--text);color:var(--dim);font-variant-numeric:tabular-nums}
+#saga .part[aria-expanded=true] small{color:inherit}#saga .part:disabled{opacity:.55}#saga .chapters+.part{margin-top:10px}
+#saga .was{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px;padding:12px 14px;background:#fff3b0}#saga .was p{flex-basis:100%}#saga .card .opens{color:var(--sun);font-weight:700;margin-bottom:6px}
+body.telling{background:var(--deck)}/* on a phone the picture does not reach the edges */

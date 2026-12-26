@@ -3,11 +3,12 @@
 let saga;
 {
   Object.assign(telling, { tell, fight, leave });
+  const sides = ch => beginSides(SAGAS[telling.tale].side, ch.foe); // foe: the enemy's faction when it is not the usual one
   /* ---------- what is said before and after ---------- */
   function ground(ch, then) { // the battlefield of a chapter under its own sky, quiet
     const m = groundOf(ch), ready = () => {
       const kept = skyPick; skyPick = ch.sky; running = false; if (halted) setHalted(false);
-      drop(); picked.clear(); before.clear(); newBattle(telling.level()); fresh = true; skyPick = kept;
+      drop(); picked.clear(); before.clear(); sides(ch); newBattle(telling.level()); fresh = true; skyPick = kept;
       lightGoal.fill(4); then();
     };
     if (m === chart) return ready();
@@ -20,22 +21,22 @@ let saga;
   let look = null; // where the camera is going while they talk
   function pan() { if (!document.body.classList.contains('telling')) { look = null; return; } if (look) { cam.x += (look.x - cam.x) * (STILL ? 1 : .06); cam.y += (look.y - cam.y) * (STILL ? 1 : .06); hold(); } requestAnimationFrame(pan); }
   function tell(n, part, then, company) {
-    const ch = telling.at(n), what = past(company || newCompany(telling.tale)), lines = ch[part].map(l => typeof l === 'function' ? l(what) : l).filter(Boolean);
+    const ch = telling.at(n), lines = ch[part].filter(l => saidTo(company || newCompany(telling.tale), l)), opens = SAGAS[telling.tale].parts.findIndex(q => q.from === n + 1);
     $('panel').hidden = true;
     ground(ch, () => {
       let k = part === 'intro' ? -1 : 0; // the title first
       const was = document.body.classList.contains('telling');
       document.body.classList.add('telling');
       const turn = () => {
-        const [who, text, spot] = lines[k] || [];
+        const [who, text, spot, only] = lines[k] || [];
         const to = POINTS[(k < 0 ? lines[0][2] : spot) ?? 5], p = project(to.x, to.y, 0); look = { x: p.sx, y: p.sy + (phone.matches ? 60 : 40) };
         if (k <= 0) { cam.x = look.x; cam.y = look.y; hold(); }
         const buttons = `<div class="row"><span class="sub">${k < 0 ? '' : `${k + 1} / ${lines.length}`}</span><button type="button" class="skip">건너뛰기</button><button type="button" class="main">${k < lines.length - 1 ? '다음' : '계속'}</button></div>`;
-        if (k < 0) telling.page(`<div class="card"><p>${n + 1}장</p><h1>${ch.title}</h1><p>${ch.when}</p><div class="row" style="margin-top:16px"><button type="button" class="main">시작</button></div></div>`, 'talk');
+        if (k < 0) telling.page(`<div class="card">${opens < 0 ? '' : `<p class="opens">${opens + 1}부 ${SAGAS[telling.tale].parts[opens].title}</p>`}<p>${n + 1}장</p><h1>${ch.title}</h1><p>${ch.when}</p><div class="row" style="margin-top:16px"><button type="button" class="main">시작</button></div></div>`, 'talk');
         else telling.page(`<div class="talkbox ${who ? SAGAS[telling.tale].foes.includes(who) ? 'foe' : '' : 'told'}">${who ? '<canvas aria-hidden="true"></canvas>' : ''}<div>${who ? `<p class="who"><b>${CAST[who].name}</b><span class="sub">${CAST[who].role}</span></p>` : ''}<p class="said" aria-live="polite">${telling.safe(text)}</p>${buttons}</div></div><p class="where">${n + 1}장 ${ch.title}<span>, ${ch.when}</span></p>`, 'talk');
-        if (who) showFace(telling.layer.querySelector('canvas'), who, 176);
+        if (who) showFace(telling.layer.querySelector('canvas'), who, 176, only?.face);
         telling.layer.querySelector('.main').focus({ preventScroll: true });
-        if (k < 0) dubSay.ready(ch.id); else dubSay(ch.id, who, text);
+        if (k < 0) { dubSay.ready(ch.id); readyFaces([...ch.intro, ...ch.acts.flatMap(a => a.say || []), ...ch.outro].filter(l => l[0]).map(l => [l[0], l[3]?.face])); } else dubSay(ch.id, who, text);
       };
       telling.layer.onclick = null; turn(); if (!was) pan();
       let last = 0;
@@ -48,7 +49,7 @@ let saga;
 
   /* ---------- the battle ---------- */
   function fight(job) { // the button that starts every match does it
-    const ch = telling.at(job.n, job.company), kept = skyPick, start = () => { telling.next = job; skyPick = ch.sky; fresh = true; telling.close(); $('go').click(); skyPick = kept; };
+    const ch = telling.at(job.n, job.company), kept = skyPick, start = () => { telling.next = job; skyPick = ch.sky; fresh = true; telling.close(); sides(ch); $('go').click(); skyPick = kept; };
     if (groundOf(ch) === chart) start(); else ground(ch, start);
   }
   const jobOf = g => ({ n: g.chapter, company: g.start, picks: g.picks, run: g.run });
@@ -59,7 +60,7 @@ let saga;
     if (g && (b.id !== 'go' || battle.over)) telling.use(g.tale);
     if (b.id === 'next') { if (g && battle.over) { stop(); $('next').hidden = true; tidy(); battle.over === 'won' ? telling.forward() : telling.muster(g.chapter, g.start, g.picks); } return; }
     if (telling.next) return;
-    if (g && b.id === 'again') { telling.next = jobOf(g); return; } // save.js keeps the sky
+    if (g && b.id === 'again') { telling.next = jobOf(g); sides(chapterOf(g)); return; } // save.js keeps the sky
     if (b.id === 'go' && g && battle.over === 'lost' && telling.chosen()) { stop(); tidy(); fight(jobOf(g)); return; }
     if (b.id === 'go' && telling.chosen() && (fresh || battle.over)) { stop(); tidy(); telling.home(); }
   }, true);
@@ -80,7 +81,7 @@ let saga;
     say(`${job.n + 1}장. ${telling.at(job.n, job.company).title}`);
   };
   campaign.rest = () => { rest(); dress(); };
-  { const resumed = campaign.resumed; campaign.resumed = k => { if (battle.saga) chapterOf(battle.saga); resumed(k); }; } // a match kept before chapters were added
+  { const resumed = campaign.resumed; campaign.resumed = k => { if (battle.saga && !(battle.saga.order >= 4)) throw Error('a match of the story as it was before'); if (battle.saga) chapterOf(battle.saga); resumed(k); }; } // a match kept before chapters were added
   campaign.over = won => {
     const g = battle.saga;
     if (!g) return over(won);
@@ -116,9 +117,9 @@ let saga;
     if (halted) return;
     if (left > 0) { telling.box.hidden = false; left -= .2; return; }
     if (!queue.length) { if (!telling.box.hidden || document.body.classList.contains('radioing')) quiet(); return; }
-    const [who, text] = queue.shift();
+    const [who, text, , only] = queue.shift();
     telling.box.innerHTML = `<canvas width="48" height="48" aria-hidden="true"></canvas><p><b>${CAST[who].name}</b>${telling.safe(text)}</p>`;
-    showFace(telling.box.querySelector('canvas'), who, 72);
+    showFace(telling.box.querySelector('canvas'), who, 72, only?.face);
     telling.box.classList.toggle('foe', SAGAS[telling.tale].foes.includes(who)); telling.box.hidden = false; left = Math.max(4, 2 + text.length * .11); hear('tick');
     const mine = ++spoken; dubSay(chapterOf(battle.saga).id, who, text).then(long => { if (long && mine === spoken && left > 0) left = Math.max(left, long + .5); }); // the box stays until it is said
     document.body.classList.add('radioing'); document.body.style.setProperty('--radio', telling.box.offsetHeight + 'px');
@@ -140,7 +141,7 @@ let saga;
     if (!g || $('panel').hidden) return;
     telling.use(g.tale);
     const ch = chapterOf(g);
-    $('title').textContent = `${g.chapter + 1}장 ${ch.title}`; $('missiongoal').innerHTML = telling.goalsOf(ch).map(t => `<li>${t}</li>`).join('');
+    $('title').textContent = `${g.chapter + 1}장 ${ch.title}`; $('missiongoal').innerHTML = chapterGoals(ch).map(t => `<li>${t}</li>`).join('');
     if (g.until) $('story').textContent = `${missionClock(g.until - battle.time)} 더 버티면 이깁니다. 지금 점수는 아군 ${Math.ceil(score[0])}, 적 ${Math.ceil(score[1])}입니다.`;
   });
   function brief() {
