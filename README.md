@@ -13,7 +13,7 @@
 
 - 받기: `git clone https://github.com/Seooooooogi/pixel-war-rts`
 - 실행: `index.html`을 브라우저로 열기 (설치할 프로그램 없음)
-- 더빙 (선택): [pixel-war-rts-dub.zip](https://github.com/Seooooooogi/pixel-war-rts/releases/download/dub-v1/pixel-war-rts-dub.zip)을 받아 저장소 폴더에 풀기 (`assets/dub/` 생성, 없으면 스토리 음성만 없음)
+- 더빙 (선택): [pixel-war-rts-dub.zip](https://github.com/Seooooooogi/pixel-war-rts/releases/download/dub-v2/pixel-war-rts-dub.zip)을 받아 저장소 폴더에 풀기 (`assets/dub/` 생성, 없으면 스토리 음성만 없음)
 - 미포함: 온라인 대전과 기록 동기화용 서버
 
 ## 원본 출처
