@@ -18,6 +18,7 @@ let sagaFace, sagaLooks; // sagaLooks: other files may add faces of their own (b
     ziegler: { skin: TAN, coat: [66, 68, 76], collar: [44, 44, 52], hat: 'tanker', hatColor: [58, 58, 66], pad: [84, 84, 94], hair: [178, 88, 48], brow: [150, 74, 42], turn: .3, smile: true, smudge: true },
     kessel: { skin: PALE, coat: [84, 92, 88], collar: [188, 60, 52], hat: 'cap', hatColor: [84, 92, 88], band: [50, 54, 54], hair: [226, 222, 214], brow: [210, 206, 198], turn: -.24, stern: true, old: true },
     baker: { skin: SKIN, coat: [150, 78, 66], collar: [238, 232, 218], hat: 'bun', hair: [178, 158, 140], brow: [140, 116, 98], turn: -.26, soft: true, old: true, stern: true, apron: [238, 232, 218] },
+    washer: { skin: SKIN, coat: [104, 122, 140], collar: [226, 222, 208], hat: 'bun', hair: [96, 70, 54], brow: [84, 60, 48], turn: .28, soft: true, apron: [226, 222, 208] },
     ines: { skin: TAN, coat: [58, 74, 104], collar: [226, 222, 208], hat: 'cap', hatColor: [226, 222, 208], band: [44, 54, 78], hair: [58, 44, 44], brow: [58, 44, 44], turn: -.28, soft: true, smile: true },
     hagen: { skin: TAN, coat: [50, 56, 72], collar: [38, 42, 56], hat: 'cap', hatColor: [50, 56, 72], band: [34, 36, 48], hair: [214, 208, 198], brow: [196, 190, 180], beard: [214, 208, 198], turn: .26, wide: true, old: true },
     remer: { skin: PALE, coat: [92, 112, 148], collar: [58, 70, 100], hat: 'cap', hatColor: [92, 112, 148], band: [206, 72, 58], hair: [120, 112, 112], brow: [96, 88, 90], turn: .34, stern: true, old: true, beard: [142, 132, 130] },

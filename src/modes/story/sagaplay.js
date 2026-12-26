@@ -24,16 +24,19 @@ let saga;
     const ch = telling.at(n), lines = ch[part].filter(l => saidTo(company || newCompany(telling.tale), l)), opens = SAGAS[telling.tale].parts.findIndex(q => q.from === n + 1);
     $('panel').hidden = true;
     ground(ch, () => {
-      let k = part === 'intro' ? -1 : 0; // the title first
+      let k = part === 'intro' ? -1 : 0, seen = 5, dark = false; // the title first. seen: the flag they stand at; dark: this part of the talk is not on the battlefield
       const was = document.body.classList.contains('telling');
       document.body.classList.add('telling');
       const turn = () => {
-        const [who, text, spot, only] = lines[k] || [];
-        const to = POINTS[(k < 0 ? lines[0][2] : spot) ?? 5], p = project(to.x, to.y, 0); look = { x: p.sx, y: p.sy + (phone.matches ? 60 : 40) };
+        const [who, text, , only] = lines[k] || [];
+        const line = lines[Math.max(0, k)], at = line[2] === 0 && line[3] ? undefined : line[2]; // a 0 in front of an expression only fills the gap
+        if (at !== undefined) { seen = at; dark = false; } // without a place they stay where they are
+        if (line[3]?.scene) dark = line[3].scene === 'dark';
+        const to = POINTS[seen], p = project(to.x, to.y, 0); look = { x: p.sx, y: p.sy + (phone.matches ? 60 : 40) };
         if (k <= 0) { cam.x = look.x; cam.y = look.y; hold(); }
         const buttons = `<div class="row"><span class="sub">${k < 0 ? '' : `${k + 1} / ${lines.length}`}</span><button type="button" class="skip">건너뛰기</button><button type="button" class="main">${k < lines.length - 1 ? '다음' : '계속'}</button></div>`;
         if (k < 0) telling.page(`<div class="card">${opens < 0 ? '' : `<p class="opens">${opens + 1}부 ${SAGAS[telling.tale].parts[opens].title}</p>`}<p>${n + 1}장</p><h1>${ch.title}</h1><p>${ch.when}</p><div class="row" style="margin-top:16px"><button type="button" class="main">시작</button></div></div>`, 'talk');
-        else telling.page(`<div class="talkbox ${who ? SAGAS[telling.tale].foes.includes(who) ? 'foe' : '' : 'told'}">${who ? '<canvas aria-hidden="true"></canvas>' : ''}<div>${who ? `<p class="who"><b>${CAST[who].name}</b><span class="sub">${CAST[who].role}</span></p>` : ''}<p class="said" aria-live="polite">${telling.safe(text)}</p>${buttons}</div></div><p class="where">${n + 1}장 ${ch.title}<span>, ${ch.when}</span></p>`, 'talk');
+        else telling.page(`<div class="talkbox ${who ? SAGAS[telling.tale].foes.includes(who) ? 'foe' : '' : 'told'}">${who ? '<canvas aria-hidden="true"></canvas>' : ''}<div>${who ? `<p class="who"><b>${CAST[who].name}</b><span class="sub">${CAST[who].role}</span></p>` : ''}<p class="said" aria-live="polite">${telling.safe(text)}</p>${buttons}</div></div><p class="where">${n + 1}장 ${ch.title}${dark ? '' : `<span>, ${ch.when}</span>`}</p>`, dark ? 'talk dark' : 'talk');
         if (who) showFace(telling.layer.querySelector('canvas'), who, 176, only?.face);
         telling.layer.querySelector('.main').focus({ preventScroll: true });
         if (k < 0) { dubSay.ready(ch.id); readyFaces([...ch.intro, ...ch.acts.flatMap(a => a.say || []), ...ch.outro].filter(l => l[0]).map(l => [l[0], l[3]?.face])); } else dubSay(ch.id, who, text);
