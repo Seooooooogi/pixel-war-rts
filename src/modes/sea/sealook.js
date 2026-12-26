@@ -9,6 +9,7 @@ const NAVY_PAINT = [ // Allies, Axis, and burnt out
   { hull: [88, 78, 76], deck: [78, 66, 62], house: [96, 86, 82], band: [104, 74, 60], dark: [54, 46, 50] },
 ];
 NAVY_PAINT[4] = { hull: [142, 158, 138], deck: [150, 122, 88], house: [172, 186, 164], band: [196, 74, 56], dark: [70, 78, 70] }; // the Soviets, see flagOf()
+NAVY_PAINT[5] = { hull: [112, 122, 134], deck: [178, 140, 92], house: [140, 150, 158], band: [222, 176, 84], dark: [58, 62, 74] }; // the Japanese
 const BOTTOM = [132, 58, 50], CHARRED = [52, 42, 44], EMBER = [226, 110, 44], LAMPS_ON = [255, 236, 168];
 const MATS = ['', 'hull', 'deck', 'house', 'band', 'dark', BOTTOM, CHARRED, EMBER, LAMPS_ON];
 const inkOf = (mat, flag) => rampOf(typeof MATS[mat] === 'string' ? NAVY_PAINT[flag][MATS[mat]] : MATS[mat]);

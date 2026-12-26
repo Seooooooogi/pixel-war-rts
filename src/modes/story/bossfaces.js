@@ -22,5 +22,11 @@
     morozova: { skin: PALE, coat: [128, 110, 66], collar: [232, 214, 176], hat: 'tanker', hatColor: [104, 66, 52], pad: [226, 206, 168], hair: [48, 40, 40], brow: [48, 40, 40], turn: -.3, soft: true, smile: true, scarf: [232, 214, 176] },
     berezin: { skin: TAN, coat: [58, 52, 62], collar: [116, 100, 60], hat: 'tanker', hatColor: [50, 46, 58], pad: [66, 62, 74], hair: [206, 172, 100], brow: [150, 116, 66], turn: .26, wide: true, stern: true },
     litvinov: { skin: TAN, coat: [128, 110, 66], collar: [214, 182, 134], hat: 'cap', hatColor: [112, 72, 54], band: [112, 72, 54], hair: [124, 80, 52], brow: [92, 58, 40], beard: [124, 80, 52], turn: -.28, stern: true, smudge: true, scarf: [214, 182, 134] },
+    morisaki: { skin: TAN, coat: [150, 140, 84], collar: [112, 78, 52], hat: 'cap', hatColor: [168, 156, 96], band: [112, 78, 52], hair: [150, 146, 142], brow: [96, 90, 86], stache: [150, 146, 142], turn: .28, old: true, stern: true, smudge: true },
+    minase: { skin: PALE, coat: [150, 146, 84], collar: [104, 92, 60], hat: 'bun', hair: [44, 38, 42], brow: [44, 38, 42], turn: -.27, soft: true, stern: true },
+    togashi: { skin: SKIN, coat: [150, 140, 84], collar: [232, 222, 194], hat: 'cap', hatColor: [150, 140, 84], band: [92, 70, 50], hair: [40, 36, 40], brow: [40, 36, 40], turn: .3, wide: true, stubble: true, scarf: [232, 222, 194] },
+    shiomi: { skin: TAN, coat: [70, 78, 100], collar: [222, 176, 84], hat: 'cap', hatColor: [70, 78, 100], band: [48, 52, 70], hair: [222, 220, 214], brow: [190, 186, 180], beard: [222, 220, 214], turn: -.3, old: true, wide: true },
+    hanabusa: { skin: PALE, coat: [160, 150, 88], collar: [120, 104, 66], hat: 'headset', hair: [56, 44, 40], brow: [56, 44, 40], turn: .26, soft: true, glasses: true },
+    oribe: { skin: SKIN, coat: [150, 146, 84], collar: [112, 78, 52], hat: 'tanker', hatColor: [126, 100, 66], pad: [206, 196, 138], hair: [70, 54, 46], brow: [70, 54, 46], turn: -.24, smile: true },
   });
 }

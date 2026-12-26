@@ -1,5 +1,5 @@
 // Commanders: each takes the field himself with a guard squad of his own and brings one call nobody else has, beside the four every side has.
-// Six lead the Allies, six the Axis; the calls of the last three of each are in bossmore.js, and the six of the Soviets with theirs in sovietboss.js. battle.boss = [name in BOSSES or null, the same for the enemy]; battle.away = [when his squad comes back, or null].
+// Six lead the Allies, six the Axis; the calls of the last three of each are in bossmore.js, the six of the Soviets with theirs in sovietboss.js, those of the Japanese in japanboss.js. battle.boss = [name in BOSSES or null, the same for the enemy]; battle.away = [when his squad comes back, or null].
 // A side without a commander (null, or no battle.boss at all: old saves, the lesson, the story, the enemy of a mission) has the four calls and no guard squad.
 // The guards take what is meant for the commander: he is the last to fall. When all are gone he comes back after GUARD.back seconds with new men, and until then his call is out of reach.
 // Rules, the computer's use and the picture are here; choosing one is in bosspick.js, the factions are in faction.js.
@@ -101,8 +101,8 @@ function standIn(o) { // from kill(): a guard throws himself in front of his com
   return mate;
 }
 const rushing = s => (s.rushed || 0) > battle.time, mending = s => (s.mended || 0) > battle.time, standing = s => (s.stood || 0) > battle.time;
-const orderPace = s => rushing(s) ? SUPPORT.rush.speed : standing(s) ? SUPPORT.stand.speed : surging(s) ? SUPPORT.surge.speed : 1, orderFire = s => surging(s) ? SUPPORT.surge.fire : 1, orderAim = s => rushing(s) ? SUPPORT.rush.aim : sprang(s) || cloaked(s) ? SUPPORT.cloak.aim : 1; // what an order from the commander changes
-const orderNerve = s => (rushing(s) ? SUPPORT.rush.nerve : 1) * (standing(s) ? SUPPORT.stand.nerve : 1) * (marked(s) ? SUPPORT.focus.nerve : 1) * (isGuard(s) && skilled(s.team, 'calm') ? GROWTH.calm : 1), orderHurt = s => (standing(s) && s.state !== 'retreat' ? SUPPORT.stand.hurt : 1) * (marked(s) ? SUPPORT.focus.hurt : 1) * (surging(s) ? SUPPORT.surge.hurt : 1);
+const orderPace = s => rushing(s) ? SUPPORT.rush.speed : standing(s) ? SUPPORT.stand.speed : surging(s) ? SUPPORT.surge.speed : 1, orderFire = s => surging(s) ? SUPPORT.surge.fire : 1, orderAim = s => rushing(s) ? SUPPORT.rush.aim : sprang(s) || cloaked(s) ? SUPPORT.cloak.aim : waitAim(s); // what an order from the commander changes
+const orderNerve = s => (rushing(s) ? SUPPORT.rush.nerve : 1) * (standing(s) ? SUPPORT.stand.nerve : 1) * (marked(s) ? SUPPORT.focus.nerve : 1) * (isGuard(s) && skilled(s.team, 'calm') ? GROWTH.calm : 1) * gritOf(s), orderHurt = s => (standing(s) && s.state !== 'retreat' ? SUPPORT.stand.hurt : 1) * (marked(s) ? SUPPORT.focus.hurt : 1) * (surging(s) ? SUPPORT.surge.hurt : 1);
 
 /* ---------- the calls ---------- */
 const canRush = s => s.men.length > 0 && !armored(s) && !s.riding && s.state !== 'retreat';

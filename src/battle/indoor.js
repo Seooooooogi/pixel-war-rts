@@ -10,7 +10,7 @@
 const INDOOR = {
   door: { near: 1.5, stay: 3.5, look: .1, torn: 14, reach: .8 },  // how close a man opens it, seconds it stays open, seconds between two looks, wreck that tears it out, how far past it an explosion still does
   out: ['tank', 'heavy', 'scout', 'carrier', 'mortar', 'at', 'rocket'],
-  own: { drop: 'rush', repair: 'rush', creep: 'stand', rush: 'rush', stand: 'stand', dive: 'stand', muster: 'muster', focus: 'focus', burn: 'rush', volley: 'stand', dread: 'dread', surge: 'rush', reserve: 'muster', cloak: 'cloak', stalk: 'stand', night: 'dread', salvage: 'rush', raid: 'muster' }, // what each commander's call is indoors
+  own: { drop: 'rush', repair: 'rush', creep: 'stand', rush: 'rush', stand: 'stand', dive: 'stand', muster: 'muster', focus: 'focus', burn: 'rush', volley: 'stand', dread: 'dread', surge: 'rush', reserve: 'muster', cloak: 'cloak', stalk: 'stand', night: 'dread', salvage: 'rush', raid: 'muster', tunnel: 'muster', snare: 'stand', oath: 'oath', broadside: 'dread', jam: 'focus', decoy: 'stand' }, // what each commander's call is indoors
   calls: ['smoke'],
   build: { // what each style raises, in this order, in place of `build` in styles.js
     plain: ['rifle', 'mg', 'assault', 'rifle', 'flamer', 'rifle', 'assault', 'medic', 'mg', 'rifle'],

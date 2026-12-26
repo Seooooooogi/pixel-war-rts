@@ -35,7 +35,7 @@ let foePicked, campPicked; // foePicked(own): the enemy's faction for a new batt
   };
   show();
 }
-{ // a portrait of one of the Soviets may be asked for before they are all drawn: sovietlook.js
+{ // a portrait of one of the Soviets or the Japanese may be asked for before they are all drawn: sovietlook.js, japanlook.js
   const plain = unitPortrait;
-  unitPortrait = (canvas, n) => { if (n.look >= FIRST_SOVIET && !n.vehicle) readySoviets(); plain(canvas, n); };
+  unitPortrait = (canvas, n) => { if (n.look >= FIRST_JAPAN && !n.vehicle) readyJapan(); else if (n.look >= FIRST_SOVIET && !n.vehicle) readySoviets(); plain(canvas, n); };
 }

@@ -1,7 +1,7 @@
 // How the Soviets look: men in olive with a rolled greatcoat across the chest, a small sloped tank, the rocket truck, light vehicles and ships.
 // Loaded after every other file that adds looks to TEAMS on loading, so that those keep their numbers in saved battles.
 'use strict';
-const FIRST_SOVIET = TEAMS.length; // every look from here on is theirs, also the two of sovietboss.js
+const FIRST_SOVIET = TEAMS.length; // every look from here to FIRST_JAPAN is theirs, also the two of sovietboss.js
 { // the dead of the zombie modes take their numbers after these looks (bakeDead() in zombielook.js): a battle saved with other numbers is moved to those of now
   const plain = putState;
   savePart('deadAt', () => deadAt, () => {});
@@ -39,7 +39,7 @@ const readySoviets = () => { if (!sovietWork.length) return; for (const f of sov
     let n = 0;
     soldiers(0, () => n++ < FIRST_SOVIET * DIRS * POSES); // their places stay empty for now
     for (const wreck of [false, true]) for (let d = 0; d < TANK_DIRS; d++) if (wreck || d !== 2) sovietWork.push(() => bakeSovietTurn(wreck, d));
-    for (let team = FIRST_SOVIET; team < TEAMS.length; team++) for (let dir = 0; dir < DIRS; dir++) sovietWork.push(() => bakeSovietMan(team, dir));
+    for (let team = FIRST_SOVIET; team < FIRST_JAPAN; team++) for (let dir = 0; dir < DIRS; dir++) sovietWork.push(() => bakeSovietMan(team, dir));
   };
   drawSides = () => { const two = sides(); if (two.includes(SOVIET)) readySoviets(); return two; };
   const bit = () => { const f = sovietWork.shift(); if (!f) return; f(); useTarget(field); setTimeout(bit, 30); };

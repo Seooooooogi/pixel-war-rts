@@ -21,5 +21,5 @@ let sidePicked, paintSides; // the player's faction for a new battle: faction.js
     painted = true;
     for (const side of Object.keys(FACTIONS)) unitPortrait(radio(side).closest('label').querySelector('canvas'), faceOf('tank', side));
   };
-  $('sidehelp').innerHTML = `<dt>세 진영</dt><dd>${Object.values(FACTIONS).map(f => `<b>${f.name}</b>: ${f.about}`).join('. ')}</dd>` + BUYS.map(([type]) => `<dt>${UNITS[type].name}</dt><dd>${Object.values(FACTIONS).map(f => `<b>${f.name} ${f.units[type].unit.name}</b>: ${f.units[type].line}`).join('<br>')}</dd>`).join('');
+  $('sidehelp').innerHTML = `<dt>네 진영</dt><dd>${Object.values(FACTIONS).map(f => `<b>${f.name}</b>: ${f.about}`).join('. ')}</dd>` + BUYS.map(([type]) => `<dt>${UNITS[type].name}</dt><dd>${Object.values(FACTIONS).map(f => `<b>${f.name} ${f.units[type].unit.name}</b>: ${f.units[type].line}`).join('<br>')}</dd>`).join('');
 }

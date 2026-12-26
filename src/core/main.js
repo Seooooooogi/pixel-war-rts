@@ -113,6 +113,7 @@ function drawFire(left, top) {
 // shells in the air, and what they leave behind
 const SMOKE = [rgb(236, 226, 206), rgb(196, 184, 170), rgb(140, 128, 126), rgb(92, 82, 88)];
 function drawBlasts(left, top) {
+  drawCharges(left, top); // japanlook.js
   for (const b of shells) {
     if (b.w === WEAPONS.frag) continue; // drawFrags
     if (b.w.salvo) { drawSalvo(b, left, top); continue; } // sovietlook.js

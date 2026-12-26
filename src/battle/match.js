@@ -116,7 +116,7 @@ const starsOf = t => POINTS.filter(p => p.kind === 'victory' && p.owner === t).l
 const tell = text => { if (text && typeof say === 'function') say(text); };
 
 /* ---------- the AI ---------- */
-const strength = s => s.convoy ? .3 : s.type in CARS ? healthOf(s) + .15 : s.type === 'heavy' ? (lobs(s) ? 1.4 : 5) * healthOf(s) + .4 : s.type === 'tank' ? 3 * s.men[0].hp / hullOf(s.type, s.team).hp + .4 : s.men.length / s.size * (s.type === 'mg' ? 1.3 : s.type === 'sniper' || s.type === 'rocket' ? .7 : s.type === 'medic' ? .25 : isGuard(s) ? GUARD.worth : 1) * (mood(s) ? .5 : 1) * (s.inside ? 1.5 : 1) * vetStrength(s);
+const strength = s => s.convoy ? s.sham ? 2.2 : .3 : s.type in CARS ? healthOf(s) + .15 : s.type === 'heavy' ? (lobs(s) ? 1.4 : 5) * healthOf(s) + .4 : s.type === 'tank' ? 3 * s.men[0].hp / hullOf(s.type, s.team).hp + .4 : s.men.length / s.size * (s.type === 'mg' ? 1.3 : s.type === 'sniper' || s.type === 'rocket' ? .7 : s.type === 'medic' ? .25 : isGuard(s) ? GUARD.worth : 1) * (mood(s) ? .5 : 1) * (s.inside ? 1.5 : 1) * vetStrength(s);
 const nearPoint = (s, p, r) => Math.hypot(s.x - p.x, s.y - p.y) < r;
 function think(t, dt) {
   const own = squads.filter(s => s.team === t && s.men.length && !s.convoy), foes = knownFoes(t), style = styleOf(t); // styles.js

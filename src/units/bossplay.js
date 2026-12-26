@@ -110,7 +110,7 @@ function drawBossCall(a, left, top) { // true when this file has drawn it
   return jumping(a) && drawJump(a, left, top); // paratroop.js
 }
 function drawBossMarks(s, x, y) { // left of a squad's badge: two arrows up while it storms, a shield while it stands firm, a cross while it is being repaired
-  drawMoreMarks(s, x, y); drawSovietMarks(s, x, y); // bossmore.js, sovietboss.js
+  drawMoreMarks(s, x, y); drawSovietMarks(s, x, y); drawJapanMarks(s, x, y); // bossmore.js, sovietboss.js, japanboss.js
   if (rushing(s)) { const lift = STILL ? 0 : (clock * 5 | 0) % 2; flat(x - 9, y - 1, 7, 10, INK); for (const j of [0, 4]) for (const [i, k] of [[2, 0], [1, 1], [3, 1], [0, 2], [4, 2], [2, 1]]) flat(x - 8 + i, y + 1 + j + k - lift, 1, 1, YELLOW); }
   if (standing(s)) { flat(x - 11, y, 9, 10, INK); flat(x - 10, y + 1, 7, 4, WHITE); flat(x - 9, y + 5, 5, 2, WHITE); flat(x - 8, y + 7, 3, 1, WHITE); flat(x - 7, y + 8, 1, 1, WHITE); }
   if (mending(s)) { flat(x - 11, y, 9, 9, INK); flat(x - 8, y + 1, 3, 7, WHITE); flat(x - 10, y + 3, 7, 3, WHITE); }

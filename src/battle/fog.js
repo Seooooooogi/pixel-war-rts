@@ -91,7 +91,7 @@ function lookAround(t) {
   for (const p of POINTS) if (p.owner === t) lookBy(p, grid, p.x, p.y, p.kind === 'base' ? SIGHT.base : SIGHT.flag);
   wholeWalls(grid);
   for (const s of foes) {
-    if (lurksFrom(s, t) || diveHides(s, t) || cloakHides(s, t)) continue; // terrain.js, sea.js, sovietboss.js
+    if (lurksFrom(s, t) || diveHides(s, t) || cloakHides(s, t) || waitHides(s, t)) continue; // terrain.js, sea.js, sovietboss.js, japan.js
     const heard = battle.time - (s.loud ?? -99) < 1.5 && men.some(m => m.team === t && Math.hypot(m.x - s.x, m.y - s.y) < SIGHT.noise * skyNoise);
     if (!heard && !s.men.some(m => grid[cellAt(m.x, m.y)]) && !bunkerHeard(s, t)) continue;
     s.seenAt = battle.time;

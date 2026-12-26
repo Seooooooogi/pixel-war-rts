@@ -72,7 +72,7 @@ function describe(s) {
   if (crewed(s.type) && s.setup > 0) return ['설치 중', ''];
   const at = POINTS.find(p => (p.owner !== me || p.hold < 1) && standsAt(s, p));
   if (at) return at.fight ? [at.kind === 'base' ? '본부 다투는 중' : '거점 다투는 중', 'warn'] : [at === homeOf(1 - me) ? '적 본부 점령 중' : at === homeOf(me) ? '본부 되찾는 중' : '점령 중', at === homeOf(1 - me) ? 'good' : ''];
-  if (lurking(s)) return ['매복 중', 'good'];
+  if (lurking(s) || inWait(s)) return ['매복 중', 'good'];
   const c = Math.round(s.men.reduce((a, x) => a + coverFacing(x.x, x.y, s.face), 0) / s.men.length);
   return [['노출됨', '엄폐 없음', '약한 엄폐', '강한 엄폐'][c], ['bad', '', 'warn', 'good'][c]];
 }

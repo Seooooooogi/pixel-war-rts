@@ -33,7 +33,7 @@ const brawls = s => !s.horde && !armored(s) && !s.inside && !s.riding && s.state
 const pounces = s => (throws(s.type) || isGuard(s)) && !working(s) && !mood(s) && !(battle.lesson && s.team); // those who start one; in the first lesson the enemy does not
 const brawling = s => battle.time - (s.brawlAt ?? -99) < 1.6;
 const tangled = o => battle.time - (o.tangle ?? -99) < MELEE.tangled; // read wherever small arms choose a target: nobody shoots into a scuffle
-const blowOf = s => s.type === 'rifle' ? MELEE.hurt.rifle * Math.sqrt(MELEE.full / s.size) : MELEE.hurt[isGuard(s) ? 'guard' : s.type] || MELEE.hurt.crew;
+const blowOf = s => (s.type === 'rifle' ? MELEE.hurt.rifle * Math.sqrt(MELEE.full / s.size) : MELEE.hurt[isGuard(s) ? 'guard' : s.type] || MELEE.hurt.crew) * bladeOf(s); // japan.js
 
 function wayTo(m, o) { // a clear run at him; at the very end something low may stand between the two. Returns how far a blow has to carry, or 0
   const dx = o.x - m.x, dy = o.y - m.y, d = Math.hypot(dx, dy), n = Math.ceil(d / .2);

@@ -1,4 +1,4 @@
-// The factions; the third, the Soviets, is in soviet.js. The Allies move and set up faster, cost less and are quick to refill; the Axis reach further and hit harder, but are fewer, dearer and slower to set up.
+// The factions; the third, the Soviets, is in soviet.js, the fourth, the Japanese, in japan.js. The Allies move and set up faster, cost less and are quick to refill; the Axis reach further and hit harder, but are fewer, dearer and slower to set up.
 // A unit type is the same word for both ('rifle', 'tank'); this table holds only what a faction does differently, and everything else comes from UNITS, WEAPONS, CARS and TANK.
 // battle.side = [faction of side 0, faction of side 1] is all there is to it: any two different ones. Saves keep it by themselves.
 // Other files read through unitOf, termsOf, armsOf, hullOf and medicOf, never through the tables.
@@ -25,7 +25,7 @@ const FACTIONS = {
     },
   },
   axis: {
-    name: '추축군', line: '적지만 멀리, 세게 쏩니다', about: '사거리가 길고 한 발이 셉니다. 대신 병사가 적어 한 명을 잃을 때 아프고, 무기 설치가 느리고 값이 더 듭니다',
+    name: '독일군', line: '적지만 멀리, 세게 쏩니다', about: '사거리가 길고 한 발이 셉니다. 대신 병사가 적어 한 명을 잃을 때 아프고, 무기 설치가 느리고 값이 더 듭니다',
     units: {
       rifle: { unit: { name: '척탄병 분대', size: 4, refill: 21, hp: 120 }, arms: { range: 15, near: .53, far: .27, damage: 46 }, line: '4명. 멀리서 잘 맞히고 한 발이 셉니다' },
       mg: { unit: { name: '중기관총반', extra: 5, refill: 25 }, arms: { setup: 2.7, arc: .72, fear: 4.2 }, line: '넓게 묶지만 설치가 느립니다' },
@@ -43,11 +43,12 @@ const FACTIONS = {
     },
   },
 };
-const otherSide = side => side === 'axis' ? 'allies' : 'axis'; // whom a faction usually fights; whom it fights now is sideOf(1 - t)
+const otherSide = side => side === 'axis' || side === 'japan' ? 'allies' : 'axis'; // whom a faction usually fights; whom it fights now is sideOf(1 - t)
 const sideOf = t => battle.side?.[t] || (t ? 'axis' : 'allies');
 const FLAG_OF = { allies: 0, axis: 1 };               // the place of its pictures: vehicles in the lists of bakeTanks(), ships in NAVY_PAINT
 const flagOf = t => FLAG_OF[sideOf(t)];
-const wreckCoat = k => k.type === 'heavy' ? 2 + k.flag : k.flag > 1 ? 3 : 2; // the same for a wreck
+const WRECK_OF = { soviet: 3 };                       // the place of its burnt vehicles, without an entry the 2 they share
+const wreckCoat = k => k.type === 'heavy' ? 2 + k.flag : WRECK_OF[Object.keys(FLAG_OF).find(side => FLAG_OF[side] === k.flag)] ?? 2; // the same for a wreck
 const factionOf = t => FACTIONS[sideOf(t)];
 
 /* ---------- who starts on which side ---------- */
